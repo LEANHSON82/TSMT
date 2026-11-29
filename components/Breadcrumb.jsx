@@ -38,9 +38,9 @@ export default function Breadcrumb({ items }) {
                   <Link
                     href={it.href}
                     prefetch={false}
-                    className="-my-3 inline-flex min-h-11 items-center no-underline hover:text-brand-hover"
+                    className="-my-3 inline-flex min-h-11 items-center no-underline"
                   >
-                    {it.name}
+                    <span className="lnk">{it.name}</span>
                   </Link>
                 )}
               </li>

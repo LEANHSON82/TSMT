@@ -200,7 +200,7 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 - **Giao diện «BeePro»** (spec không quy định bảng màu; nghiên cứu + bản mẫu: `.design/beepro/`): vàng `#FEBA0F` cho mảng lớn
   (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
   `#2B2B2B`, nền kem ấm, một font Montserrat với 2 độ đậm 500/700 (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
-  là than (trắng trên vàng chỉ 1,7:1); link luôn xanh dương, không bao giờ vàng; bảng và danh sách luôn trên nền trắng.
+  là than (trắng trên vàng chỉ 1,7:1); link chữ than gạch chân vàng (`.lnk`, chủ dự án chọn 29/11/2026 — không còn xanh dương), vàng không bao giờ là màu chữ; bảng và danh sách luôn trên nền trắng.
   - Header: thanh than (BeePro + hotline) → hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn). Trang chủ:
     dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
   - Trang DN: một khung trắng — tên DN, MST, tình trạng ở đầu khung; bảng thông tin nhãn trái (có icon) – giá trị phải.

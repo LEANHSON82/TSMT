@@ -37,8 +37,9 @@
   --default-transition-timing-function: ease-out;
 
   /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · amber = cam phụ · chrome = than (thanh trên
-     cùng, nút «Tìm», nút thường) · brand = màu link / hành động chữ (xanh dương 6,1:1 trên trắng — link không bao giờ
-     vàng) · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
+     cùng, nút «Tìm», nút thường) · brand = màu chữ của link / hành động: THAN (chủ dự án chọn 29/11/2026 — bỏ xanh
+     dương cho đúng tông BeePro); link nhận ra nhờ gạch chân vàng (.lnk), không nhờ màu. Chữ vàng trên trắng chỉ 1,7:1
+     nên vàng không bao giờ là màu chữ · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
   --color-sun: #feba0f;
   --color-sun-hover: #f0ab00;
   --color-sun-soft: #fff3d1;
@@ -49,16 +50,16 @@
   --color-chrome-2: #000000;
   --color-silver: #d5cec0;
   --color-silver-2: #f4f1ea;
-  --color-brand: #0b63b0;
-  --color-brand-hover: #084b87;
-  --color-brand-50: #eaf2fa;
+  --color-brand: #2b2b2b;
+  --color-brand-hover: #000000;
+  --color-brand-50: #fff3d1;
   --color-title: #2b2b2b;
   --color-title-50: #f4f1ea;
   --color-navy: #2b2b2b;
   --color-cta: #feba0f;
   --color-cta-hover: #f0ab00;
   --color-cta-50: #fff3d1;
-  --color-accent: #0b63b0;
+  --color-accent: #2b2b2b;
   --color-accent-on-dark: #feba0f;
   /* Hàng tiêu đề cột của danh sách DN. */
   --color-thead: #fcfbf7;
@@ -77,7 +78,7 @@
   --color-field: #a69f91;
   /* Chữ gợi ý trong ô nhập (placeholder): 5,3:1 trên trắng. */
   --color-placeholder: #6f695f;
-  --color-focus: #0b63b0;
+  --color-focus: #2b2b2b;
 
   --color-ok: #15803d;
   --color-ok-bg: #e9f6ec;
@@ -196,10 +197,17 @@
     filter: brightness(0.96);
   }
 
-  /* Link nằm trong đoạn văn (không có class riêng): chữ đậm để phân biệt với chữ xung quanh không chỉ
-     bằng màu (WCAG 1.4.1) — không gạch chân. Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
+  /* Link nằm trong đoạn văn (không có class riêng): chữ đậm + gạch chân vàng như .lnk (link cùng màu chữ than với
+     chữ xung quanh nên phải có dấu khác ngoài màu — WCAG 1.4.1). Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
   :where(p, li) a:not([class]) {
     font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  :where(p, li) a:not([class]):hover {
+    text-decoration-color: var(--color-ink);
   }
 
   /* Banner cookie cố định ở đáy: phần tử được focus bằng Tab không bị banner che (WCAG 2.4.11). Không
@@ -419,7 +427,7 @@
 }
 .search-box--lg:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px #bfdbfe;
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
 }
 .search-box--lg .search-input {
   color: var(--color-ink);
@@ -454,7 +462,7 @@
 }
 .search-box--nav:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px #bfdbfe;
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
 }
 .search-box--nav .search-input {
   color: var(--color-ink);
@@ -688,12 +696,12 @@ html[data-navigating] [data-list-content] {
 /* Dải đầu trang: xanh nhạt ở đỉnh, đáy đúng bằng màu nền trang (--color-page) → tan vào phần dưới, không lộ mép
    (trước đáy #edf2f9 / #eef3fa lệch nền #f3f6fa nên thấy một đường ngang). */
 .hero-tint {
-  background: linear-gradient(180deg, #dde8f8 0%, var(--color-page) 100%);
+  background: transparent;
 }
 /* Dải đầu trang trong (DN mới / tỉnh / ngành / kết quả tìm / trang DN…): cùng cách với hero trang chủ, không vạch
    kẻ đáy. Ô tìm / ô chọn trên dải: nền trắng, bóng nhẹ cho nổi lên. */
 .list-hero {
-  background: linear-gradient(180deg, #e6eefa 0%, var(--color-page) 100%);
+  background: transparent;
 }
 .list-hero .search-box,
 .list-hero select {
@@ -888,7 +896,7 @@ details[open] > :not(summary) {
 a.browse-tile:hover {
   border-color: var(--color-brand);
   color: var(--color-brand);
-  box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.35);
+  box-shadow: none;
 }
 .browse-name {
   font-size: 15px;
@@ -977,7 +985,7 @@ article h3,
 .search-box--lg:focus-within,
 .search-box--nav:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(31, 72, 200, 0.15);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
 }
 .block-title {
   margin-bottom: 14px;
@@ -1076,4 +1084,30 @@ a.browse-tile:hover .browse-count {
 }
 .search-submit svg {
   color: var(--color-sun);
+}
+
+/* Link dữ liệu (tên DN, người đại diện, email, breadcrumb, DN chủ quản): chữ than + gạch chân vàng 2px — dấu hiệu
+   «bấm được» của trang (chủ dự án chọn phương án A, 29/11/2026). Rê chuột: gạch chân chuyển than.
+   .lnk-hover: hành động (Sao chép, Xem bản đồ, Xem thêm…) chỉ gạch chân vàng khi rê chuột — có icon đi kèm nên lúc
+   thường không cần gạch. */
+.lnk {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
+.lnk:hover,
+a:hover .lnk,
+.group:hover .lnk {
+  text-decoration-color: var(--color-ink);
+}
+.lnk-hover:hover {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.browse-name {
+  color: var(--color-ink);
 }

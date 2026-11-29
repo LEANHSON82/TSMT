@@ -63,7 +63,7 @@ function SectionAction({ href, label = M.home.viewAll, shortLabel = M.home.viewA
       href={href}
       prefetch={false}
       aria-label={short ? label : undefined}
-      className="group -my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold no-underline hover:text-brand-hover"
+      className="lnk-hover group -my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold no-underline"
     >
       {short ? (
         <>

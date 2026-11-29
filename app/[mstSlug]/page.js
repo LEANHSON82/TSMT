@@ -257,7 +257,7 @@ function UpdatedLine({ c, first = false }) {
       </span>
       <Link
         href={`/yeu-cau-cap-nhat?mst=${encodeURIComponent(c.mst)}`}
-        className="inline-flex min-h-11 items-center font-semibold no-underline hover:text-brand-hover"
+        className="lnk-hover inline-flex min-h-11 items-center font-semibold no-underline"
       >
         {M.company.requestUpdate} ›
       </Link>
@@ -284,7 +284,7 @@ function RelatedRow({ r }) {
             href={companyPath(r)}
             prefetch={false}
             title={r.name}
-            className="text-brand no-underline after:absolute after:inset-0 hover:text-brand-hover"
+            className="lnk text-brand after:absolute after:inset-0"
           >
             {r.name}
           </Link>

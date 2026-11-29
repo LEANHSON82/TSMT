@@ -48,7 +48,7 @@ export default function IndustryTable({ industries }) {
                   href={`/nganh/${ind.code}-${toSlug(ind.name)}`}
                   prefetch={false}
                   aria-label={`${ind.code} – ${ind.name}`}
-                  className="-my-2.5 inline-block min-w-11 py-2.5 text-ink no-underline hover:text-brand hover:underline"
+                  className="lnk -my-2.5 inline-block min-w-11 py-2.5 text-ink"
                 >
                   {ind.code}
                 </Link>
@@ -72,7 +72,7 @@ export default function IndustryTable({ industries }) {
           aria-expanded={expanded}
           aria-controls={tableId}
           onClick={() => setExpanded((v) => !v)}
-          className="mx-4 inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand md:mx-[22px] hover:text-brand-hover"
+          className="mx-4 inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand md:mx-[22px] lnk-hover"
         >
           {expanded ? M.company.showLessIndustries : M.company.showMoreIndustries(extra)}
           {expanded ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}

@@ -40,7 +40,7 @@ const IconArrow = () => (
 // Hành động của một ô (Sao chép, Xem bản đồ, Đại diện của N DN): chữ xanh đậm 14px + icon, ở chân ô. Vùng bấm 44px
 // bằng py-3 + margin âm -my-3 → không làm ô cao thêm.
 const ACT =
-  'group inline-flex items-center gap-1.5 py-3 -my-3 text-sm leading-5 font-semibold text-brand no-underline hover:text-brand-hover';
+  'lnk-hover group inline-flex items-center gap-1.5 py-3 -my-3 text-sm leading-5 font-semibold text-brand no-underline';
 const COPY_FIX = '-my-3! py-3 leading-5';
 
 // Thông tin DN (spec mục 3.4 — đúng thứ tự trường, mỗi trường có icon; trường trống thì ẩn): MỘT bảng nhãn trái (icon +
@@ -79,7 +79,10 @@ export default function CompanyInfoTable({ company: c, parent }) {
       )}
       {c.parent_mst && (
         <Row icon={IconBuilding} label={M.company.parent}>
-          <Link href={parent ? companyPath(parent) : `/${c.parent_mst}`} className="font-semibold">
+          <Link
+            href={parent ? companyPath(parent) : `/${c.parent_mst}`}
+            className="lnk font-semibold"
+          >
             {parent?.name || c.parent_mst}
           </Link>
           <span className="ml-1 text-sm text-muted">
@@ -137,7 +140,7 @@ export default function CompanyInfoTable({ company: c, parent }) {
             href={repHref}
             prefetch={false}
             rel="nofollow"
-            className="-my-2.5 inline-block py-2.5 font-semibold text-brand no-underline hover:text-brand-hover"
+            className="lnk -my-2.5 inline-block py-2.5 font-semibold text-brand"
           >
             {c.representative}
           </Link>
@@ -167,7 +170,7 @@ export default function CompanyInfoTable({ company: c, parent }) {
             />
           }
         >
-          <a href={`mailto:${c.email}`} className="-my-3 inline-block py-3 break-all">
+          <a href={`mailto:${c.email}`} className="lnk -my-3 inline-block py-3 break-all">
             {c.email}
           </a>
         </Row>

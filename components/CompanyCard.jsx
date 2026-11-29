@@ -87,11 +87,7 @@ export default function CompanyCard({
             : ''
         }`}
       >
-        <Link
-          href={href}
-          prefetch={false}
-          className="text-brand no-underline group-hover:text-brand-hover after:absolute after:inset-0"
-        >
+        <Link href={href} prefetch={false} className="lnk text-brand after:absolute after:inset-0">
           <Highlight text={c.name} query={hl('name')} />
         </Link>
         {fresh && <span className="tag tag-new ml-2 align-[2px]">{M.list.newBadge}</span>}

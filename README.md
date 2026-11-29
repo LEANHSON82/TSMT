@@ -140,7 +140,7 @@ Hợp đồng ở spec mục 6 là bản nháp. Frontend đã làm theo bản m�
 thì trang vẫn chạy (không có `matched` → mọi gợi ý vào nhóm «Doanh nghiệp»; không có `counts` → tab không
 hiện số).
 
-- `GET /v1/suggest?q=` → mỗi dòng thêm `representative` và `matched`
+- `GET /v1/suggest?q=` → mỗi dòng thêm `representative`, `status` ({code, label}: ô gợi ý ghi «Đã đóng MST» / «Ngừng hoạt động») và `matched`
   (`name` | `representative` | `mst` | `phone`) để ô gợi ý chia nhóm và ghi rõ khớp ở đâu.
 - `GET /v1/search` nhận thêm `field=name|representative|number`, `sort=founded_desc|founded_asc` (bỏ
   trống = phù hợp nhất), `industry=`; mỗi DN thêm `matched`; thêm `counts: {all, name, representative,
@@ -168,11 +168,11 @@ number}` (tính sau bộ lọc tỉnh/tình trạng/ngành, trước `field`).
 
 Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js`, cấu hình trong `lib/list-gate.js`:
 
-| Lớp              | Áp cho                                                    | Hành vi                                                                                                            |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Cổng quảng cáo   | `/doanh-nghiep-moi-thanh-lap` (mọi `?page=` / `?tinh=`)   | Phải xem một quảng cáo + qua Turnstile mới thấy danh sách. Vé 30 phút, 40 trang                                    |
-| Đếm lượt theo IP | Mọi danh sách: DN mới, `/tinh/*`, `/nganh/*`, `/tim-kiem` | Quá **20** trang / 10 phút → xác minh Turnstile (vé 30 phút, 60 trang). Quá **150** → 429 «Tạm dừng xem danh sách» |
-| Giới hạn độ sâu  | Mọi danh sách                                             | Chỉ lật tới trang **25**; sâu hơn → màn hình «dùng bộ lọc»                                                         |
+| Lớp              | Áp cho                                                        | Hành vi                                                                                                            |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Cổng quảng cáo   | `/doanh-nghiep-moi-thanh-lap` từ `?page=2` (trang 1 miễn phí) | Phải xem một quảng cáo + qua Turnstile mới thấy danh sách. Vé 30 phút, 40 trang                                    |
+| Đếm lượt theo IP | Mọi danh sách: DN mới, `/tinh/*`, `/nganh/*`, `/tim-kiem`     | Quá **20** trang / 10 phút → xác minh Turnstile (vé 30 phút, 60 trang). Quá **150** → 429 «Tạm dừng xem danh sách» |
+| Giới hạn độ sâu  | Mọi danh sách                                                 | Chỉ lật tới trang **25**; sâu hơn → màn hình «dùng bộ lọc»                                                         |
 
 - Bị chặn thì `middleware.js` rewrite sang `app/mo-khoa` (URL giữ nguyên, HTML không có dữ liệu DN, `noindex`,
   `Cache-Control: private, no-store`). Màn hình cổng: `components/ListGate.jsx` → `POST /api/list-pass` cấp vé (cookie
@@ -276,7 +276,7 @@ Các lệch trước đây (308 thay 301, trang danh sách không ISR, `?page=99
 3. **Header dính đầu trang** (ô tìm luôn trong màn hình) là thêm ngoài spec, không trái spec.
 4. **Trang chủ không có link «Xem tất cả»** ở khối DN mới (spec 3.1 mục 4 có): chủ dự án yêu cầu trang chủ không dẫn vào
    danh sách phân trang. Trang DN mới vẫn vào được từ menu header.
-5. **Trang DN mới thành lập sau cổng quảng cáo** (spec mục 2: ISR, được lập chỉ mục; 5.3: không chặn cả trang): theo yêu
+5. **Trang DN mới thành lập từ trang 2 sau cổng quảng cáo** (trang 1 xem miễn phí, ISR, từ 29/11/2026; spec mục 2: ISR, được lập chỉ mục; 5.3: không chặn cả trang): theo yêu
    cầu chủ dự án để chống crawl. Trang bị `noindex`, bỏ khỏi sitemap, chặn trong robots.txt; không còn ISR dùng chung
    cho mọi người (mỗi lượt xem đi qua kiểm vé).
 6. **Giới hạn 25 trang mỗi danh sách, đếm lượt xem theo IP** (spec chỉ nói phân trang số): chống crawl theo yêu cầu chủ dự án.

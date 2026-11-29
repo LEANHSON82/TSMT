@@ -12,7 +12,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { getIndustries, suggestCompanies } from '@/lib/api';
 import { companyPath, isValidMst, normalizeMst, searchQueryType } from '@/lib/mst';
 import { track } from '@/lib/analytics';
-import { M } from '@/lib/messages';
+import { M, STATUS_LABELS } from '@/lib/messages';
 import { matchedOtherName, suggestIndustries, suggestProvinces } from '@/lib/search-intent';
 import { toSlug } from '@/lib/slug';
 import { isListPath } from '@/lib/url';
@@ -284,6 +284,8 @@ export default function SearchBox({
     }
     const q = value.trim();
     if (!q) {
+      // Ô trống: nhắc nhập gì (trước đây bấm «Tìm» không có phản hồi nào).
+      setStatus('blank');
       inputRef.current?.focus();
       return;
     }
@@ -342,6 +344,7 @@ export default function SearchBox({
   }, [showList]);
   const loading = status === 'loading';
   const showEmpty = status === 'empty' && focused;
+  const showBlank = status === 'blank' && !value.trim();
   const spinner = (
     <span
       aria-hidden="true"
@@ -430,6 +433,9 @@ export default function SearchBox({
                 setTimeout(() => {
                   setOpen(false);
                   setFocused(false);
+                  // Câu nhắc «ô trống» tắt khi rời ô — trừ khi focus đã quay lại ô (vừa bấm nút Tìm với ô trống).
+                  if (document.activeElement !== inputRef.current)
+                    setStatus((st) => (st === 'blank' ? 'idle' : st));
                 }, 150)
               }
               data-size={size}
@@ -521,9 +527,11 @@ export default function SearchBox({
       <div aria-live="polite" className="sr-only">
         {showEmpty
           ? M.search.noSuggestions(value.trim())
-          : showList && status === 'ready'
-            ? M.search.suggestionsCount(entries.length - 1)
-            : ''}
+          : showBlank
+            ? M.search.blankQuery
+            : showList && status === 'ready'
+              ? M.search.suggestionsCount(entries.length - 1)
+              : ''}
       </div>
       {showEmpty && (
         <p
@@ -531,6 +539,14 @@ export default function SearchBox({
           className={`motion-drop absolute top-full right-0 left-0 z-40 mt-1.5 rounded-lg border border-line bg-white px-4 py-3 text-left text-sm text-ink-2 shadow-[0_8px_24px_rgba(22,27,38,0.12)] ${listClassName}`}
         >
           {M.search.noSuggestions(value.trim())}
+        </p>
+      )}
+      {showBlank && (
+        <p
+          aria-hidden="true"
+          className={`motion-drop absolute top-full right-0 left-0 z-40 mt-1.5 rounded-lg border border-line bg-white px-4 py-3 text-left text-sm text-ink-2 shadow-[0_8px_24px_rgba(22,27,38,0.12)] ${listClassName}`}
+        >
+          {M.search.blankQuery}
         </p>
       )}
     </form>
@@ -629,6 +645,12 @@ function SuggestionRow({ entry: e, query }) {
           </span>
         </span>
         <span>· {item.province}</span>
+        {/* DN ngừng / đã đóng MST: ghi rõ ngay trong gợi ý (kế toán không chọn nhầm). API chưa trả status thì không hiện. */}
+        {item.status && item.status.code !== 'active' && (
+          <span className="tag tag-off ml-1">
+            {item.status.label || STATUS_LABELS[item.status.code]}
+          </span>
+        )}
         {item.matched === 'phone' && (
           <span className="tag tag-brand ml-1">{M.search.matchedPhone}</span>
         )}

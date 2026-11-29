@@ -209,8 +209,9 @@ function listGuard(request) {
     res.headers.set('Retry-After', String(retryAfter));
     return res;
   }
-  // Trang DN mới: cần vé quảng cáo — kiểm sau khi chuẩn hoá URL (301 / 404 trước), xem newCompanies().
-  if (isGatedPath(request.nextUrl.pathname)) return null;
+  // Trang DN mới từ trang 2: cần vé quảng cáo — kiểm sau khi chuẩn hoá URL (301 / 404 trước), xem newCompanies().
+  // Trang 1 xem miễn phí như mọi danh sách khác (đếm lượt + Turnstile bên dưới).
+  if (isGatedPath(request.nextUrl.pathname) && pageParam(request) > 1) return null;
   if (count > THROTTLE_SOFT) {
     const r = spend(request, 'human');
     return r.ok ? null : gateScreen(request, 'human', r.had ? { het: 1 } : {});
@@ -240,6 +241,9 @@ async function newCompanies(request) {
     )
   )
     return notFound(request);
+  // Trang 1 (mọi ?tinh=) xem miễn phí — cùng dữ liệu vốn đã xem được ở trang chủ và bộ lọc «30 ngày qua» (3 bài đánh
+  // giá 29/11/2026 cùng chê cổng ở mục menu chính). Chỉ lật sang trang 2 trở đi mới phải xem quảng cáo.
+  if (pageParam(request) <= 1) return NextResponse.next();
   return adGate(request);
 }
 

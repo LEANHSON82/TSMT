@@ -364,7 +364,8 @@
 .site-header .search-box--nav:focus-within,
 .hero-sun .search-box--lg:focus-within {
   border-color: var(--color-chrome-2);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75);
+  /* Đang gõ: viền trắng 4px quanh ô trên nền vàng — thấy rõ ô nào đang nhận chữ (trước 3px trắng mờ, khó thấy). */
+  box-shadow: 0 0 0 4px #ffffff;
 }
 /* Nút xoá (×) của ô tìm: vẽ lại bằng màu chữ phụ (mặc định của Chrome là chấm xanh lạc bộ màu). Chỉ hiện khi đã
    gõ (giữ chỗ khi ô trống làm chữ gợi ý 360px bị cắt). */

@@ -1,8 +1,10 @@
-// Cổng quảng cáo trước trang «Doanh nghiệp mới thành lập» (lib/list-gate.js, chủ dự án yêu cầu 25/11/2026).
+// Cổng quảng cáo trước trang «Doanh nghiệp mới thành lập» từ trang 2 (lib/list-gate.js, chủ dự án yêu cầu 25/11/2026;
+// trang 1 xem miễn phí từ 29/11/2026).
 import { expect, test } from './fixtures';
 import { acceptCookies, getListPass } from './helpers';
 
 const PAGE = '/doanh-nghiep-moi-thanh-lap';
+const GATED = `${PAGE}?page=2`;
 const BUTTON = 'Xem quảng cáo ngắn để mở danh sách'; // tiêu đề khung trên màn hình cổng
 const DIALOG = 'Xem video ngắn để mở danh sách?';
 
@@ -13,10 +15,18 @@ async function acceptPrompt(page) {
   await dialog.getByRole('button', { name: 'Xem', exact: true }).click();
 }
 
-test('chưa có vé: HTML chỉ có màn hình cổng, không có dữ liệu DN, không cache, noindex', async ({
+test('trang 1 xem miễn phí (mọi ?tinh=), không có cổng', async ({ request }) => {
+  for (const path of [PAGE, `${PAGE}?tinh=ha-noi`]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain('<article');
+    expect(html, path).not.toContain(BUTTON);
+  }
+});
+
+test('chưa có vé: từ trang 2 HTML chỉ có màn hình cổng, không có dữ liệu DN, không cache, noindex', async ({
   request,
 }) => {
-  for (const path of [PAGE, `${PAGE}?page=2`, `${PAGE}?tinh=ha-noi`]) {
+  for (const path of [GATED, `${PAGE}?page=3`]) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(200);
     expect(res.headers()['cache-control'], path).toContain('private');
@@ -26,7 +36,7 @@ test('chưa có vé: HTML chỉ có màn hình cổng, không có dữ liệu DN
     expect(html, path).not.toContain('<article');
   }
   // Vé giả / sửa chữ ký → vẫn là màn hình cổng.
-  const forged = await request.get(PAGE, { headers: { cookie: 'list_pass=abc.def' } });
+  const forged = await request.get(GATED, { headers: { cookie: 'list_pass=abc.def' } });
   expect(await forged.text()).toContain(BUTTON);
 });
 
@@ -39,11 +49,11 @@ test('API cấp vé: thiếu kết quả quảng cáo 400, thiếu token Turnsti
 
 test('có vé: thấy danh sách; mỗi vé xem tối đa 40 trang rồi quay lại cổng', async ({ request }) => {
   await getListPass(request);
-  const first = await request.get(PAGE);
+  const first = await request.get(GATED);
   expect(first.headers()['cache-control']).toContain('private');
   expect(await first.text()).toContain('<article');
-  for (let i = 1; i < 40; i++) expect((await request.get(`${PAGE}?page=2`)).status()).toBe(200);
-  const over = await (await request.get(PAGE)).text();
+  for (let i = 1; i < 40; i++) expect((await request.get(GATED)).status()).toBe(200);
+  const over = await (await request.get(GATED)).text();
   expect(over).not.toContain('<article');
   expect(over).toContain('Bạn đã xem hết 40 trang');
 });
@@ -61,7 +71,7 @@ test('xem hết quảng cáo → mở đúng trang đang xem (giữ ?page=)', as
 
 test('đóng quảng cáo sớm → nhắc xem hết, nút «Xem lại»', async ({ page }) => {
   await acceptCookies(page);
-  await page.goto(`${PAGE}?ad=closed`);
+  await page.goto(`${GATED}&ad=closed`);
   await acceptPrompt(page);
   await expect(page.getByText('Bạn cần xem hết quảng cáo để mở danh sách.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Xem lại' })).toBeVisible();
@@ -111,7 +121,7 @@ test('xem quá 20 trang danh sách trong 10 phút → phải xác minh; xác min
   expect(pass.status()).toBe(204);
   expect(isList(await (await request.get('/tinh/ha-noi')).text())).toBe(true);
   // Vé «đã xác minh» không mở được cổng quảng cáo trang DN mới.
-  expect(await (await request.get(PAGE)).text()).toContain(BUTTON);
+  expect(await (await request.get(GATED)).text()).toContain(BUTTON);
 });
 
 test('trình duyệt: bấm «Xác minh để xem tiếp» → thấy lại danh sách', async ({ page, request }) => {
@@ -187,7 +197,7 @@ test('«Để sau» đóng hộp thoại, còn khung «Xem quảng cáo» trên 
   page,
 }) => {
   await acceptCookies(page);
-  await page.goto(PAGE);
+  await page.goto(GATED);
   const dialog = page.getByRole('dialog', { name: DIALOG });
   await dialog.getByRole('button', { name: 'Để sau' }).click();
   await expect(dialog).toBeHidden();
@@ -201,7 +211,7 @@ test('«Để sau» đóng hộp thoại, còn khung «Xem quảng cáo» trên 
 test('chưa chọn cookie: hộp thoại mời xem quảng cáo chờ, chọn xong mới mở (không đè banner cookie)', async ({
   page,
 }) => {
-  await page.goto(PAGE);
+  await page.goto(GATED);
   await expect(page.locator('[data-cookie-banner]')).toBeVisible();
   await expect(page.getByRole('dialog', { name: DIALOG })).toHaveCount(0);
   await page.locator('[data-cookie-banner]').getByRole('button', { name: 'Đồng ý' }).click();

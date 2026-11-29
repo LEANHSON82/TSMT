@@ -59,7 +59,7 @@ test('/{mst}, slug sai, ngành sai slug → 301 về URL chuẩn (giữ tham s�
 test('trang danh sách có ?page= / ?tinh= được cache ISR (lượt sau HIT), ?tinh= sai bị bỏ', async ({
   request,
 }) => {
-  // Trang DN mới nằm sau cổng quảng cáo: có vé mới thấy danh sách (tests/e2e/list-gate.spec.js).
+  // Trang 2+ DN mới nằm sau cổng quảng cáo: có vé mới thấy danh sách (tests/e2e/list-gate.spec.js).
   await getListPass(request);
   for (const path of [
     '/tinh/ha-noi',
@@ -213,9 +213,8 @@ test('ô tìm: không có gợi ý thì báo ngay dưới ô, Enter vẫn tìm �
 });
 
 test('header đánh dấu trang đang xem (aria-current)', async ({ page, isMobile }) => {
+  // Trang 1 DN mới xem miễn phí (cổng quảng cáo chỉ từ trang 2).
   await page.goto('/doanh-nghiep-moi-thanh-lap');
-  // Trang DN mới nằm sau cổng quảng cáo: hộp thoại mời xem tự mở → «Để sau» để dùng menu.
-  await page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
   if (isMobile) await page.getByRole('button', { name: 'Mở menu' }).click();
   await expect(
     // Máy tính 1280: «Doanh nghiệp mới thành lập»; menu điện thoại: «Doanh nghiệp mới thành lập».

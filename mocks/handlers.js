@@ -123,6 +123,8 @@ export const handlers = [
       slug: c.slug,
       province: c.province.name,
       representative: c.representative,
+      // Đề xuất mở rộng (README): tình trạng để ô gợi ý ghi «Đã đóng MST» / «Ngừng hoạt động».
+      status: c.status,
       matched,
     }));
     // Đề xuất mở rộng (README): người đại diện khớp từ khoá, gộp theo tên; company_count = tổng số DN có người

@@ -14,7 +14,7 @@ import { daysAgoVN } from '@/lib/filters';
 import { formatNumber } from '@/lib/format';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
 import { M, NEW_WINDOW_DAYS } from '@/lib/messages';
-import watermark from '@/components/brand/beepro-watermark.png';
+import watermark from '@/components/brand/beepro-watermark.svg';
 
 // ISR, làm mới 10 phút (spec mục 2).
 export const revalidate = 600;
@@ -80,7 +80,7 @@ export default async function HomePage() {
             <Image
               src={watermark}
               alt=""
-              sizes="400px"
+              unoptimized
               className="absolute top-0 right-[max(-30px,calc(50%-640px))] w-[360px] opacity-25 select-none"
             />
           </div>

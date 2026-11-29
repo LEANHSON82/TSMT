@@ -196,7 +196,7 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 - **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (máy tính trùng khít ô nhập của ô tìm lớn trang chủ; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
 - **Thương hiệu BeePro** (chủ dự án chốt 29/11/2026: trang là một sản phẩm của BeePro). Logo là ảnh cắt từ file gốc của bộ
   nhận diện (`components/brand/`, `components/Logo.jsx`) — không vẽ lại, chỉ đặt trên nền trắng/kem. Thông tin pháp nhân,
-  hotline: `BEEPRO` trong `lib/site.js`. Tên site mặc định `BeePro` (`NEXT_PUBLIC_SITE_NAME`). Favicon `app/icon.png`.
+  hotline: `BEEPRO` trong `lib/site.js`. Tên site mặc định `BeePro` (`NEXT_PUBLIC_SITE_NAME`). Favicon `app/icon.svg`.
 - **Giao diện «BeePro»** (spec không quy định bảng màu; nghiên cứu + bản mẫu: `.design/beepro/`): vàng `#FEBA0F` cho mảng lớn
   (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
   `#2B2B2B`, nền kem ấm, một font Montserrat với 2 độ đậm 500/700 (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn

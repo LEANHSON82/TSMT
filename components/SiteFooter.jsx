@@ -59,7 +59,7 @@ export default function SiteFooter() {
       </section>
 
       <div className="border-t border-line bg-white">
-        <div className="site-wrap grid grid-cols-2 gap-x-4 gap-y-6 pt-7 pb-6 md:grid-cols-[170px_minmax(0,1fr)_190px_210px] md:gap-x-12 md:pt-9 md:pb-8">
+        <div className="site-wrap grid grid-cols-2 gap-x-4 gap-y-6 pt-7 pb-6 md:grid-cols-[170px_minmax(0,1fr)_220px_210px] md:gap-x-12 md:pt-9 md:pb-8">
           <a
             href={BEEPRO.url}
             target="_blank"

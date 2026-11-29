@@ -352,7 +352,12 @@ test('lọc nâng cao: chọn nhiều tỉnh, thành lập trong 30 ngày, khôn
   await page.getByRole('button', { name: 'Áp dụng (2)' }).click();
   await expect(page).toHaveURL(/tinh=ha-noi%2Cho-chi-minh|tinh=ha-noi,ho-chi-minh/);
 
-  if (await filterToggle.isVisible()) await filterToggle.click();
+  // Bảng «Lọc» (điện thoại) giữ trạng thái mở sau khi áp dụng → chỉ bấm mở khi đang đóng.
+  if (
+    (await filterToggle.isVisible()) &&
+    (await filterToggle.getAttribute('aria-expanded')) !== 'true'
+  )
+    await filterToggle.click();
   await page.getByLabel('Thành lập trong').selectOption('30-ngay');
   await expect(page).toHaveURL(/thanhlap=30-ngay/);
   const cards = page.locator('main ol > li article');
@@ -364,6 +369,45 @@ test('lọc nâng cao: chọn nhiều tỉnh, thành lập trong 30 ngày, khôn
     /tinh=ho-chi-minh&thanhlap=30-ngay|thanhlap=30-ngay.*tinh=ho-chi-minh/,
   );
   await expect(page).not.toHaveURL(/ha-noi/);
+});
+
+// Test tác vụ 29/11/2026: tích tỉnh rồi bấm sang ô khác (không bấm «Áp dụng») từng làm mất lựa chọn.
+test('ô chọn nhiều: tích rồi bấm ra ngoài vẫn áp dụng; Esc thì bỏ', async ({ page }) => {
+  // Vào bằng link (như người dùng) để trang đã chạy JS trước khi bấm ô lọc.
+  await page.goto('/tinh/ha-noi');
+  await page.getByRole('link', { name: /Bộ lọc/ }).click();
+  await expect(page).toHaveURL(/\/tim-kiem\?tinh=ha-noi$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Tìm thấy \d+ doanh nghiệp/);
+  const filterToggle = page.getByRole('button', { name: /^Lọc/ });
+  const search = page.getByRole('searchbox', { name: 'Tìm tỉnh/thành' });
+  // Điện thoại: mở bảng «Lọc» (bấm lại nếu cú bấm rơi đúng lúc trang vừa dựng lại sau khi chuyển trang).
+  const openPanel = async () => {
+    if (!(await filterToggle.isVisible())) return;
+    await expect(async () => {
+      if ((await filterToggle.getAttribute('aria-expanded')) !== 'true') await filterToggle.click();
+      await expect(filterToggle).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+    // Về đầu trang: Playwright cuộn ô lọc lên sát mép trên → nằm dưới dải ô tìm dính, bấm không tới.
+    await page.evaluate(() => window.scrollTo(0, 0));
+  };
+
+  await openPanel();
+  await page.locator('summary', { hasText: 'Hà Nội' }).click();
+  await search.fill('da nang');
+  await page.getByRole('checkbox', { name: /Đà Nẵng/ }).check();
+  // Bấm vào lề trống bên trái (điện thoại: tiêu đề có thể nằm dưới dải ô tìm dính đầu màn hình).
+  await page.mouse.click(4, 420);
+  await expect(page).toHaveURL(/tinh=ha-noi%2Cda-nang|tinh=ha-noi,da-nang/);
+  // Chờ trang kết quả mới dựng xong (thẻ bộ lọc Đà Nẵng hiện) rồi mới mở lại ô lọc.
+  await expect(page.getByRole('link', { name: 'Bỏ lọc Đà Nẵng' })).toBeVisible();
+
+  await openPanel();
+  await page.locator('summary', { hasText: 'Hà Nội' }).click();
+  await search.fill('can tho');
+  await page.getByRole('checkbox', { name: /Cần Thơ/ }).check();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(/can-tho/);
 });
 
 test('một người đại diện nhiều DN: gợi ý gộp một dòng «Đại diện của 4 doanh nghiệp», trang kết quả tóm tắt, trang DN có link', async ({

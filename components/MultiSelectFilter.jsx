@@ -2,7 +2,8 @@
 
 // Ô lọc chọn nhiều (tỉnh/thành, ngành nghề) trong ListFilters: bấm mở danh sách ô tích + ô tìm nhanh (gõ không
 // dấu, gõ mã ngành), tích xong bấm «Áp dụng» mới chuyển trang — không tải lại sau mỗi lần tích.
-// Esc / bấm ra ngoài: đóng, bỏ các lựa chọn chưa áp dụng.
+// Bấm ra ngoài / Tab ra khỏi ô: đóng VÀ áp dụng lựa chọn đang tích (trước đây bỏ mất lựa chọn mà không báo — test
+// tác vụ 29/11/2026: người dùng tích tỉnh rồi mở ô Ngành nghề là mất tỉnh). Esc: đóng, bỏ lựa chọn chưa áp dụng.
 // Dựng trên <details> + checkbox name={name}: chưa có JS vẫn mở được và gửi form (?tinh=a&tinh=b).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { M } from '@/lib/messages';
@@ -25,6 +26,8 @@ export default function MultiSelectFilter({
   const searchRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
   const [query, setQuery] = useState('');
   const valueKey = value.join(',');
   // Mục đã chọn lên đầu danh sách (thấy ngay đang lọc gì), còn lại giữ thứ tự gốc.
@@ -72,16 +75,21 @@ export default function MultiSelectFilter({
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => {
-      if (!detailsRef.current?.contains(e.target)) close(false);
+      if (!detailsRef.current?.contains(e.target)) commit(false);
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [open]);
+    // commit đọc lựa chọn qua draftRef; valueKey để so với giá trị đang lọc mới nhất.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, valueKey]);
 
-  const apply = () => {
-    close(true);
-    if (draft.join(',') !== valueKey) onApply(draft);
-  };
+  // Đóng và áp dụng nếu lựa chọn khác giá trị đang lọc.
+  function commit(returnFocus) {
+    close(returnFocus);
+    const d = draftRef.current;
+    if (d.join(',') !== valueKey) onApply(d);
+  }
+  const apply = () => commit(true);
   const toggle = (v) => setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]));
 
   const selected = options.filter((o) => value.includes(o.value));
@@ -108,7 +116,7 @@ export default function MultiSelectFilter({
           // Tab ra khỏi ô → đóng. relatedTarget null (bấm vào chỗ trống trong bảng) → không đóng;
           // bấm ra ngoài do pointerdown ở trên lo.
           const to = e.relatedTarget;
-          if (open && to && !e.currentTarget.contains(to)) close(false);
+          if (open && to && !e.currentTarget.contains(to)) commit(false);
         }}
       >
         <summary

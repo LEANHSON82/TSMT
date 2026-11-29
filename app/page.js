@@ -84,7 +84,7 @@ export default async function HomePage() {
               className="absolute top-0 right-[max(-30px,calc(50%-640px))] w-[360px] opacity-25 select-none"
             />
           </div>
-          <div className="site-wrap relative pb-7 md:pb-11">
+          <div className="site-wrap relative pt-6 pb-7 md:pt-10 md:pb-11">
             <h1
               id="home-title"
               className="text-[25px] leading-8 tracking-[-0.02em] text-pretty text-ink md:text-[40px] md:leading-[48px]"

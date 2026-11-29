@@ -54,7 +54,7 @@ export function HouseAd({ variant = 'wide', className = '' }) {
   );
 }
 
-/** Khối «Dịch vụ BeePro» (cột phải trang DN): danh sách dịch vụ + hotline. */
+/** Khối «Dịch vụ BeePro» (cột phải trang DN): danh sách dịch vụ (hotline đã có ở thanh trên và dải mời tư vấn). */
 export function ServiceBox({ className = '' }) {
   return (
     <section aria-labelledby="svc-title" className={`panel ${className}`}>
@@ -66,7 +66,7 @@ export function ServiceBox({ className = '' }) {
       </h2>
       <ul>
         {M.brand.serviceList.map((name) => (
-          <li key={name} className="border-b border-line-soft">
+          <li key={name} className="border-b border-line-soft last:border-b-0">
             <a
               {...link}
               className="flex min-h-11 items-center justify-between gap-3 px-[18px] py-2 text-sm leading-[22px] text-ink no-underline hover:bg-sun-soft hover:text-ink"
@@ -77,15 +77,6 @@ export function ServiceBox({ className = '' }) {
           </li>
         ))}
       </ul>
-      <a
-        href={BEEPRO.hotlineHref}
-        className="block bg-sun-soft px-[18px] py-3 text-sm leading-[22px] text-ink no-underline hover:text-ink"
-      >
-        {M.brand.freeConsult}
-        <span className="block text-[20px] leading-7 font-semibold tabular-nums">
-          {BEEPRO.hotline}
-        </span>
-      </a>
     </section>
   );
 }

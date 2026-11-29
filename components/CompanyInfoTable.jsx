@@ -8,14 +8,12 @@ import {
   IconBanknote,
   IconBuilding,
   IconCalendar,
-  IconGlobe,
   IconLandmark,
   IconLayers,
   IconMail,
   IconMap,
   IconMapPin,
   IconPhone,
-  IconTag,
   IconUser,
 } from './Icons';
 
@@ -67,16 +65,6 @@ export default function CompanyInfoTable({ company: c, parent }) {
   const repHref = `/tim-kiem?q=${encodeURIComponent(c.representative || '')}`;
   return (
     <dl>
-      {c.name_en && (
-        <Row icon={IconGlobe} label={M.company.nameEn}>
-          {c.name_en}
-        </Row>
-      )}
-      {c.name_short && (
-        <Row icon={IconTag} label={M.company.nameShort}>
-          {c.name_short}
-        </Row>
-      )}
       {c.parent_mst && (
         <Row icon={IconBuilding} label={M.company.parent}>
           <Link

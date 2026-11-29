@@ -66,7 +66,7 @@ test('không có quảng cáo (?ad=no_fill) → quảng cáo dự phòng đếm 
 }) => {
   await page.goto(`${DETAIL}?ad=no_fill`);
   await startUnlock(page);
-  await expect(page.getByTestId('fallback-countdown')).toContainText('Số điện thoại sẽ hiện sau');
+  await expect(page.getByTestId('fallback-countdown')).toContainText('Quảng cáo kết thúc sau');
   await expect(page.getByTestId('phone-revealed')).toContainText(FULL_PHONE, { timeout: 15_000 });
   const success = await trackEvents(page, 'phone_unlock_success');
   expect(success[0].params.ad_type).toBe('fallback');

@@ -36,11 +36,21 @@ const KEY_NAV = [
   'PageDown',
 ];
 
+// Trạng thái mở/đóng của bảng «Lọc» (điện thoại) theo từng trang, sống qua các lần dựng lại: trang kết quả dựng lại form
+// (key theo bộ lọc) sau mỗi lần áp dụng → trước đây bảng tự đóng, mỗi bộ lọc tốn thêm một chạm (test tác vụ 29/11/2026).
+const panelOpen = {};
+
 export default function ListFilters({ action, fields, hidden = {}, variant = 'panel' }) {
   const inline = variant === 'inline';
   const router = useRouter();
   const formRef = useRef(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(() => Boolean(panelOpen[action]));
+  const setOpen = (v) =>
+    setOpenState((prev) => {
+      const next = typeof v === 'function' ? v(prev) : v;
+      panelOpen[action] = next;
+      return next;
+    });
   // Chuột/chạm: đổi lựa chọn là áp dụng ngay. Bàn phím (mũi tên, gõ chữ): chỉ áp dụng khi Enter hoặc rời
   // ô — không chuyển trang sau mỗi lần nhấn phím (WCAG 3.2.2).
   const keyboardRef = useRef(false);

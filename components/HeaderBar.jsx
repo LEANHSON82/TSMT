@@ -39,9 +39,15 @@ const navSearch = (filterHref) => ({
   addon: <AdvancedSearchIcon href={filterHref} className="md:hidden" />,
 });
 
-function SearchWithQuery({ filterHref }) {
-  const q = useSearchParams().get('q') || '';
-  return <SearchBox key={q} defaultValue={q} {...navSearch(filterHref)} />;
+// Trang kết quả: ô tìm giữ từ khoá; nút «Bộ lọc» (điện thoại) giữ nguyên bộ lọc đang chọn (trước đây về /tim-kiem trơn →
+// mất tỉnh vừa chọn).
+function SearchWithQuery() {
+  const sp = useSearchParams();
+  const q = sp.get('q') || '';
+  const keep = new URLSearchParams(sp);
+  keep.delete('page');
+  const href = keep.toString() ? `/tim-kiem?${keep.toString().replace(/%2C/gi, ',')}` : '/tim-kiem';
+  return <SearchBox key={q} defaultValue={q} {...navSearch(href)} />;
 }
 
 // Lối vào bộ lọc nâng cao (/tim-kiem) theo trang đang xem: trang tỉnh / ngành / DN mới mở sẵn bộ lọc đó.
@@ -380,8 +386,8 @@ export default function HeaderBar({ provinces, industries }) {
       setHeroSearchVisible(false);
       return undefined;
     }
-    // Hàng ô tìm dính cao offsetHeight, cách mép trên 8px (phần còn lại của hàng 1).
-    const top = (findRef.current?.offsetHeight || 76) + 8;
+    // Dải ô tìm dính cao offsetHeight: ô tìm lớn khuất dưới dải đó thì hiện dải.
+    const top = findRef.current?.offsetHeight || 70;
     const io = new IntersectionObserver(([entry]) => setHeroSearchVisible(entry.isIntersecting), {
       rootMargin: `-${top}px 0px 0px 0px`,
     });
@@ -399,7 +405,7 @@ export default function HeaderBar({ provinces, industries }) {
   const search =
     pathname === '/tim-kiem' ? (
       <Suspense fallback={<SearchBox {...navSearch(filterHref)} />}>
-        <SearchWithQuery filterHref={filterHref} />
+        <SearchWithQuery />
       </Suspense>
     ) : (
       <SearchBox {...navSearch(filterHref)} />
@@ -442,7 +448,8 @@ export default function HeaderBar({ provinces, industries }) {
       <header
         // Header 2 hàng: hàng 1 nền trắng (logo BeePro + menu), hàng 2 là dải vàng chứa ô tìm. Dính đầu trang với top
         // âm = chiều cao hàng 1 (xem .site-header trong globals.css) → khi cuộn, hàng logo trôi đi, dải ô tìm ở lại.
-        className="site-header header-lift sticky z-30"
+        // Trang chủ: không đổ bóng theo cuộn (dải ô tìm tự có bóng khi hiện).
+        className={`site-header sticky z-30 ${isHome ? '' : 'header-lift'}`}
       >
         <div className="relative border-b border-line bg-white">
           <div className="site-wrap flex h-[58px] items-stretch md:h-[72px]">
@@ -545,9 +552,22 @@ export default function HeaderBar({ provinces, industries }) {
           </div>
         </div>
 
-        {/* Dải vàng: ô tìm + «Lọc nâng cao». Trang chủ: ô tìm ẩn (vẫn giữ chỗ) cho tới khi ô tìm lớn của hero cuộn
-            khuất — dải vàng trống nối liền với hero vàng bên dưới nên không thấy mép. */}
-        <div ref={findRef} className="bg-sun">
+        {/* Dải vàng: ô tìm + «Lọc nâng cao». Trang chủ: hero đã có ô tìm lớn nên dải này KHÔNG chiếm chỗ (absolute, nằm
+            ngay dưới hàng logo) và ẩn hẳn; chỉ hiện (trượt xuống, có bóng) khi ô tìm lớn đã cuộn khuất. Trước đây dải vàng
+            trống luôn chiếm chỗ và dính lại đầu màn hình khi cuộn → che tiêu đề hero, cắt hình con ong (lỗi bác báo
+            29/11/2026). */}
+        <div
+          ref={findRef}
+          className={
+            isHome
+              ? `absolute inset-x-0 top-full bg-sun shadow-[0_4px_16px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-150 ${
+                  showHeaderSearch
+                    ? 'translate-y-0 opacity-100'
+                    : 'pointer-events-none invisible -translate-y-2 opacity-0'
+                }`
+              : 'bg-sun'
+          }
+        >
           <div className="site-wrap py-2.5 md:py-3.5">
             <div
               data-header-search
@@ -555,7 +575,8 @@ export default function HeaderBar({ provinces, industries }) {
               className={`flex items-center gap-5 ${showHeaderSearch ? '' : 'invisible'}`}
             >
               <div className="min-w-0 flex-1 md:max-w-[760px]">{search}</div>
-              <span className="hidden md:inline-flex">
+              {/* Trang kết quả đã có bộ lọc ngay trong trang → không cần link «Bộ lọc» về chính nó. */}
+              <span className={pathname === '/tim-kiem' ? 'hidden' : 'hidden md:inline-flex'}>
                 <AdvancedSearchLink
                   href={filterHref}
                   className="nav-item text-[15px] text-ink hover:text-chrome-2"

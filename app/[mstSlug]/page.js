@@ -156,6 +156,23 @@ export default async function CompanyPage({ params }) {
         <section aria-labelledby="info-title" className="panel mt-3 md:mt-4">
           <div className="border-b border-line px-4 pt-4 pb-4 md:px-6 md:pt-5">
             <h1 className={PAGE_H1}>{c.name}</h1>
+            {/* Dòng phụ dưới H1 (spec 3.4 mục 2): tên quốc tế, tên viết tắt. */}
+            {(c.name_en || c.name_short) && (
+              <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-sm leading-[22px] text-ink-2">
+                {c.name_en && (
+                  <div className="min-w-0">
+                    <dt className="sr-only">{M.company.nameEn}</dt>
+                    <dd className="break-words">{c.name_en}</dd>
+                  </div>
+                )}
+                {c.name_short && c.name_short !== c.name_en && (
+                  <div className="min-w-0">
+                    <dt className="sr-only">{M.company.nameShort}</dt>
+                    <dd className="break-words">{c.name_short}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <span className="text-sm text-ink-2" aria-hidden="true">
                 {M.company.mst}
@@ -274,11 +291,9 @@ const RELATED_SHOWN = 5;
  *   thẻ DN (spec 3.3).
  */
 function RelatedRow({ r }) {
-  // Dấu «·» trước mỗi giá trị (chỉ dạng nối dòng < 1024px).
-  const dot = "max-lg:before:mr-2 max-lg:before:text-line-strong max-lg:before:content-['·']";
   return (
     <li className="related-row relative border-b border-line-soft px-4 py-2.5 transition-colors duration-150 last:border-b-0 md:px-5">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,150px)_minmax(0,160px)_100px_146px] lg:gap-x-4">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,150px)_minmax(0,160px)_100px_146px] lg:gap-x-4">
         <h3 className="w-full min-w-0 text-base font-semibold text-pretty lg:line-clamp-2 lg:w-auto lg:text-[15px] lg:leading-6">
           <Link
             href={companyPath(r)}
@@ -291,17 +306,17 @@ function RelatedRow({ r }) {
         </h3>
         <span className="font-semibold text-ink tabular-nums">{r.mst}</span>
         {r.representative && (
-          <span className={`min-w-0 lg:truncate ${dot}`} title={r.representative}>
+          <span className="min-w-0 lg:truncate" title={r.representative}>
             {r.representative}
           </span>
         )}
         {r.province?.name && (
-          <span className={`min-w-0 lg:truncate ${dot}`} title={r.address}>
+          <span className="min-w-0 lg:truncate" title={r.address}>
             {r.province.name}
           </span>
         )}
-        <span className={`tabular-nums ${dot}`}>{formatDate(r.founded_date) || '—'}</span>
-        <span className={`lg:justify-self-end ${dot}`}>
+        <span className="tabular-nums">{formatDate(r.founded_date) || '—'}</span>
+        <span className="lg:justify-self-end">
           <StatusBadge status={r.status} plain />
         </span>
       </div>

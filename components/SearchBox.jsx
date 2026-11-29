@@ -8,7 +8,7 @@
 // Nhóm «Ngành nghề» lấy từ danh mục ngành (tải một lần khi người dùng bắt đầu dùng ô tìm). Tổng số dòng gợi ý
 // (không kể «Xem tất cả») tối đa 8 — spec 3.1.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { getIndustries, suggestCompanies } from '@/lib/api';
 import { companyPath, isValidMst, normalizeMst, searchQueryType } from '@/lib/mst';
 import { track } from '@/lib/analytics';
@@ -84,6 +84,10 @@ export default function SearchBox({
   const inputRef = useRef(null);
   const abortRef = useRef(null);
   const typedRef = useRef(false); // người dùng đã gõ vào ô (khác chữ điền sẵn)
+  // Đã bấm Tìm / chọn gợi ý: gợi ý đang tải dở về sau KHÔNG được mở lại danh sách (trước đây danh sách mở lại trên
+  // trang mới, che mất khung cảnh báo «đã đóng MST»). Gõ tiếp thì bỏ cờ.
+  const navigatedRef = useRef(false);
+  const pathname = usePathname();
   const [value, setValue] = useState(defaultValue);
   const [items, setItems] = useState([]);
   const [provItems, setProvItems] = useState([]);
@@ -171,7 +175,7 @@ export default function SearchBox({
         setProvItems(provs);
         setIndItems(inds);
         setLastQ(q);
-        setOpen(any && document.activeElement === inputRef.current);
+        setOpen(any && !navigatedRef.current && document.activeElement === inputRef.current);
         setActive(-1);
         setStatus(any ? 'ready' : 'empty');
       } catch (err) {
@@ -244,8 +248,20 @@ export default function SearchBox({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, entries, router]);
 
-  function activate(e) {
+  // Chuyển trang (kể cả Back/Forward): đóng danh sách gợi ý.
+  useEffect(() => {
     setOpen(false);
+    setActive(-1);
+  }, [pathname]);
+
+  function leave() {
+    navigatedRef.current = true;
+    abortRef.current?.abort();
+    setOpen(false);
+  }
+
+  function activate(e) {
+    leave();
     rememberQuery(lastQ);
     if (
       e.kind === 'company' ||
@@ -271,7 +287,7 @@ export default function SearchBox({
       inputRef.current?.focus();
       return;
     }
-    setOpen(false);
+    leave();
     rememberQuery(q);
     if (isValidMst(q)) {
       const mst = normalizeMst(q);
@@ -386,6 +402,7 @@ export default function SearchBox({
               onChange={(e) => {
                 const v = e.target.value;
                 typedRef.current = true;
+                navigatedRef.current = false;
                 setValue(v);
                 // Chữ khác với gợi ý đang hiện: đóng danh sách cũ, bỏ dòng đang chọn (chờ gợi ý mới).
                 if (v.trim() !== lastQ) {

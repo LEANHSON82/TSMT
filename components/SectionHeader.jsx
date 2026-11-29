@@ -65,6 +65,7 @@ function SectionAction({ href, label = M.home.viewAll, shortLabel = M.home.viewA
     // đầy đủ, chứa chữ ngắn đang hiện (WCAG 2.5.3).
     <Link
       href={href}
+      prefetch={false}
       aria-label={short ? label : undefined}
       className="group -my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold no-underline hover:text-brand-hover"
     >

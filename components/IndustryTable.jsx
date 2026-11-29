@@ -46,6 +46,7 @@ export default function IndustryTable({ industries }) {
                 {/* Vùng bấm 44px bằng padding + margin âm: dòng không cao thêm. */}
                 <Link
                   href={`/nganh/${ind.code}-${toSlug(ind.name)}`}
+                  prefetch={false}
                   aria-label={`${ind.code} – ${ind.name}`}
                   className="-my-2.5 inline-block min-w-11 py-2.5 text-ink no-underline hover:text-brand hover:underline"
                 >

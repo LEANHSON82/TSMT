@@ -244,6 +244,7 @@ export default async function CompanyPage({ params }) {
               <p className="mt-3">
                 <Link
                   href={`/tinh/${c.province.slug}`}
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand no-underline hover:border-brand"
                 >
                   {M.company.relatedMore(c.province.name)} <span aria-hidden="true">→</span>

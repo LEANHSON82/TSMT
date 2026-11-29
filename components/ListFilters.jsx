@@ -323,6 +323,7 @@ export default function ListFilters({ action, fields, hidden = {}, variant = 'pa
                   dòng trong thẻ: cao theo chữ, có đệm trên dưới — không cố định chiều cao (chữ tràn ra viền). */}
               <Link
                 href={c.href}
+                prefetch={false}
                 aria-label={M.list.removeFilter(c.label)}
                 className="group inline-flex min-h-11 max-w-full items-center no-underline"
               >
@@ -339,6 +340,7 @@ export default function ListFilters({ action, fields, hidden = {}, variant = 'pa
           <li>
             <Link
               href={buildHref(action, { ...hidden, ...keep })}
+              prefetch={false}
               className="inline-flex min-h-11 items-center px-1 text-sm font-semibold"
             >
               {M.list.clearFilter}

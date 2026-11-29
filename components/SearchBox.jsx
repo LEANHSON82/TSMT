@@ -15,6 +15,7 @@ import { track } from '@/lib/analytics';
 import { M } from '@/lib/messages';
 import { matchedOtherName, suggestIndustries, suggestProvinces } from '@/lib/search-intent';
 import { toSlug } from '@/lib/slug';
+import { isListPath } from '@/lib/url';
 import Highlight from './Highlight';
 import { IconSearch } from './Icons';
 import { startNavigation } from './NavigationProgress';
@@ -231,9 +232,14 @@ export default function SearchBox({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   // Gợi ý đang chọn bằng phím mũi tên (rê chuột: onMouseEnter bên dưới): tải trước trang để bấm vào là hiện ngay.
+  // Trừ trang danh sách (tỉnh, ngành, tìm theo người đại diện): mỗi lần tải trước bị đếm một lượt (isListPath).
+  const prefetchEntry = (e) => {
+    if (!e || e.kind === 'all') return;
+    const href = hrefOf(e);
+    if (!isListPath(href)) router.prefetch(href);
+  };
   useEffect(() => {
-    const e = entries[active];
-    if (e && e.kind !== 'all') router.prefetch(hrefOf(e));
+    prefetchEntry(entries[active]);
     // hrefOf chỉ phụ thuộc entries / lastQ
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, entries, router]);
@@ -457,7 +463,7 @@ export default function SearchBox({
                 ev.preventDefault();
                 activate(e);
               }}
-              onMouseEnter={() => e.kind !== 'all' && router.prefetch(hrefOf(e))}
+              onMouseEnter={() => prefetchEntry(e)}
               style={{ animationDelay: `${Math.min(i, 4) * 20}ms` }}
               // «Xem tất cả kết quả»: dính đáy khung (danh sách dài cuộn bên dưới), không bao giờ bị cắt nửa dòng.
               className={`motion-rise flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 px-4 py-2 ${

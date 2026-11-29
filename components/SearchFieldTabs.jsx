@@ -67,7 +67,11 @@ export default function SearchFieldTabs({ active, counts, hrefFor }) {
                   {label(true)}
                 </span>
               ) : (
-                <Link href={hrefFor(t.value)} className={`${cls} text-ink-2 hover:text-brand`}>
+                <Link
+                  href={hrefFor(t.value)}
+                  prefetch={false}
+                  className={`${cls} text-ink-2 hover:text-brand`}
+                >
                   {label(false)}
                 </Link>
               )}

@@ -248,6 +248,7 @@ function MobileMenu({ provinces, industries, pathname, onClose }) {
                       <li key={p.code}>
                         <Link
                           href={`/tinh/${p.slug}`}
+                          prefetch={false}
                           onClick={onClose}
                           aria-current={pathname === `/tinh/${p.slug}` ? 'page' : undefined}
                           className={`flex min-h-[52px] items-center justify-between border-t border-line-soft px-4 text-base text-navy no-underline ${cur(pathname === `/tinh/${p.slug}`)}`}
@@ -261,6 +262,7 @@ function MobileMenu({ provinces, industries, pathname, onClose }) {
                       <li key={n.code}>
                         <Link
                           href={n.href}
+                          prefetch={false}
                           onClick={onClose}
                           className="flex min-h-[60px] items-center gap-3 border-t border-line-soft px-4 py-2 text-navy no-underline"
                         >
@@ -510,6 +512,7 @@ export default function HeaderBar({ provinces, industries }) {
                     <li key={p.code}>
                       <Link
                         href={`/tinh/${p.slug}`}
+                        prefetch={false}
                         aria-current={pathname === `/tinh/${p.slug}` ? 'page' : undefined}
                         className={`flex min-h-11 items-center border-b border-line text-base no-underline hover:text-brand-hover ${
                           pathname === `/tinh/${p.slug}` ? 'font-semibold text-brand' : ''
@@ -537,6 +540,7 @@ export default function HeaderBar({ provinces, industries }) {
                     <li key={n.code}>
                       <Link
                         href={n.href}
+                        prefetch={false}
                         className="flex min-h-12 items-center gap-3 border-b border-line py-1 no-underline hover:bg-page"
                       >
                         <IndustryCode code={n.code} />

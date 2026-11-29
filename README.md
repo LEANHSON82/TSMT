@@ -177,7 +177,9 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 - Bị chặn thì `middleware.js` rewrite sang `app/mo-khoa` (URL giữ nguyên, HTML không có dữ liệu DN, `noindex`,
   `Cache-Control: private, no-store`). Màn hình cổng: `components/ListGate.jsx` → `POST /api/list-pass` cấp vé (cookie
   HttpOnly ký HMAC). Đã xem xong quảng cáo thì lỗi phía mình không bắt xem lại.
-- Mỗi IP xin tối đa 12 vé/giờ. Link phân trang không tải trước (mỗi lần tải trước bị tính một lượt).
+- Mỗi IP xin tối đa 12 vé/giờ. Mọi link tới trang danh sách (phân trang, bảng ngành nghề trang DN, menu, thẻ bộ lọc, gợi ý
+  tìm kiếm) đều không tải trước: mỗi lần tải trước bị tính một lượt, middleware không phân biệt được với lượt xem thật.
+  Link mới tới trang danh sách phải có `prefetch={false}` (`isListPath` trong `lib/url.js`; test e2e trong `list-gate.spec.js`).
 - IP lấy từ `X-Real-IP` (proxy Railway), không có thì phần tử cuối `X-Forwarded-For`. Đưa domain qua Cloudflare thì đặt
   `TRUST_CF_IP=1` để dùng `CF-Connecting-IP`. Không biết IP thì không đếm (tránh chặn nhầm mọi người).
 - Bộ đếm nằm trong bộ nhớ máy chủ (một instance Railway); chạy nhiều instance thì chuyển sang Redis hoặc để API Go làm.

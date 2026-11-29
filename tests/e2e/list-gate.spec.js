@@ -124,6 +124,40 @@ test('trình duyệt: bấm «Xác minh để xem tiếp» → thấy lại danh
   await expect(page).toHaveURL(/\/tinh\/ha-noi$/);
 });
 
+// Bác báo 28/11: «click bộ lọc ra cái xác minh». Nguyên nhân: trình duyệt tải trước ngầm link tới trang danh sách
+// (bảng ngành nghề trang DN, menu, gợi ý tìm kiếm), mỗi lần tải trước bị đếm một lượt → xem vài DN là vượt ngưỡng.
+test('xem trang DN, trang chủ, rê chuột gợi ý không bị đếm lượt danh sách', async ({
+  page,
+  request,
+}) => {
+  await acceptCookies(page);
+  // Trang DN có 14 mã ngành (14 link /nganh/…), trang chủ, gợi ý «ha noi» (có dòng tỉnh Hà Nội).
+  for (const path of [
+    '/0328624790-cong-ty-tnhh-mot-thanh-vien-noi-that-kim-ngan-ho-chi-minh',
+    '/2835267211-cong-ty-tnhh-mot-thanh-vien-thuong-mai-dich-vu-phu-quy-khanh-hoa',
+    '/0319786701-cong-ty-tnhh-giai-phap-ky-thuat-pc-viet-nam',
+    '/',
+  ]) {
+    await page.goto(path);
+    await page.mouse.wheel(0, 4000);
+    await page.waitForTimeout(800);
+  }
+  const box = page.locator('input[role="combobox"]:visible').first();
+  await box.click();
+  await box.pressSequentially('ha noi', { delay: 30 });
+  const options = page.getByRole('option');
+  await options.first().waitFor();
+  for (let i = 0, n = await options.count(); i < n; i++) {
+    await options.nth(i).hover();
+    await page.keyboard.press('ArrowDown');
+  }
+  await page.waitForTimeout(800);
+  // Chưa mở trang danh sách nào → còn đủ 20 lượt.
+  for (let i = 1; i <= 20; i++) {
+    expect(isList(await (await request.get('/tinh/ha-noi')).text()), `lượt ${i}`).toBe(true);
+  }
+});
+
 test('quá 150 trang trong 10 phút → 429 «Tạm dừng xem danh sách», có vé cũng vậy', async ({
   request,
 }) => {

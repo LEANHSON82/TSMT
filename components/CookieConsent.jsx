@@ -121,7 +121,7 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={acceptAll}
-                className="h-10 rounded border border-brand bg-brand px-5 text-[15px] font-semibold text-white hover:bg-cta-hover active:bg-chrome-2 md:h-11 md:min-w-36 md:text-body"
+                className="h-10 rounded border border-brand bg-chrome px-5 text-[15px] font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2 md:h-11 md:min-w-36 md:text-body"
               >
                 {M.cookie.accept}
               </button>
@@ -146,7 +146,7 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={acceptAll}
-              className="h-11 rounded-lg bg-brand px-4 text-body font-semibold text-white hover:bg-cta-hover active:bg-chrome-2"
+              className="h-11 rounded-lg bg-chrome px-4 text-body font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2"
             >
               {M.cookie.acceptAll}
             </button>

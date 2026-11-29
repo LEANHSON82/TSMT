@@ -204,3 +204,15 @@ export const IconBuilding = (p) => (
     <path d="M14 9h5a1 1 0 011 1v11M7 7h4M7 11h4M7 15h4M3 21h18" />
   </Svg>
 );
+export const IconGlobe = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </Svg>
+);
+export const IconTag = (p) => (
+  <Svg {...p}>
+    <path d="M4 4h7l9 9-7 7-9-9z" />
+    <circle cx="8.5" cy="8.5" r="1.3" />
+  </Svg>
+);

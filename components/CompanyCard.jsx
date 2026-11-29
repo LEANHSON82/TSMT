@@ -37,7 +37,7 @@ function isNew(foundedDate) {
 // Cột tên rộng nhất (~430px ở khung 1160; cột thứ 4 chỉ ghi tỉnh/thành nên hẹp): đo trên dữ liệu mẫu, tên chữ hoa 14px vừa một dòng ~80% (trước 286px/15px:
 // ~20%). MST 120 (đủ MST chi nhánh 14 ký tự), tình trạng 124 (đủ «Ngừng hoạt động»).
 export const TABLE_COLS =
-  'lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,150px)_minmax(0,130px)_88px_124px]';
+  'lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,170px)_minmax(0,130px)_100px_146px]';
 
 export default function CompanyCard({
   company: c,
@@ -90,7 +90,7 @@ export default function CompanyCard({
         <Link
           href={href}
           prefetch={false}
-          className="text-title no-underline group-hover:text-brand after:absolute after:inset-0"
+          className="text-brand no-underline group-hover:text-brand-hover after:absolute after:inset-0"
         >
           <Highlight text={c.name} query={hl('name')} />
         </Link>

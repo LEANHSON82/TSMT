@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
 import CompanyList from '@/components/CompanyList';
@@ -13,6 +14,7 @@ import { daysAgoVN } from '@/lib/filters';
 import { formatNumber } from '@/lib/format';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
 import { M, NEW_WINDOW_DAYS } from '@/lib/messages';
+import watermark from '@/components/brand/beepro-watermark.png';
 
 // ISR, làm mới 10 phút (spec mục 2).
 export const revalidate = 600;
@@ -65,38 +67,63 @@ export default async function HomePage() {
       {/* Thứ tự đúng spec 3.1: ô tìm → DN mới thành lập (mục 4) → ô quảng cáo (mục 6) → tỉnh/thành (mục 5) → ngành
           nghề. */}
       <main className="flex w-full flex-col">
-        {/* Hero: nền trắng, tiêu đề + dòng số liệu + ô tìm lớn (viên tròn, nút «Tìm» navy). Từ 1024px ô tìm của header
-            ẩn cho tới khi ô tìm này cuộn khuất (data-hero-search). */}
-        {/* Nền xanh xám nhạt chuyển dần (như hero BizLookup) — header trắng phía trên nổi rõ, không hoà vào nền. */}
-        <section aria-labelledby="home-title" className="hero-tint">
-          <div className="site-wrap">
-            <div className="mx-auto max-w-[760px] pt-6 pb-4 md:pt-12 md:pb-6">
-              <h1
-                id="home-title"
-                className="text-center text-[24px] leading-8 text-pretty text-title md:text-[32px] md:leading-10"
-              >
-                {/* «thông tin» không bị tách đôi khi tiêu đề xuống dòng trên điện thoại. */}
-                {M.home.title.replace('thông tin', 'thông\u00a0tin')}
-              </h1>
-              <div data-hero-search className="mt-6 md:mt-8">
-                <SearchBox size="lg" autoFocusDesktop />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted">
-                {provinces.length > 0 && (
-                  <span className="tabular-nums">
-                    {formatNumber(totalCompanies)} {M.home.statCompanies} · {provinces.length}{' '}
-                    {M.nav.provinces.toLowerCase()}
-                  </span>
-                )}
-                <AdvancedSearchLink className="text-sm" />
-              </div>
+        {/* Hero: mảng vàng thương hiệu nối liền dải vàng của header (ô tìm của header ẩn cho tới khi ô tìm lớn này
+            cuộn khuất — data-hero-search). Chữ than trên vàng (8,3:1), căn trái cùng mép với logo và nội dung bên dưới.
+            Hình con ong chìm (cắt từ logo gốc) chỉ hiện từ 1024px, nằm bên phải, không đè lên chữ. */}
+        <section aria-labelledby="home-title" className="hero-sun relative z-20 bg-sun">
+          {/* Hình ong nằm trong lớp riêng có overflow-hidden: khung hero KHÔNG được cắt (danh sách gợi ý của ô tìm
+              phải tràn ra dưới mép hero). */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden max-lg:hidden"
+          >
+            <Image
+              src={watermark}
+              alt=""
+              sizes="400px"
+              className="absolute top-0 right-[max(-30px,calc(50%-640px))] w-[360px] opacity-25 select-none"
+            />
+          </div>
+          <div className="site-wrap relative pb-7 md:pb-11">
+            <h1
+              id="home-title"
+              className="text-[25px] leading-8 tracking-[-0.02em] text-pretty text-ink md:text-[40px] md:leading-[48px]"
+            >
+              {M.home.title}
+            </h1>
+            <p className="mt-2 max-w-[900px] text-[15px] leading-6 text-ink md:text-[17px] md:leading-[26px]">
+              {M.home.lead}
+              {provinces.length > 0 && (
+                <span className="tabular-nums">
+                  {' '}
+                  {formatNumber(totalCompanies)} {M.home.statCompanies} · {provinces.length}{' '}
+                  {M.nav.provinces.toLowerCase()}.
+                </span>
+              )}
+            </p>
+            <div data-hero-search className="mt-5 max-w-[820px] md:mt-6">
+              <SearchBox size="lg" autoFocusDesktop />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-ink">
+              <span className="font-semibold">{M.home.quick}</span>
+              {sorted.slice(0, 3).map((p) => (
+                <Link
+                  key={p.code}
+                  href={`/tinh/${p.slug}`}
+                  prefetch={false}
+                  className="inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink"
+                >
+                  {p.name}
+                </Link>
+              ))}
+              <AdvancedSearchLink className="ml-1 text-sm text-ink hover:text-chrome-2" />
             </div>
           </div>
         </section>
 
         {/* Phần dưới hero: cùng khung .site-wrap với header/hero → mép trái mọi khối x=120 ở 1440. Nhịp dọc: đầu trang
             48 (điện thoại 32), giữa các khối 48 (điện thoại 40). */}
-        <div className="site-wrap flex flex-col gap-10 pt-8 pb-12 md:gap-12 md:pt-12 md:pb-16">
+        <div className="site-wrap flex flex-col gap-9 pt-7 pb-12 md:gap-10 md:pt-9 md:pb-16">
           {/* Khối DN mới (spec 3.1 mục 4: 20 DN mới nhất, thẻ DN mục 3.3; không phân trang, không link «Xem tất cả»):
               tiêu đề căn trái, dòng tóm tắt. */}
           <section aria-labelledby="new-title">
@@ -135,7 +162,7 @@ export default async function HomePage() {
           {/* Tỉnh/thành, ngành nghề nằm cuối trang (chủ dự án yêu cầu 24/11/2026): trên nền trang, tiêu đề và chữ
               trong ô căn giữa. */}
           <section aria-labelledby="prov-title">
-            <h2 id="prov-title" className="block-title text-center">
+            <h2 id="prov-title" className="block-title">
               {M.home.provincesTitle}
             </h2>
             {sorted.length === 0 && <HomeEmpty text={M.home.emptyProvinces} />}
@@ -165,7 +192,7 @@ export default async function HomePage() {
 
           {/* Ngành nghề: tên gọn (tên VSIC đầy đủ ở tooltip và trên trang ngành) để mọi ô hiện đủ chữ. */}
           <section aria-labelledby="ind-title">
-            <h2 id="ind-title" className="block-title text-center">
+            <h2 id="ind-title" className="block-title">
               {M.home.industriesTitle}
             </h2>
             <MobileMore moreLabel={M.home.moreIndustries}>

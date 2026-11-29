@@ -227,7 +227,10 @@ export default function ListFilters({ action, fields, hidden = {}, variant = 'pa
         ),
       )}
       <noscript>
-        <button type="submit" className="h-11 rounded-lg bg-brand px-5 font-semibold text-white">
+        <button
+          type="submit"
+          className="h-11 rounded-lg bg-chrome px-5 font-semibold text-white hover:bg-chrome-2"
+        >
           {M.list.applyFilter}
         </button>
       </noscript>

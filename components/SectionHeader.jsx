@@ -4,8 +4,6 @@ import { M } from '@/lib/messages';
 // Tiêu đề khối. tab (mặc định): đặt ở đầu một khung .panel — tiêu đề chữ navy đậm sát góc trái khung, vạch mảnh dưới
 // (khối chính thêm vạch xanh dưới chữ); phần phụ bên phải CÙNG hàng: số đếm (meta) và/hoặc link (action).
 // tab={false}: tiêu đề chữ đậm thường (đặt ngoài khung).
-//   tier    — 'primary' (mặc định: có vạch xanh dưới chữ — khối chính của trang) | 'secondary' (không vạch — khối
-//             phụ: ngành nghề, DN cùng ngành, DN mới…).
 //   id      — gắn vào thẻ tiêu đề, để <section aria-labelledby={id}>.
 //   as      — 'h2' (mặc định) | 'h3'.
 //   meta    — chữ phụ xám, vd «34 tỉnh/thành» (không xuống dòng).
@@ -17,7 +15,6 @@ export default function SectionHeader({
   meta,
   action,
   tab = true,
-  tier = 'primary',
   className = '',
 }) {
   const side = (meta || action) && (
@@ -47,9 +44,8 @@ export default function SectionHeader({
     <div className={`flex items-stretch justify-between gap-2 border-b border-line ${className}`}>
       <Tag
         id={id}
-        className={`-mb-px min-w-0 px-4 py-3 text-[17px] leading-6 font-semibold text-pretty text-title md:px-5 ${
-          tier === 'secondary' ? '' : 'shadow-[inset_0_-3px_0_var(--color-brand)]'
-        }`}
+        // Vạch vàng 5px trước chữ (mọi khối, cả khối phụ): dấu nhận diện của trang, thay vạch xanh dưới chữ.
+        className="flex min-w-0 items-center gap-3 px-4 py-3.5 text-[17px] leading-6 font-semibold text-pretty text-title before:h-[22px] before:w-[5px] before:flex-none before:rounded-sm before:bg-sun md:px-5 md:text-[19px] md:leading-[26px]"
       >
         {title}
       </Tag>

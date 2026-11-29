@@ -234,7 +234,7 @@ export default function ListGate({ mode = 'ad', minutes, pages, used = false }) 
           disabled={state === 'rate_limited'}
           aria-disabled={busy || undefined}
           aria-busy={busy}
-          className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-cta px-6 text-body font-semibold text-white hover:bg-cta-hover aria-busy:cursor-progress disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-2"
+          className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-cta px-6 text-body font-semibold text-ink hover:bg-cta-hover aria-busy:cursor-progress disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-2"
         >
           {busy ? (
             <span
@@ -285,7 +285,7 @@ export default function ListGate({ mode = 'ad', minutes, pages, used = false }) 
               ref={confirmRef}
               type="button"
               onClick={accept}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-cta px-4 text-body font-semibold text-white hover:bg-cta-hover active:bg-chrome-2"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-cta px-4 text-body font-semibold text-ink hover:bg-cta-hover active:bg-cta-hover"
             >
               <IconPlay size={14} />
               {M.gate.confirmOk}

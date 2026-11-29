@@ -194,8 +194,19 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 ## Đã làm theo spec
 
 - **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (máy tính trùng khít ô nhập của ô tìm lớn trang chủ; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
-- **Logo «TMST»** là SVG từ nét chữ Be Vietnam Pro (`components/Logo.jsx`): «T» màu cam, «MST» màu xanh; favicon `app/icon.svg` là chữ T trắng trên ô vuông xanh. Sinh lại path bằng `python3 scripts/gen-logo.py <font SemiBold .woff2>`. Tên site mặc định `TMST` (`NEXT_PUBLIC_SITE_NAME`).
-- **Giao diện «Cổng tra cứu»** (spec không quy định bảng màu; mục 7.2 yêu cầu ảnh/icon SVG): nền trắng, chữ Inter 400/600, khối mở bằng vạch 2px + tiêu đề khối (`components/SectionHeader.jsx`), danh sách dạng bảng kẻ mảnh một hàng tiêu đề cột (điện thoại: thẻ gọn), nhãn tình trạng chữ nhật. Xanh cho link và nút Tìm; cam chỉ cho chữ «T» logo và nút «Xem số điện thoại». Khung chung `.site-wrap` (1200), cột chính + cột phải 300 `.rail-grid` (≥ 1280px). Không dùng hình minh hoạ.
+- **Thương hiệu BeePro** (chủ dự án chốt 29/11/2026: trang là một sản phẩm của BeePro). Logo là ảnh cắt từ file gốc của bộ
+  nhận diện (`components/brand/`, `components/Logo.jsx`) — không vẽ lại, chỉ đặt trên nền trắng/kem. Thông tin pháp nhân,
+  hotline: `BEEPRO` trong `lib/site.js`. Tên site mặc định `BeePro` (`NEXT_PUBLIC_SITE_NAME`). Favicon `app/icon.png`.
+- **Giao diện «BeePro»** (spec không quy định bảng màu; nghiên cứu + bản mẫu: `.design/beepro/`): vàng `#FEBA0F` cho mảng lớn
+  (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
+  `#2B2B2B`, nền kem ấm, một font Montserrat với 2 độ đậm 500/700 (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
+  là than (trắng trên vàng chỉ 1,7:1); link luôn xanh dương, không bao giờ vàng; bảng và danh sách luôn trên nền trắng.
+  - Header: thanh than (BeePro + hotline) → hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn). Trang chủ:
+    dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
+  - Trang DN: một khung trắng — tên DN, MST, tình trạng ở đầu khung; bảng thông tin nhãn trái (có icon) – giá trị phải.
+  - Chưa có nguồn quảng cáo ngoài (`BANNERS_ON` sai) thì ô banner hiện băng giới thiệu dịch vụ BeePro
+    (`components/BeeProPromo.jsx`) thay cho khung xám; cột phải trang DN có khối «Dịch vụ BeePro».
+  - Chân trang: dải vàng mời tư vấn → logo + pháp nhân, MST, trụ sở, văn phòng → dải than ©.
   - Thẻ DN ghi địa chỉ rút gọn: phường/xã, tỉnh/thành (trang theo tỉnh chỉ ghi phường/xã) — `areaAddress` trong `lib/format.js`.
   - Nhãn «Mới» cho DN thành lập trong 7 ngày (tắt ở khối/trang DN mới thành lập).
   - Trang chủ: ô tìm → khối DN mới (20 DN, không phân trang) → ô quảng cáo → khối tỉnh/thành (34 tỉnh A–Z) → khối ngành nghề, đúng thứ tự spec 3.1.
@@ -273,7 +284,7 @@ Các lệch trước đây (308 thay 301, trang danh sách không ISR, `?page=99
 
 ## Câu hỏi mở cho owner (spec mục 9.4, cộng thêm)
 
-- Tên site và domain? Hiện tạm `TMST` (đổi bằng `NEXT_PUBLIC_SITE_NAME`).
+- Tên site và domain? Hiện dùng tên `BeePro` (đổi bằng `NEXT_PUBLIC_SITE_NAME`); domain vẫn tạm.
 - Menu «Ngành nghề»: chỉ cần dropdown ngành phổ biến (`lib/popular-industries.js`, đang tạm), hay làm trang `/nganh` đầy đủ, khi đó BE cần thêm `GET /v1/industries`?
 - Đã mở SĐT thì giữ bao lâu? Hiện: trong tab (sessionStorage).
 - Email có phải xem quảng cáo như SĐT không? Hiện: hiện thẳng.

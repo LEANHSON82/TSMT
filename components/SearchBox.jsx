@@ -424,9 +424,13 @@ export default function SearchBox({
             type="submit"
             aria-label={M.search.submit}
             title={M.search.submit}
-            className={`search-submit inline-flex h-full flex-none items-center justify-center ${size === 'nav' ? 'w-12' : 'w-14 md:w-16'}`}
+            className={`search-submit inline-flex h-full flex-none items-center justify-center gap-2.5 text-[15px] font-semibold ${size === 'nav' ? 'w-12 md:w-auto md:px-5' : 'w-14 md:w-auto md:px-7 md:text-base'}`}
           >
             {loading ? spinner : <IconSearch size={size === 'nav' ? 20 : 22} strokeWidth={2.2} />}
+            {/* Từ 768px nút có chữ (tên đọc của nút vẫn là aria-label). */}
+            <span aria-hidden="true" className="max-md:hidden">
+              {M.search.submitLong}
+            </span>
           </button>
         </div>
         {addon}

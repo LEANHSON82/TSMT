@@ -77,7 +77,7 @@ export default function Pagination({ page, totalPages, basePath, params = {}, pr
               }
             >
               {p === page ? (
-                <span aria-current="page" className={`${box} border-brand bg-brand text-white`}>
+                <span aria-current="page" className={`${box} border-chrome bg-chrome text-white`}>
                   <span className="sr-only">{M.pagination.page('')}</span>
                   {p}
                 </span>

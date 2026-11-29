@@ -4,12 +4,13 @@
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
-import AdSlot, { BANNERS_ON } from '@/components/AdSlot';
+import AdSlot from '@/components/AdSlot';
 import CompanyInfoTable from '@/components/CompanyInfoTable';
 import IndustryTable from '@/components/IndustryTable';
 import JsonLd from '@/components/JsonLd';
 import PageHero, { PAGE_H1 } from '@/components/PageHero';
 import SectionHeader from '@/components/SectionHeader';
+import { ServiceBox } from '@/components/BeeProPromo';
 import CopyButton from '@/components/CopyButton';
 import StatusBadge from '@/components/StatusBadge';
 import TrackOnMount from '@/components/TrackOnMount';
@@ -117,50 +118,14 @@ export default async function CompanyPage({ params }) {
           nghiệp» (bảng thông tin) rộng hết khung → quảng cáo dưới bảng → cột chính (ngành nghề + dòng cập
           nhật, DN cùng ngành) cạnh cột phải 300×600. Cột phải bắt đầu dưới bảng thông tin để ô quảng cáo không nằm
           sát nút «Xem số điện thoại». */}
-      {/* Đầu trang: dải đầu trang dùng chung (PageHero) — breadcrumb, tên DN, tên quốc tế / viết tắt, tình trạng. */}
+      {/* Đầu trang: breadcrumb. Tên DN, MST, tình trạng nằm ở đầu khung «Thông tin doanh nghiệp» bên dưới. */}
       <PageHero
+        className="pb-0! md:pb-0!"
         breadcrumb={[
           ...(c.province ? [{ name: c.province.name, href: `/tinh/${c.province.slug}` }] : []),
           { name: c.name },
         ]}
-      >
-        <h1 className={PAGE_H1}>{c.name}</h1>
-        {/* Ngay dưới tên DN: mã số thuế (nút sao chép) + tình trạng — hai thứ người tra cần nhất. */}
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[18px] font-bold tracking-[0.02em] text-ink tabular-nums">
-            <span className="sr-only">{M.company.mst}: </span>
-            {c.mst}
-          </span>
-          <CopyButton
-            text={c.mst}
-            label={M.company.copyMst}
-            variant="text"
-            className="-my-3! py-3 leading-5"
-          />
-          {c.status && (
-            <span>
-              <span className="sr-only">{M.company.status}: </span>
-              <StatusBadge status={c.status} />
-            </span>
-          )}
-        </p>
-        {(c.name_en || c.name_short) && (
-          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-0.5 text-sm text-muted">
-            {c.name_en && (
-              <div>
-                <dt className="mr-1 inline">{M.company.nameEn}:</dt>
-                <dd className="inline text-ink">{c.name_en}</dd>
-              </div>
-            )}
-            {c.name_short && (
-              <div>
-                <dt className="mr-1 inline">{M.company.nameShort}:</dt>
-                <dd className="inline text-ink">{c.name_short}</dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </PageHero>
+      />
 
       {/* DN ngừng hoạt động / đã đóng MST: cảnh báo rõ ngay dưới tên (kế toán không xuất hoá đơn nhầm). Nhãn tình trạng
           vẫn xám theo spec 3.3; khung cảnh báo là thông báo riêng. */}
@@ -186,8 +151,33 @@ export default async function CompanyPage({ params }) {
       )}
 
       <div className="site-wrap">
-        {/* Thông tin DN: lưới ô trắng ngay trên nền trang (không khung bao, tiêu đề chỉ cho trình đọc màn hình). */}
-        <section aria-labelledby="info-title" className="mt-5 md:mt-6">
+        {/* Một khung trắng như tờ hồ sơ: đầu khung là tên DN (H1) + mã số thuế (nút sao chép) + tình trạng — ba thứ
+            người tra cần nhất; dưới là bảng thông tin nhãn trái – giá trị phải. */}
+        <section aria-labelledby="info-title" className="panel mt-3 md:mt-4">
+          <div className="border-b border-line px-4 pt-4 pb-4 md:px-6 md:pt-5">
+            <h1 className={PAGE_H1}>{c.name}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="text-sm text-ink-2" aria-hidden="true">
+                {M.company.mst}
+              </span>
+              <span className="text-[20px] leading-7 font-bold tracking-[0.01em] text-ink tabular-nums">
+                <span className="sr-only">{M.company.mst}: </span>
+                {c.mst}
+              </span>
+              <CopyButton
+                text={c.mst}
+                label={M.company.copyMst}
+                variant="text"
+                className="-my-3! py-3 leading-5"
+              />
+              {c.status && (
+                <span>
+                  <span className="sr-only">{M.company.status}: </span>
+                  <StatusBadge status={c.status} />
+                </span>
+              )}
+            </p>
+          </div>
           <h2 id="info-title" className="sr-only">
             {M.company.info}
           </h2>
@@ -197,17 +187,16 @@ export default async function CompanyPage({ params }) {
         <AdSlot slotId="detail-below-info" className="mt-5 md:mt-6" />
 
         {/* Khối sau: tiêu đề đặt ngoài khung (như «Officers» của BizLookup), khung trắng bên dưới. */}
-        <div className={`mt-6 md:mt-8 ${BANNERS_ON ? 'rail-grid-lg' : ''}`}>
+        <div className="rail-grid-lg mt-6 md:mt-8">
           <div className="flex min-w-0 flex-col gap-6 md:gap-8">
             {c.industries?.length > 0 ? (
               <section aria-labelledby="ind-title">
-                <SectionHeader
-                  tab={false}
-                  id="ind-title"
-                  title={M.company.industries}
-                  meta={M.company.industryCount(c.industries.length)}
-                />
                 <div className="panel">
+                  <SectionHeader
+                    id="ind-title"
+                    title={M.company.industries}
+                    meta={M.company.industryCount(c.industries.length)}
+                  />
                   <IndustryTable industries={c.industries} />
                   <UpdatedLine c={c} />
                 </div>
@@ -219,27 +208,26 @@ export default async function CompanyPage({ params }) {
             )}
           </div>
 
-          {BANNERS_ON && (
-            <div className="hidden self-stretch lg:block">
-              <AdSlot slotId="detail-rail" variant="rail" className="h-full" />
-            </div>
-          )}
+          {/* Cột phải (từ 1024px): khối «Dịch vụ BeePro», dưới là ô quảng cáo 300×600 dính khi cuộn (chưa có quảng cáo
+              ngoài thì là ô giới thiệu BeePro). Điện thoại / máy tính bảng: hai khối này nằm dưới bảng ngành nghề. */}
+          <div className="flex flex-col gap-5 self-stretch max-lg:mt-6">
+            <ServiceBox />
+            <AdSlot slotId="detail-rail" variant="rail" className="lg:flex-1" />
+          </div>
         </div>
 
         {/* Rộng hết khung (dưới cột chính + cột quảng cáo) để mỗi DN đủ chỗ trên một hàng. */}
         {related.length > 0 && (
           <section aria-labelledby="rel-title" className="mt-6 md:mt-8">
-            <SectionHeader
-              tab={false}
-              id="rel-title"
-              title={M.company.related(c.province?.name || '')}
-            />
             {/* Mỗi DN một hàng ngang (không nhãn, xem RelatedRow). Chỉ hiện RELATED_SHOWN DN; còn nữa thì nút sang trang tỉnh. */}
-            <ul className="panel">
-              {related.slice(0, RELATED_SHOWN).map((r) => (
-                <RelatedRow key={r.mst} r={r} />
-              ))}
-            </ul>
+            <div className="panel">
+              <SectionHeader id="rel-title" title={M.company.related(c.province?.name || '')} />
+              <ul>
+                {related.slice(0, RELATED_SHOWN).map((r) => (
+                  <RelatedRow key={r.mst} r={r} />
+                ))}
+              </ul>
+            </div>
             {related.length > RELATED_SHOWN && c.province?.slug && (
               <p className="mt-3">
                 <Link
@@ -290,13 +278,13 @@ function RelatedRow({ r }) {
   const dot = "max-lg:before:mr-2 max-lg:before:text-line-strong max-lg:before:content-['·']";
   return (
     <li className="relative border-b border-line-soft px-4 py-2.5 last:border-b-0 hover:bg-thead md:px-5">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,140px)_minmax(0,170px)_88px_124px] lg:gap-x-4">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,150px)_minmax(0,160px)_100px_146px] lg:gap-x-4">
         <h3 className="w-full min-w-0 text-base font-semibold text-pretty lg:line-clamp-2 lg:w-auto lg:text-[15px] lg:leading-6">
           <Link
             href={companyPath(r)}
             prefetch={false}
             title={r.name}
-            className="text-title no-underline after:absolute after:inset-0 hover:text-brand"
+            className="text-brand no-underline after:absolute after:inset-0 hover:text-brand-hover"
           >
             {r.name}
           </Link>

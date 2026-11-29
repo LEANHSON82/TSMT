@@ -1,57 +1,142 @@
 import Link from 'next/link';
 import { M } from '@/lib/messages';
-import { SITE_NAME } from '@/lib/site';
+import { BEEPRO } from '@/lib/site';
 import Logo from './Logo';
+import { IconPhone } from './Icons';
 import { CookieSettingsButton } from './CookieConsent';
 
-const LINKS = [
+const LOOKUP = [
+  ['/#prov-title', M.brand.byProvince],
+  ['/#ind-title', M.brand.byIndustry],
+  ['/doanh-nghiep-moi-thanh-lap', M.brand.newCompanies],
+];
+const INFO = [
   ['/gioi-thieu', M.footer.about],
   ['/lien-he', M.footer.contact],
+  ['/yeu-cau-cap-nhat', M.nav.updateRequest],
   ['/dieu-khoan', M.footer.terms],
   ['/chinh-sach-bao-mat', M.footer.privacy],
 ];
 
-// Footer gọn hệ A (spec mục 3): logo + «Dữ liệu tổng hợp từ nguồn công khai.» · link trang tĩnh · «Yêu cầu
-// ẩn/sửa thông tin»; dòng © bên dưới, ngăn bằng đường kẻ mảnh. Nền trắng, viền trên mảnh (kiểu Pappers).
+// Chân trang BeePro (spec mục 3: link trang tĩnh + «Yêu cầu ẩn/sửa thông tin»), ba tầng:
+//   1. Dải vàng mời tư vấn: câu mời + hotline + nút than (chữ than trên vàng, không dùng chữ trắng).
+//   2. Nền trắng: logo BeePro đủ slogan (logo chỉ đặt trên nền trắng) · pháp nhân, MST, trụ sở, văn phòng, hotline ·
+//      hai cột link.
+//   3. Dải than: © + câu «dữ liệu tổng hợp từ nguồn công khai».
 // Trang tự đệm đáy (pb-12 / md:pb-16) trước footer.
-// Bố cục: điện thoại xếp dọc; 768–1279 hai hàng có chủ đích (hàng 1: logo + mô tả trái, «Yêu cầu ẩn/sửa» phải;
-// hàng 2: link trang tĩnh) thay vì để một link rớt dòng lẻ loi; từ 1280 đủ chỗ cho một hàng.
 export default function SiteFooter() {
-  // Vùng bấm 44px (spec 7.3).
+  // Vùng bấm 44px trên điện thoại (spec 7.3); máy tính gọn hơn.
   const linkCls =
-    'inline-flex min-h-11 items-center text-sm text-ink-2 no-underline hover:text-brand';
+    'inline-flex min-h-11 items-center text-sm text-ink no-underline hover:text-brand md:min-h-8';
   return (
-    <footer className="border-t border-line bg-white">
-      <div className="site-wrap flex flex-col items-start gap-2 pt-6 pb-2 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-8 md:gap-y-1 md:pt-7 md:pb-5 xl:flex xl:flex-row xl:justify-between">
-        <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4">
-          <Logo title={SITE_NAME} className="h-[15px] w-auto" />
-          <p className="text-sm text-ink-2">{M.footer.dataSource}</p>
+    <footer>
+      <section aria-label={M.brand.ctaButton} className="bg-sun text-ink">
+        <div className="site-wrap flex flex-col items-start gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-6 md:py-7">
+          <div>
+            <p className="text-[19px] leading-[26px] font-semibold text-pretty md:text-[22px] md:leading-[30px]">
+              {M.brand.ctaTitle}
+            </p>
+            <p className="mt-0.5 text-[15px] leading-6">{M.brand.ctaBody}</p>
+          </div>
+          <div className="flex w-full flex-none flex-col items-start gap-3 md:w-auto md:flex-row md:items-center md:gap-5">
+            <a
+              href={BEEPRO.hotlineHref}
+              className="inline-flex min-h-11 items-center gap-2.5 text-[26px] leading-8 font-semibold text-ink no-underline tabular-nums hover:text-chrome-2"
+            >
+              <IconPhone size={24} />
+              {BEEPRO.hotline}
+            </a>
+            <a
+              href={BEEPRO.url}
+              target="_blank"
+              rel="noopener"
+              className="press inline-flex h-12 w-full items-center justify-center rounded-md bg-chrome px-5 text-[15px] font-semibold whitespace-nowrap text-white no-underline hover:bg-chrome-2 hover:text-white md:w-auto"
+            >
+              {M.brand.ctaButton}
+            </a>
+          </div>
         </div>
-        <nav
-          aria-label={M.footer.navLabel}
-          className="grid w-full grid-cols-2 gap-x-4 md:col-span-2 md:row-start-2 md:flex md:w-auto md:flex-wrap md:gap-x-6"
-        >
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} prefetch={false} className={linkCls}>
-              {label}
-            </Link>
-          ))}
-          <CookieSettingsButton
-            className={`${linkCls} cursor-pointer justify-self-start bg-transparent text-left`}
-          />
-        </nav>
-        <Link
-          prefetch={false}
-          href="/yeu-cau-cap-nhat"
-          className="inline-flex min-h-11 items-center text-sm font-semibold no-underline hover:text-brand-hover md:col-start-2 md:row-start-1"
-        >
-          {M.nav.updateRequest}
-        </Link>
+      </section>
+
+      <div className="border-t border-line bg-white">
+        <div className="site-wrap grid grid-cols-2 gap-x-4 gap-y-6 pt-7 pb-6 md:grid-cols-[170px_minmax(0,1fr)_190px_210px] md:gap-x-12 md:pt-9 md:pb-8">
+          <a
+            href={BEEPRO.url}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${BEEPRO.name} – ${BEEPRO.slogan}`}
+            className="col-span-2 self-start md:col-span-1"
+          >
+            <Logo variant="slogan" title={BEEPRO.name} className="h-[88px] w-auto md:h-[120px]" />
+          </a>
+          <div className="col-span-2 text-sm leading-[23px] text-ink-2 md:col-span-1">
+            <p className="font-semibold text-ink">{BEEPRO.legalName}</p>
+            <p>
+              {M.brand.taxCode}: <span className="tabular-nums">{BEEPRO.taxCode}</span>
+            </p>
+            <p>
+              {M.brand.headOffice}: {BEEPRO.address}
+            </p>
+            <p>
+              {M.brand.offices}: {BEEPRO.offices}
+            </p>
+            <p>
+              {M.brand.hotline}:{' '}
+              <a href={BEEPRO.hotlineHref} className="font-semibold text-ink no-underline">
+                {BEEPRO.hotline}
+              </a>{' '}
+              · {M.brand.email}:{' '}
+              <a href={`mailto:${BEEPRO.email}`} className="text-ink no-underline">
+                {BEEPRO.email}
+              </a>
+            </p>
+          </div>
+          <nav aria-label={M.brand.lookupTitle}>
+            <p className="mb-1 text-sm font-semibold text-ink">{M.brand.lookupTitle}</p>
+            <ul>
+              {LOOKUP.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} prefetch={false} className={linkCls}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label={M.footer.navLabel}>
+            <p className="mb-1 text-sm font-semibold text-ink">{M.brand.infoTitle}</p>
+            <ul>
+              {INFO.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} prefetch={false} className={linkCls}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <CookieSettingsButton
+                  className={`${linkCls} cursor-pointer bg-transparent text-left`}
+                />
+              </li>
+            </ul>
+          </nav>
+        </div>
       </div>
-      <div className="site-wrap pt-3 pb-7">
-        <p className="border-t border-line pt-3 text-meta text-muted">
-          © {new Date().getFullYear()} {SITE_NAME}
-        </p>
+
+      <div className="bg-chrome text-[13px] leading-5 text-[#b9b4aa]">
+        <div className="site-wrap flex flex-col gap-1 py-3 md:flex-row md:items-center md:justify-between md:gap-4">
+          <p>
+            © {new Date().getFullYear()} {BEEPRO.name}. {M.brand.disclaimer}
+          </p>
+          <a
+            href={BEEPRO.url}
+            target="_blank"
+            rel="noopener"
+            className="text-white no-underline hover:text-sun"
+          >
+            beepro.vn
+          </a>
+        </div>
       </div>
     </footer>
   );

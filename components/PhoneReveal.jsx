@@ -214,12 +214,12 @@ function PhoneUnlocker({ mst, masked, indent }) {
         {/* Kiểu CafeF: máy tính — số che bên trái, nút «▶ Xem số điện thoại» gọn (viên tròn navy cao 34px) dạt mép phải
             dòng, thẳng hàng các hành động khác của bảng (Sao chép, Xem bản đồ), dòng chữ nhỏ ngay dưới nút.
             Điện thoại: số che, rồi nút rộng hết chiều ngang cao 44px (spec 7.3), chữ nhỏ dưới nút. */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-5">
           <span className="block text-[17px] leading-6 font-semibold tracking-[0.06em] whitespace-nowrap text-ink tabular-nums">
             <span aria-hidden="true">{masked}</span>
             <span className="sr-only">{M.phone.maskedLabel(masked)}</span>
           </span>
-          <div className="flex flex-col items-stretch gap-1 md:items-end">
+          <div className="flex flex-col items-stretch gap-1 md:flex-row md:items-center md:gap-4">
             <button
               type="button"
               // Đang bận: aria-disabled (vẫn nhận focus — hộp thoại đóng trả focus về đây được) và giữ màu
@@ -229,7 +229,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
               aria-disabled={busy || undefined}
               aria-describedby={`phone-note-${mst}`}
               aria-busy={busy}
-              className="inline-flex h-11 w-full flex-none items-center justify-center gap-2 rounded-md bg-cta px-5 text-body font-semibold whitespace-nowrap text-white hover:bg-cta-hover active:bg-chrome-2 aria-busy:cursor-progress aria-busy:hover:bg-cta disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-2 md:h-11 md:w-auto md:px-5"
+              className="inline-flex h-11 w-full flex-none items-center justify-center gap-2 rounded-md bg-cta px-5 text-body font-semibold whitespace-nowrap text-ink hover:bg-cta-hover active:bg-cta-hover aria-busy:cursor-progress aria-busy:hover:bg-cta disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-2 md:h-11 md:w-auto md:px-5"
             >
               {icon}
               {label}
@@ -237,7 +237,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
             <span
               id={`phone-note-${mst}`}
               aria-live="polite"
-              className={`min-w-0 text-[13px] leading-[18px] md:max-w-[280px] md:text-right md:text-xs ${noteTone}`}
+              className={`min-w-0 text-[13px] leading-[18px] md:max-w-[320px] ${noteTone}`}
             >
               {note}
             </span>
@@ -277,7 +277,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
                 ref={confirmBtnRef}
                 type="button"
                 onClick={confirm}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-cta px-4 text-body font-semibold text-white hover:bg-cta-hover active:bg-chrome-2"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-cta px-4 text-body font-semibold text-ink hover:bg-cta-hover active:bg-cta-hover"
               >
                 <IconPlay size={14} />
                 {M.phone.confirmOk}

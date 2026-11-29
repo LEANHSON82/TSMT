@@ -1,97 +1,105 @@
 @import 'tailwindcss';
 
-/* Hệ thiết kế «CafeF» (bản mẫu: .design/cafef-design), bộ màu đơn sắc than chì – bạc – trắng: dải menu than chì,
-   tên DN gần đen, nội dung trong các khung trắng viền mảnh bo 10px, tiêu đề khung dạng tab nền navy.
-   Chữ: Inter, đúng 2 độ đậm 400/600. Nền trang xám nhạt #F5F6F8.
-   Khung 1160 = cột chính + khe 20 + cột phải 300. */
+/* Hệ thiết kế «BeePro» (29/11/2026; bản mẫu + nghiên cứu: .design/beepro). Trang là một sản phẩm của BeePro, theo bộ nhận
+   diện chính thức: vàng mật #FEBA0F (mảng lớn: dải tìm kiếm, nút chính), cam #FC7612 (điểm nhấn nhỏ), chữ than #2B2B2B,
+   font Montserrat. Quy tắc dùng vàng: chữ trên vàng luôn là than (trắng trên vàng chỉ 1,7:1); vàng không làm màu chữ hay
+   link; bảng và danh sách luôn trên nền trắng; nền trang kem ấm, xám ấm (không dùng xám xanh cạnh vàng).
+   Khung 1200 = cột chính + khe 24 + cột phải 300. */
 @theme {
   --font-sans:
-    var(--font-inter-vi), var(--font-inter-latin-ext), var(--font-inter-latin), system-ui,
+    var(--font-mont-vi), var(--font-mont-latin-ext), var(--font-mont-latin), system-ui,
     -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Đúng 2 độ đậm (spec 7.2): chữ thường 500, chữ đậm 700 — Montserrat 400 quá mảnh ở cỡ 14–15px. Mọi class
+     font-normal / font-medium → 500, font-semibold / font-bold → 700. */
+  --font-weight-normal: 500;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
 
-  /* Thang chữ A: meta 14 (nhãn, chú thích; trước 13) · sm 14 (chữ phụ) · base/body 16 (nội dung) · xl 20 (tiêu đề
-     khối) · h1 28 (tiêu đề trang; điện thoại dùng h1-m 22). text-body giữ tên cũ, nay = 16px như A
-     (A không có bậc 15). Tránh dùng thêm xs/lg/2xl/3xl của Tailwind — ngoài thang A. */
-  --text-meta: 0.875rem; /* 14px: người tra cứu lớn tuổi (trước 13px) */
-  --text-meta--line-height: 1.25rem;
-  --text-body: 1rem;
+  /* Thang chữ: meta 14 (nhãn, chú thích) · body 15 (nội dung; Montserrat rộng hơn Inter nên 15 ≈ Inter 16) · h2 19 ·
+     h1 26 (điện thoại 21). Tránh dùng thêm xs/lg/2xl/3xl của Tailwind. */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.375rem;
+  --text-body: 0.9375rem;
   --text-body--line-height: 1.5rem;
-  --text-h2: 1.25rem;
-  --text-h2--line-height: 1.75rem;
-  --text-h2-m: 1.125rem;
-  --text-h2-m--line-height: 1.625rem;
-  --text-h1: 1.75rem;
-  --text-h1--line-height: 2.25rem;
+  --text-h2: 1.1875rem;
+  --text-h2--line-height: 1.625rem;
+  --text-h2-m: 1.0625rem;
+  --text-h2-m--line-height: 1.5rem;
+  --text-h1: 1.625rem;
+  --text-h1--line-height: 2.125rem;
   --text-h1--letter-spacing: -0.01em;
-  --text-h1-m: 1.375rem;
-  --text-h1-m--line-height: 1.875rem;
+  --text-h1-m: 1.3125rem;
+  --text-h1-m--line-height: 1.8125rem;
 
   /* Mọi class transition-* của Tailwind dùng chung nhịp với luật chung bên dưới (0,15 s ease-out). */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: ease-out;
 
-  /* Hệ thống màu «Business Lookup» (chủ dự án chọn 23/11/2026, theo bảng màu gửi kèm, tinh thần BizLookup):
-     Primary navy #142D4E — tiêu đề, tên DN, chữ đậm · Accent xanh #2563EB — nút chính («Tìm», «Xem số điện thoại»),
-     link, hành động, trang đang chọn · Background #F3F6FA · Surface #FFFFFF · Text #1E293B · Success #16A34A (nhãn
-     «Đang hoạt động»: chữ xanh lá đậm #15803D trên nền xanh lá nhạt để đạt AA). Không còn mảng nền tối: header trắng.
-     brand = link / hành động (xanh); title = tiêu đề, tên DN (navy); cta = nút chính (xanh, chữ trắng 5,2:1). */
-  --color-chrome: #111827;
-  --color-chrome-2: #0d1f38;
-  --color-silver: #cbd5e1;
-  --color-silver-2: #f3f4f6;
-  --color-brand: #1f48c8;
-  --color-brand-hover: #183ba6;
-  --color-brand-50: #eef2fc;
-  --color-title: #111827;
-  --color-title-50: #f3f4f6;
-  --color-navy: #111827;
-  --color-cta: #1f48c8;
-  --color-cta-hover: #183ba6;
-  --color-cta-50: #eef2fc;
-  --color-accent: #1f48c8;
-  --color-accent-on-dark: #60a5fa;
-  /* Logo footer: «T» navy, «MST» xanh. */
-  --color-logo-t: #111827;
-  /* Hàng tiêu đề cột của danh sách DN: xanh xám nhạt, đậm hơn nền trang #F3F6FA để không hoà vào nền. */
-  --color-thead: #f9fafb;
+  /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · amber = cam phụ · chrome = than (thanh trên
+     cùng, nút «Tìm», nút thường) · brand = màu link / hành động chữ (xanh dương 6,1:1 trên trắng — link không bao giờ
+     vàng) · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
+  --color-sun: #feba0f;
+  --color-sun-hover: #f0ab00;
+  --color-sun-soft: #fff3d1;
+  --color-sun-line: #f3d98a;
+  --color-amber: #fc7612;
+  --color-amber-ink: #8a4b00;
+  --color-chrome: #1e1e1e;
+  --color-chrome-2: #000000;
+  --color-silver: #d5cec0;
+  --color-silver-2: #f4f1ea;
+  --color-brand: #0b63b0;
+  --color-brand-hover: #084b87;
+  --color-brand-50: #eaf2fa;
+  --color-title: #2b2b2b;
+  --color-title-50: #f4f1ea;
+  --color-navy: #2b2b2b;
+  --color-cta: #feba0f;
+  --color-cta-hover: #f0ab00;
+  --color-cta-50: #fff3d1;
+  --color-accent: #0b63b0;
+  --color-accent-on-dark: #feba0f;
+  /* Hàng tiêu đề cột của danh sách DN. */
+  --color-thead: #fcfbf7;
   /* Nền tô sáng từ khoá trong kết quả. */
-  --color-mark: #e3eafb;
+  --color-mark: #ffe9a8;
 
-  --color-page: #f6f7f9;
-  --color-surface: #f6f7f9;
+  --color-page: #faf8f2;
+  --color-surface: #faf8f2;
   --color-card: #ffffff;
-  --color-ink: #1f2937;
-  --color-ink-2: #4b5563;
-  --color-muted: #6b7280;
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
-  --color-line-soft: #eef0f2;
-  --color-field: #9ca3af;
-  /* Chữ gợi ý trong ô nhập (placeholder): 4,8:1 trên trắng. */
-  --color-placeholder: #6b7280;
-  --color-focus: #1f48c8;
+  --color-ink: #2b2b2b;
+  --color-ink-2: #57524a;
+  --color-muted: #6f695f;
+  --color-line: #e7e2d8;
+  --color-line-strong: #d5cec0;
+  --color-line-soft: #f1ede4;
+  --color-field: #a69f91;
+  /* Chữ gợi ý trong ô nhập (placeholder): 5,3:1 trên trắng. */
+  --color-placeholder: #6f695f;
+  --color-focus: #0b63b0;
 
   --color-ok: #15803d;
-  --color-ok-bg: #f0fdf4;
+  --color-ok-bg: #e9f6ec;
   --color-ok-line: #86efac;
-  --color-off: #475569;
-  --color-off-bg: #f1f5f9;
-  --color-off-line: #cbd5e1;
+  --color-off: #57524a;
+  --color-off-bg: #f1ede4;
+  --color-off-line: #d5cec0;
   --color-danger: #b42318;
   --color-danger-bg: #fef3f2;
-  --color-warn: #475569;
-  --color-warn-bg: #eef2f7;
-  /* Nhãn «MỚI»: nền xanh nhạt chữ xanh đậm (6,2:1). */
-  --color-new: #1f48c8;
-  --color-new-bg: #eef2fc;
+  --color-warn: #57524a;
+  --color-warn-bg: #f4f1ea;
+  /* Nhãn «MỚI»: nền vàng nhạt chữ nâu cam (6,6:1). */
+  --color-new: #8a4b00;
+  --color-new-bg: #fff3d1;
 
-  --color-ad: #eef0f3;
+  --color-ad: #f1ede4;
 
-  --container-site: 1160px;
+  --container-site: 1200px;
   --width-rail: 300px;
-  --spacing-rail-gap: 20px;
+  --spacing-rail-gap: 24px;
 
-  --radius-card: 12px;
+  --radius-card: 8px;
 }
 
 @layer base {
@@ -105,7 +113,10 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.6;
+    font-weight: 500;
+    /* Chữ số Montserrat mặc định là số cổ (cao thấp lệch nhau): dùng số đều hàng, đều cột cho MST, ngày, tiền. */
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   a {
@@ -188,7 +199,7 @@
   /* Link nằm trong đoạn văn (không có class riêng): chữ đậm để phân biệt với chữ xung quanh không chỉ
      bằng màu (WCAG 1.4.1) — không gạch chân. Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
   :where(p, li) a:not([class]) {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* Banner cookie cố định ở đáy: phần tử được focus bằng Tab không bị banner che (WCAG 2.4.11). Không
@@ -296,7 +307,7 @@
     border-radius: 10px;
     font-size: 0.75rem;
     line-height: 18px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
   }
   .tag-title {
@@ -328,18 +339,26 @@
 /* Header 2 hàng (components/HeaderBar.jsx): dính với top âm = chiều cao hàng 1 trừ 8px → khi cuộn, hàng
    logo/menu trôi đi, chỉ hàng ô tìm ở lại đầu màn hình (ô tìm luôn trong tầm tay, không chiếm 140px). */
 .site-header {
-  top: 0;
+  top: -59px; /* hàng 1 điện thoại: 58 + viền 1 */
 }
 @media (min-width: 768px) {
   .site-header {
-    top: 0;
+    top: -73px; /* hàng 1: 72 + viền 1 */
   }
 }
-/* Từ 1024px header chỉ một hàng (ô tìm nằm trên hàng logo) → dính nguyên khối. */
-@media (min-width: 1024px) {
-  .site-header {
-    top: 0;
-  }
+/* Ô tìm trên dải vàng: viền than 2px (viền xám mảnh chìm trên vàng). */
+.site-header .search-box--nav,
+.hero-sun .search-box--lg {
+  border: 2px solid var(--color-ink);
+}
+.site-header .search-box--nav:hover,
+.hero-sun .search-box--lg:hover {
+  border-color: var(--color-chrome-2);
+}
+.site-header .search-box--nav:focus-within,
+.hero-sun .search-box--lg:focus-within {
+  border-color: var(--color-chrome-2);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75);
 }
 /* Nút xoá (×) của ô tìm: vẽ lại bằng màu chữ phụ (mặc định của Chrome là chấm xanh lạc bộ màu). Chỉ hiện khi đã
    gõ (giữ chỗ khi ô trống làm chữ gợi ý 360px bị cắt). */
@@ -413,13 +432,13 @@
 }
 .search-box--lg .search-submit,
 .search-box--nav:focus-within .search-submit {
-  background: var(--color-cta);
+  background: var(--color-chrome);
   color: #ffffff;
   box-shadow: none;
 }
 .search-box--lg .search-submit:hover,
 .search-box--nav:focus-within .search-submit:hover {
-  background: var(--color-cta-hover);
+  background: var(--color-chrome-2);
 }
 .search-box--lg .search-submit:active,
 .search-box--nav:focus-within .search-submit:active {
@@ -447,11 +466,11 @@
   color: var(--color-brand);
 }
 .search-box--nav .search-submit {
-  background: var(--color-cta);
+  background: var(--color-chrome);
   color: #ffffff;
 }
 .search-box--nav .search-submit:hover {
-  background: var(--color-cta-hover);
+  background: var(--color-chrome-2);
 }
 
 /* Thanh tiến độ khi chuyển trang (components/NavigationProgress.jsx). Hiện sau 150 ms để không nháy
@@ -874,7 +893,7 @@ a.browse-tile:hover {
 .browse-name {
   font-size: 15px;
   line-height: 21px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .browse-meta {
   font-size: 13px;
@@ -898,7 +917,7 @@ a.browse-tile:hover {
   flex: none;
   font-size: 13px;
   line-height: 18px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -915,8 +934,7 @@ a.browse-tile:hover .browse-count {
    - Tiêu đề (H1, H2, tiêu đề khối) dùng Be Vietnam Pro Bold: thứ bậc rõ bằng chữ, không cần thêm màu.
    - Màu nhấn chỉ cho thứ bấm được (link, nút); số liệu và mã ngành để màu chữ. */
 :root {
-  --font-head:
-    var(--font-head-vi), var(--font-head-latin-ext), var(--font-head-latin), var(--font-sans);
+  --font-head: var(--font-sans);
 }
 .hero-tint,
 .list-hero {
@@ -939,7 +957,7 @@ article h2,
 article h3,
 [role='dialog'] h2 {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0;
 }
 
@@ -1000,4 +1018,62 @@ a.browse-tile:hover {
 .browse-tile.is-zero .browse-name,
 .browse-tile.is-zero .browse-count {
   color: var(--color-field);
+}
+
+/* ===== BeePro (29/11/2026) ===== */
+/* Tiêu đề khối trang chủ: căn trái, vạch vàng 5px trước chữ (cùng dấu với tiêu đề khung — SectionHeader). */
+.block-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  line-height: 26px;
+}
+.block-title::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--color-sun);
+}
+@media (min-width: 768px) {
+  .block-title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .block-title::before {
+    height: 24px;
+  }
+}
+/* Ô tỉnh / ngành: tên là link nên mang màu link; rê chuột viền than + nền vàng nhạt (không tô vàng đậm). */
+.browse-tile {
+  border-radius: 8px;
+}
+.browse-name {
+  color: var(--color-brand);
+}
+a.browse-tile:hover {
+  border-color: var(--color-ink);
+  background: var(--color-sun-soft);
+  color: var(--color-ink);
+}
+a.browse-tile:hover .browse-name,
+a.browse-tile:hover .browse-count {
+  color: var(--color-ink);
+}
+/* Ô tìm lớn trên hero: bo 8px, bóng ngả nâu. */
+.hero-sun .search-box--lg {
+  border-radius: 8px;
+  box-shadow: 0 14px 30px -20px rgba(60, 35, 0, 0.55);
+}
+.search-box--nav {
+  border-radius: 8px;
+}
+.search-box--lg .search-icon,
+.search-box--nav .search-icon {
+  color: var(--color-ink);
+}
+.search-submit svg {
+  color: var(--color-sun);
 }

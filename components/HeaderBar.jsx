@@ -12,7 +12,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { M } from '@/lib/messages';
 import { sortProvinces } from '@/lib/province-order';
-import { SITE_NAME } from '@/lib/site';
+import { BEEPRO, SITE_NAME } from '@/lib/site';
 import { buildHref } from '@/lib/url';
 import IndustryCode from './IndustryCode';
 import { trapTab } from './focusTrap';
@@ -28,6 +28,7 @@ import {
   IconEyeOff,
   IconMapPin,
   IconMenu,
+  IconPhone,
 } from './Icons';
 
 // Ô tìm hàng 2 header: cùng khuôn với ô tìm trang chủ (SearchBox tự chọn chữ gợi ý ngắn dưới 640px).
@@ -104,8 +105,8 @@ function AdvancedSearchIcon({ href, className = '' }) {
 // Header sáng kiểu BizLookup (cao 56px, nền trắng, viền dưới mảnh + bóng nhẹ): mục menu chữ navy 15px đậm; rê chuột nền
 // xám rất nhạt + chữ xanh; trang đang xem chữ xanh + vạch xanh 3px sát đáy; bảng thả xuống đang mở giữ nền xám nhạt.
 const NAV_ITEM =
-  'nav-item inline-flex h-14 items-center gap-1 px-4 text-[15px] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-brand';
-const CURRENT_BAR = 'text-brand shadow-[inset_0_-3px_0_var(--color-brand)] hover:text-brand';
+  'nav-item inline-flex h-[72px] items-center gap-1 px-3.5 text-[15px] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-chrome-2';
+const CURRENT_BAR = 'shadow-[inset_0_-4px_0_var(--color-sun)]';
 
 function DesktopDropdown({ id, label, open, current, onToggle, onClose, children }) {
   const btnRef = useRef(null);
@@ -406,88 +407,54 @@ export default function HeaderBar({ provinces, industries }) {
 
   return (
     <>
-      <header
-        // Header trắng tách khỏi nội dung bằng viền dưới mảnh + bóng đổ nhẹ (mọi trang, kể cả trang chủ — hero trang
-        // chủ nền xanh xám nhạt nên header trắng nổi lên, không hoà vào nền).
-        className="site-header header-lift sticky z-30 border-b border-line bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
-      >
-        {/* Không có logo (quyết định của chủ dự án 23/11/2026, khác spec mục 3). Điện thoại (< 768px): một hàng gồm ô
-            tìm (kèm nút icon «Lọc nâng cao») và nút menu. Từ 768px: chỉ còn dải menu xanh, ô tìm nằm bên phải dải. */}
-        {/* Hàng header điện thoại: nền trắng (trang chủ: chỉ có nút menu cho tới khi ô tìm lớn của hero cuộn khuất). */}
-        <div ref={findRef} className="md:hidden">
-          <div className="site-wrap flex items-center gap-2 py-2 max-md:pr-2">
-            <Link
-              href="/"
-              aria-label={`${SITE_NAME} – ${M.nav.home}`}
-              className="flex h-11 flex-none items-center no-underline"
+      {/* Thanh trên cùng (không dính): trang là một sản phẩm của BeePro + hotline. Nền than, số hotline vàng. */}
+      <div className="bg-chrome text-[13px] leading-5 text-[#d9d5cc]">
+        <div className="site-wrap flex h-8 items-center justify-between gap-4 md:h-9">
+          <p className="min-w-0 truncate">
+            {M.brand.productOf}{' '}
+            <a
+              href={BEEPRO.url}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-white no-underline hover:text-sun"
             >
-              <Logo title={SITE_NAME} className="h-[16px] w-auto" />
-            </Link>
-            <div className="relative flex min-w-0 flex-1 items-center gap-1.5">
-              {/* Trang chủ: ô tìm ẩn (vẫn giữ chỗ, nút menu vẫn hiện) cho tới khi ô tìm lớn của hero cuộn khuất. Chỗ
-                trống đó hiện lối tắt Tỉnh/thành · Ngành nghề · DN mới (không để một dải trắng chỉ có nút menu). */}
-              {!showHeaderSearch && (
-                <nav
-                  aria-label={M.nav.mainMenu}
-                  className="absolute inset-y-0 right-12 left-1 flex items-center gap-4 overflow-x-auto"
-                >
-                  <a
-                    href="#prov-title"
-                    className="text-sm font-semibold whitespace-nowrap text-title hover:text-brand"
-                  >
-                    {M.nav.provinces}
-                  </a>
-                  <a
-                    href="#ind-title"
-                    className="text-sm font-semibold whitespace-nowrap text-title hover:text-brand"
-                  >
-                    {M.nav.industries}
-                  </a>
-                  <Link
-                    href="/doanh-nghiep-moi-thanh-lap"
-                    prefetch={false}
-                    className="text-sm font-semibold whitespace-nowrap text-title hover:text-brand"
-                  >
-                    {M.nav.newCompaniesShort}
-                  </Link>
-                </nav>
-              )}
-              <div
-                data-header-search
-                inert={!showHeaderSearch}
-                className={`min-w-0 flex-1 ${showHeaderSearch ? '' : 'invisible'}`}
-              >
-                {search}
-              </div>
-              <button
-                ref={menuBtnRef}
-                type="button"
-                aria-label={M.nav.openMenu}
-                aria-expanded={mobileOpen}
-                aria-controls="mobile-menu"
-                onClick={() => setMobileOpen(true)}
-                className="inline-flex h-11 w-11 flex-none items-center justify-center rounded text-title hover:bg-silver-2"
-              >
-                <IconMenu size={24} />
-              </button>
-            </div>
-          </div>
+              {BEEPRO.name}
+            </a>
+            <span className="max-md:hidden"> — {M.brand.services}</span>
+          </p>
+          <p className="flex flex-none items-center gap-5">
+            <a
+              href={BEEPRO.hotlineHref}
+              className="inline-flex items-center gap-1.5 text-[#d9d5cc] no-underline hover:text-white"
+            >
+              <IconPhone size={14} />
+              {M.brand.hotline} <span className="font-semibold text-sun">{BEEPRO.hotline}</span>
+            </a>
+            <a
+              href={`mailto:${BEEPRO.email}`}
+              className="text-[#d9d5cc] no-underline hover:text-white max-md:hidden"
+            >
+              {BEEPRO.email}
+            </a>
+          </p>
         </div>
-
-        {/* Hàng menu (≥ 768px), nền trắng: ô «nhà» · Tỉnh/thành · Ngành nghề · DN mới · ô tìm · Lọc nâng cao. Bảng
-            thả xuống của Tỉnh/thành và Ngành nghề mở ngay dưới hàng (relative). */}
-        <div className="relative hidden md:block">
-          <div className="site-wrap flex h-14 items-stretch">
-            {/* Logo chữ «TMST» (spec mục 3) — cũng là link về trang chủ, thay ô «nhà». */}
+      </div>
+      <header
+        // Header 2 hàng: hàng 1 nền trắng (logo BeePro + menu), hàng 2 là dải vàng chứa ô tìm. Dính đầu trang với top
+        // âm = chiều cao hàng 1 (xem .site-header trong globals.css) → khi cuộn, hàng logo trôi đi, dải ô tìm ở lại.
+        className="site-header header-lift sticky z-30"
+      >
+        <div className="relative border-b border-line bg-white">
+          <div className="site-wrap flex h-[58px] items-stretch md:h-[72px]">
             <Link
               href="/"
               aria-label={`${SITE_NAME} – ${M.nav.home}`}
               aria-current={pathname === '/' ? 'page' : undefined}
-              className="mr-5 flex flex-none items-center no-underline"
+              className="mr-4 flex flex-none items-center no-underline"
             >
-              <Logo title={SITE_NAME} className="h-[20px] w-auto" />
+              <Logo title={BEEPRO.name} priority className="h-[38px] w-auto md:h-[46px]" />
             </Link>
-            <nav aria-label={M.nav.mainMenu} className="flex items-stretch">
+            <nav aria-label={M.nav.mainMenu} className="ml-auto hidden items-stretch md:flex">
               <DesktopDropdown
                 id="menu-provinces"
                 label={M.nav.provinces}
@@ -564,17 +531,34 @@ export default function HeaderBar({ provinces, industries }) {
                 <span className="max-xl:hidden">{M.nav.newCompanies}</span>
               </Link>
             </nav>
-            {/* Ô tìm bên phải dải menu. Trang chủ: ẩn khi ô tìm lớn của hero còn trong tầm nhìn (vẫn giữ chỗ). */}
+            <button
+              ref={menuBtnRef}
+              type="button"
+              aria-label={M.nav.openMenu}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMobileOpen(true)}
+              className="-mr-2 ml-auto inline-flex h-11 w-11 flex-none items-center justify-center self-center rounded text-title hover:bg-silver-2 md:hidden"
+            >
+              <IconMenu size={26} />
+            </button>
+          </div>
+        </div>
+
+        {/* Dải vàng: ô tìm + «Lọc nâng cao». Trang chủ: ô tìm ẩn (vẫn giữ chỗ) cho tới khi ô tìm lớn của hero cuộn
+            khuất — dải vàng trống nối liền với hero vàng bên dưới nên không thấy mép. */}
+        <div ref={findRef} className="bg-sun">
+          <div className="site-wrap py-2.5 md:py-3.5">
             <div
               data-header-search
               inert={!showHeaderSearch}
-              className={`ml-auto flex min-w-0 flex-1 items-center justify-end pl-4 ${showHeaderSearch ? '' : 'invisible'}`}
+              className={`flex items-center gap-5 ${showHeaderSearch ? '' : 'invisible'}`}
             >
-              <div className="w-full max-w-[420px]">{search}</div>
-              <span className="ml-4 hidden lg:inline-flex">
+              <div className="min-w-0 flex-1 md:max-w-[760px]">{search}</div>
+              <span className="hidden md:inline-flex">
                 <AdvancedSearchLink
                   href={filterHref}
-                  className="nav-item px-1 text-[15px] text-brand hover:text-brand-hover"
+                  className="nav-item text-[15px] text-ink hover:text-chrome-2"
                 />
               </span>
             </div>

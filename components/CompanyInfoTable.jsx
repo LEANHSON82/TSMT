@@ -8,12 +8,14 @@ import {
   IconBanknote,
   IconBuilding,
   IconCalendar,
+  IconGlobe,
   IconLandmark,
   IconLayers,
   IconMail,
   IconMap,
   IconMapPin,
   IconPhone,
+  IconTag,
   IconUser,
 } from './Icons';
 
@@ -38,25 +40,24 @@ const IconArrow = () => (
 // Hành động của một ô (Sao chép, Xem bản đồ, Đại diện của N DN): chữ xanh đậm 14px + icon, ở chân ô. Vùng bấm 44px
 // bằng py-3 + margin âm -my-3 → không làm ô cao thêm.
 const ACT =
-  'group inline-flex items-center gap-1.5 py-3 -my-3 text-sm leading-5 font-medium text-ink-2 no-underline hover:text-brand';
+  'group inline-flex items-center gap-1.5 py-3 -my-3 text-sm leading-5 font-semibold text-brand no-underline hover:text-brand-hover';
 const COPY_FIX = '-my-3! py-3 leading-5';
 
-// Thông tin DN (spec mục 3.4 — đúng thứ tự trường; trường trống thì ẩn): mỗi trường một ô trắng viền mảnh, chỉ có
-// nhãn chữ hoa nhỏ xám + giá trị; hành động (Xem bản đồ, Sao chép) là chữ nhỏ dạt phải cùng dòng giá trị nên các ô
-// thấp và đều. 2 cột từ 768px (đọc trái → phải), 1 cột trên điện thoại. MST và tình trạng nằm ngay dưới tên DN.
-// Ô chỉ gồm nhãn + giá trị (chủ dự án yêu cầu 25/11/2026: gọn như ảnh mẫu); prop icon ở lời gọi giữ lại để bật lại
-// icon theo spec 3.4 khi cần.
-function Row({ label, children, action, wide = false }) {
+// Thông tin DN (spec mục 3.4 — đúng thứ tự trường, mỗi trường có icon; trường trống thì ẩn): MỘT bảng nhãn trái (icon +
+// nhãn) – giá trị phải, kẻ ngang mảnh, đọc thẳng một cột như bảng của masothue (trước là 8 ô rời, mắt phải nhảy chéo).
+// Hành động (Sao chép, Xem bản đồ…) nằm ngay dưới giá trị, căn cùng mép với giá trị. Điện thoại: nhãn trên, giá trị
+// dưới (thụt bằng icon). MST và tình trạng nằm ở đầu khung, ngay dưới tên DN (app/[mstSlug]/page.js).
+function Row({ icon: Icon, label, children, action }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-lg border border-line bg-white px-4 py-3.5">
-      <dt className="text-xs leading-5 tracking-[0.04em] text-muted uppercase">{label}</dt>
-      <dd
-        className={`mt-1 min-w-0 text-[15px] leading-6 break-words text-ink ${wide ? 'w-full' : ''}`}
-      >
+    <div className="border-t border-line-soft px-4 py-3 first:border-t-0 md:grid md:grid-cols-[224px_minmax(0,1fr)] md:gap-x-3 md:px-6">
+      <dt className="flex items-center gap-2.5 self-start text-sm leading-6 text-ink-2">
+        {Icon && <Icon size={18} className="flex-none text-[#a08a4e]" />}
+        {label}
+      </dt>
+      <dd className="mt-0.5 min-w-0 pl-7 text-[15px] leading-6 break-words text-ink md:mt-0 md:pl-0">
         {children}
+        {action && <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">{action}</div>}
       </dd>
-      {/* Hành động (Sao chép, Xem bản đồ…) luôn một hàng riêng ngay dưới giá trị, căn trái — mọi ô cùng một chỗ. */}
-      {action && <dd className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">{action}</dd>}
     </div>
   );
 }
@@ -65,7 +66,17 @@ export default function CompanyInfoTable({ company: c, parent }) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || '')}`;
   const repHref = `/tim-kiem?q=${encodeURIComponent(c.representative || '')}`;
   return (
-    <dl className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-x-6 md:gap-y-4">
+    <dl>
+      {c.name_en && (
+        <Row icon={IconGlobe} label={M.company.nameEn}>
+          {c.name_en}
+        </Row>
+      )}
+      {c.name_short && (
+        <Row icon={IconTag} label={M.company.nameShort}>
+          {c.name_short}
+        </Row>
+      )}
       {c.parent_mst && (
         <Row icon={IconBuilding} label={M.company.parent}>
           <Link href={parent ? companyPath(parent) : `/${c.parent_mst}`} className="font-semibold">
@@ -126,14 +137,14 @@ export default function CompanyInfoTable({ company: c, parent }) {
             href={repHref}
             prefetch={false}
             rel="nofollow"
-            className="-my-2.5 inline-block py-2.5 font-semibold text-brand underline decoration-line-strong decoration-1 underline-offset-4 hover:decoration-brand"
+            className="-my-2.5 inline-block py-2.5 font-semibold text-brand no-underline hover:text-brand-hover"
           >
             {c.representative}
           </Link>
         </Row>
       )}
 
-      <Row icon={IconPhone} label={M.company.phone} wide>
+      <Row icon={IconPhone} label={M.company.phone}>
         <PhoneReveal
           mst={c.mst}
           hasPhone={c.has_phone}

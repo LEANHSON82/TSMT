@@ -9,7 +9,7 @@ export default function PageHero({ breadcrumb, eyebrow, children, className = ''
       <div className={`site-wrap pt-3 pb-6 md:pt-4 md:pb-8 ${className}`}>
         {breadcrumb && <Breadcrumb items={breadcrumb} />}
         {!breadcrumb && eyebrow && <p className="text-sm font-semibold text-muted">{eyebrow}</p>}
-        <div className={breadcrumb || eyebrow ? 'mt-3 md:mt-4' : ''}>{children}</div>
+        {children && <div className={breadcrumb || eyebrow ? 'mt-3 md:mt-4' : ''}>{children}</div>}
       </div>
     </div>
   );

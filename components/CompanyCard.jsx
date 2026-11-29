@@ -76,7 +76,7 @@ export default function CompanyCard({
     <article
       className={`group relative flex flex-wrap gap-x-4 gap-y-0 py-3 ${
         table
-          ? `card-row px-4 transition-colors duration-150 hover:bg-page/60 md:px-5 lg:grid ${TABLE_COLS} lg:items-center lg:gap-x-4 lg:py-3`
+          ? `card-row px-4 transition-colors duration-150 md:px-5 lg:grid ${TABLE_COLS} lg:items-center lg:gap-x-4 lg:py-3`
           : ''
       }`}
     >

@@ -48,9 +48,9 @@ export default function IndustryTable({ industries }) {
                   href={`/nganh/${ind.code}-${toSlug(ind.name)}`}
                   prefetch={false}
                   aria-label={`${ind.code} – ${ind.name}`}
-                  className="lnk -my-2.5 inline-block min-w-11 py-2.5 text-ink"
+                  className="-my-2.5 inline-block min-w-11 py-2.5 text-ink no-underline"
                 >
-                  {ind.code}
+                  <span className="lnk">{ind.code}</span>
                 </Link>
               </td>
               <td className="border-t border-line-soft py-2.5 pr-4 leading-6 text-ink md:pr-[22px]">

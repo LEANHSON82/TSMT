@@ -140,9 +140,9 @@ export default function CompanyInfoTable({ company: c, parent }) {
             href={repHref}
             prefetch={false}
             rel="nofollow"
-            className="lnk -my-2.5 inline-block py-2.5 font-semibold text-brand"
+            className="-my-2.5 inline-block py-2.5 font-semibold text-brand no-underline"
           >
-            {c.representative}
+            <span className="lnk">{c.representative}</span>
           </Link>
         </Row>
       )}
@@ -170,8 +170,8 @@ export default function CompanyInfoTable({ company: c, parent }) {
             />
           }
         >
-          <a href={`mailto:${c.email}`} className="lnk -my-3 inline-block py-3 break-all">
-            {c.email}
+          <a href={`mailto:${c.email}`} className="-my-3 inline-block py-3 break-all no-underline">
+            <span className="lnk">{c.email}</span>
           </a>
         </Row>
       )}

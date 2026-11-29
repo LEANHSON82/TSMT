@@ -277,7 +277,7 @@ function RelatedRow({ r }) {
   // Dấu «·» trước mỗi giá trị (chỉ dạng nối dòng < 1024px).
   const dot = "max-lg:before:mr-2 max-lg:before:text-line-strong max-lg:before:content-['·']";
   return (
-    <li className="relative border-b border-line-soft px-4 py-2.5 last:border-b-0 hover:bg-thead md:px-5">
+    <li className="related-row relative border-b border-line-soft px-4 py-2.5 transition-colors duration-150 last:border-b-0 md:px-5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,150px)_minmax(0,160px)_100px_146px] lg:gap-x-4">
         <h3 className="w-full min-w-0 text-base font-semibold text-pretty lg:line-clamp-2 lg:w-auto lg:text-[15px] lg:leading-6">
           <Link

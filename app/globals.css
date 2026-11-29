@@ -38,7 +38,7 @@
 
   /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · amber = cam phụ · chrome = than (thanh trên
      cùng, nút «Tìm», nút thường) · brand = màu chữ của link / hành động: THAN (chủ dự án chọn 29/11/2026 — bỏ xanh
-     dương cho đúng tông BeePro); link nhận ra nhờ gạch chân vàng (.lnk), không nhờ màu. Chữ vàng trên trắng chỉ 1,7:1
+     dương cho đúng tông BeePro); link không gạch chân, rê chuột nền vàng nhạt (.lnk). Chữ vàng trên trắng chỉ 1,7:1
      nên vàng không bao giờ là màu chữ · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
   --color-sun: #feba0f;
   --color-sun-hover: #f0ab00;
@@ -197,17 +197,15 @@
     filter: brightness(0.96);
   }
 
-  /* Link nằm trong đoạn văn (không có class riêng): chữ đậm + gạch chân vàng như .lnk (link cùng màu chữ than với
-     chữ xung quanh nên phải có dấu khác ngoài màu — WCAG 1.4.1). Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
+  /* Link nằm trong đoạn văn (không có class riêng): chữ đậm để khác chữ xung quanh không chỉ bằng màu (WCAG 1.4.1),
+     không gạch chân; rê chuột nền vàng nhạt như .lnk. Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
   :where(p, li) a:not([class]) {
     font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--color-sun);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    text-decoration: none;
+    border-radius: 3px;
   }
   :where(p, li) a:not([class]):hover {
-    text-decoration-color: var(--color-ink);
+    background-color: var(--color-sun-soft);
   }
 
   /* Banner cookie cố định ở đáy: phần tử được focus bằng Tab không bị banner che (WCAG 2.4.11). Không
@@ -1086,27 +1084,36 @@ a.browse-tile:hover .browse-count {
   color: var(--color-sun);
 }
 
-/* Link dữ liệu (tên DN, người đại diện, email, breadcrumb, DN chủ quản): chữ than + gạch chân vàng 2px — dấu hiệu
-   «bấm được» của trang (chủ dự án chọn phương án A, 29/11/2026). Rê chuột: gạch chân chuyển than.
-   .lnk-hover: hành động (Sao chép, Xem bản đồ, Xem thêm…) chỉ gạch chân vàng khi rê chuột — có icon đi kèm nên lúc
-   thường không cần gạch. */
+/* Link: KHÔNG gạch chân (chủ dự án 29/11/2026: gạch chân vàng khắp nơi rối mắt). Link dữ liệu (tên DN, người đại diện,
+   email, breadcrumb, mã ngành) là chữ than đậm; nhận ra chỗ bấm nhờ vị trí (tên DN là tiêu đề hàng, cả hàng bấm được)
+   và phản hồi khi rê chuột: nền vàng nhạt như bút dạ quang (.lnk) — hàng danh sách thì tô cả hàng.
+   .lnk-hover: hành động có icon (Sao chép, Xem bản đồ, Xem thêm…) — rê chuột hiện nền vàng nhạt bo góc. */
 .lnk {
-  text-decoration-line: underline;
-  text-decoration-color: var(--color-sun);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  text-decoration-skip-ink: none;
+  text-decoration: none;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s ease-out;
 }
 .lnk:hover,
-a:hover .lnk,
-.group:hover .lnk {
-  text-decoration-color: var(--color-ink);
+a:hover > .lnk {
+  background-color: var(--color-sun-soft);
+}
+/* Hàng danh sách (cả hàng là link — lớp phủ ::after): tô nền cả hàng, chữ tên không tô riêng. */
+article.card-row:hover,
+li.related-row:hover {
+  background-color: #fffbee;
+}
+article.card-row:hover .lnk,
+li.related-row:hover .lnk {
+  background-color: transparent;
+}
+.lnk-hover {
+  border-radius: 4px;
 }
 .lnk-hover:hover {
-  text-decoration-line: underline;
-  text-decoration-color: var(--color-sun);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  background-color: var(--color-sun-soft);
+  box-shadow: 0 0 0 4px var(--color-sun-soft);
 }
 .browse-name {
   color: var(--color-ink);

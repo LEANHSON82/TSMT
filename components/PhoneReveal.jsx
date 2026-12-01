@@ -118,7 +118,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
         >
           <div className={indent}>
             <span
-              className={`-mx-1.5 block w-fit rounded-sm px-1.5 text-[20px] leading-7 font-semibold tracking-[0.02em] text-ink tabular-nums ${animate ? 'motion-highlight' : ''}`}
+              className={`-mx-1.5 block w-fit rounded-sm px-1.5 text-[1.25rem] leading-7 font-semibold tracking-[0.02em] text-ink tabular-nums ${animate ? 'motion-highlight' : ''}`}
             >
               {animate ? <RollingNumber value={phone} /> : phone}
             </span>
@@ -214,8 +214,8 @@ function PhoneUnlocker({ mst, masked, indent }) {
         {/* Kiểu CafeF: máy tính — số che bên trái, nút «▶ Xem số điện thoại» gọn (viên tròn navy cao 34px) dạt mép phải
             dòng, thẳng hàng các hành động khác của bảng (Sao chép, Xem bản đồ), dòng chữ nhỏ ngay dưới nút.
             Điện thoại: số che, rồi nút rộng hết chiều ngang cao 44px (spec 7.3), chữ nhỏ dưới nút. */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-5">
-          <span className="block text-[17px] leading-6 font-semibold tracking-[0.06em] whitespace-nowrap text-ink tabular-nums">
+        <div className="flex flex-col gap-2 md:-my-2.5 md:flex-row md:items-center md:gap-5">
+          <span className="block text-[1.0625rem] leading-6 font-semibold tracking-[0.06em] whitespace-nowrap text-ink tabular-nums">
             <span aria-hidden="true">{masked}</span>
             <span className="sr-only">{M.phone.maskedLabel(masked)}</span>
           </span>
@@ -237,7 +237,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
             <span
               id={`phone-note-${mst}`}
               aria-live="polite"
-              className={`min-w-0 text-[13px] leading-[18px] md:max-w-[320px] ${noteTone}`}
+              className={`min-w-0 text-[0.8125rem] leading-[1.125rem] md:max-w-[320px] ${noteTone}`}
             >
               {note}
             </span>

@@ -9,6 +9,7 @@ import PeopleMatches from '@/components/PeopleMatches';
 import QuerySync from '@/components/QuerySync';
 import SearchFieldTabs, { FIELD_TABS } from '@/components/SearchFieldTabs';
 import TrackOnMount from '@/components/TrackOnMount';
+import { SEARCH_PENDING_KEY } from '@/lib/storage';
 import { searchCompanies } from '@/lib/api';
 import { FOUNDED_WITHIN, MAX_MULTI, foundedFrom, foundedOption, listParam } from '@/lib/filters';
 import { formatNumber } from '@/lib/format';
@@ -236,9 +237,15 @@ export default async function SearchPage({ searchParams }) {
     <>
       {/* Back/Forward giữa hai URL /tim-kiem chỉ khác tham số: đảm bảo nội dung khớp URL (QuerySync.jsx). */}
       <QuerySync params={sp} />
-      {/* Sự kiện search (spec mục 7.4) chỉ khi có từ khoá; chỉ dùng bộ lọc thì không phải lượt tìm. */}
+      {/* Sự kiện search (spec 8.1: «Bấm Tìm / Enter») chỉ khi vừa bấm Tìm với đúng từ khoá này (SearchBox đánh dấu) —
+          Back, lật trang, đổi bộ lọc, mở link chia sẻ không tính. */}
       {q && (
-        <TrackOnMount name="search" params={{ query_type: queryType, result_count: data.total }} />
+        <TrackOnMount
+          name="search"
+          params={{ query_type: queryType, result_count: data.total }}
+          pendingKey={SEARCH_PENDING_KEY}
+          pendingValue={q}
+        />
       )}
       <ListPageShell
         // Tìm từ trang tỉnh / ngành (một tỉnh hoặc một ngành đang lọc): breadcrumb chỉ về trang đó để người dùng

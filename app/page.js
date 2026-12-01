@@ -87,11 +87,11 @@ export default async function HomePage() {
           <div className="site-wrap relative pt-6 pb-7 md:pt-10 md:pb-11">
             <h1
               id="home-title"
-              className="text-[25px] leading-8 tracking-[-0.02em] text-pretty text-ink md:text-[40px] md:leading-[48px]"
+              className="text-[1.5625rem] leading-8 tracking-[-0.02em] text-pretty text-ink md:text-[2.5rem] md:leading-[3rem]"
             >
               {M.home.title}
             </h1>
-            <p className="mt-2 max-w-[900px] text-[15px] leading-6 text-ink md:text-[17px] md:leading-[26px]">
+            <p className="mt-2 max-w-[900px] text-[0.9375rem] leading-6 text-ink md:text-[1.0625rem] md:leading-[1.625rem]">
               {M.home.lead}
               {provinces.length > 0 && (
                 <span className="tabular-nums">
@@ -111,7 +111,7 @@ export default async function HomePage() {
                   key={p.code}
                   href={`/tinh/${p.slug}`}
                   prefetch={false}
-                  className="inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink"
+                  className="hit-44 inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink"
                 >
                   {p.name}
                 </Link>
@@ -133,7 +133,7 @@ export default async function HomePage() {
             {/* Dòng tóm tắt dưới tiêu đề. Không có link «Xem tất cả» sang danh sách phân trang (chủ dự án yêu cầu
                 25/11/2026: trang chủ không dẫn vào phân trang; trang DN mới vẫn vào được từ menu header). */}
             {newest.length > 0 && newTotal != null && (
-              <p className="mb-3 text-sm leading-11 text-ink-2 md:mb-4 md:text-[15px]">
+              <p className="mb-3 text-sm leading-11 text-ink-2 md:mb-4 md:text-[0.9375rem]">
                 <span className="font-semibold text-title tabular-nums">
                   {formatNumber(newTotal)}
                 </span>{' '}

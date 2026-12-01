@@ -25,7 +25,7 @@ export default function CompanyList({
 }) {
   const last = items.length - 1;
   const adAfter = (i) => ads && BANNERS_ON && AD_AFTER.includes(i) && i < last;
-  const th = 'text-[13px] font-medium whitespace-nowrap text-muted';
+  const th = 'text-[0.8125rem] font-medium whitespace-nowrap text-muted';
   return (
     <div className="panel">
       <div

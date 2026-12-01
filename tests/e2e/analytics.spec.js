@@ -59,7 +59,11 @@ test('đủ 11 sự kiện mục 8.1 với đúng tham số, không sự kiện 
     await page.close();
   }
 
+  // Sự kiện search chỉ tính lượt bấm Tìm / Enter thật (spec 8.1): gõ vào ô tìm rồi Enter.
   await step('/tim-kiem?q=x%C3%A2y%20d%E1%BB%B1ng', async (page) => {
+    const box = page.locator('[data-header-search]:visible').getByRole('combobox');
+    await box.fill('công ty xây');
+    await box.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('kết quả');
     // Sự kiện search gửi sau khi trang hydrate (TrackOnMount), tiêu đề thì có sẵn trong HTML: phải chờ.
     await expect.poll(async () => (await gaEvents(page)).map((e) => e.name)).toContain('search');

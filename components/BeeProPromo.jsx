@@ -21,12 +21,14 @@ export function HouseAd({ variant = 'wide', className = '' }) {
           className="absolute -top-[84px] -right-[84px] h-[140px] w-[140px] rounded-full border-[24px] border-sun"
         />
         <Logo title={BEEPRO.name} className="relative h-[34px] w-auto" />
-        <span className="relative mt-3.5 text-[19px] leading-[26px] font-semibold">
+        <span className="relative mt-3.5 text-[1.1875rem] leading-[1.625rem] font-semibold">
           {M.brand.houseTitle}
           <br />
           <span className="text-amber-ink">{M.brand.houseAccent}</span>
         </span>
-        <span className="relative mt-2 text-sm leading-[21px] text-ink-2">{M.brand.houseBody}</span>
+        <span className="relative mt-2 text-sm leading-[1.3125rem] text-ink-2">
+          {M.brand.houseBody}
+        </span>
         <span className="relative mt-4 inline-flex h-11 items-center rounded-md bg-chrome px-4 text-sm font-semibold text-white">
           {M.brand.ctaButton}
         </span>
@@ -40,10 +42,10 @@ export function HouseAd({ variant = 'wide', className = '' }) {
     >
       <Logo title={BEEPRO.name} className="h-[30px] w-auto flex-none md:h-[34px]" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] leading-[22px] font-semibold md:text-[17px] md:leading-6">
+        <span className="block text-[0.9375rem] leading-[1.375rem] font-semibold md:text-[1.0625rem] md:leading-6">
           {M.brand.houseWideTitle}
         </span>
-        <span className="block text-[13px] leading-5 text-ink-2 max-md:hidden">
+        <span className="block text-[0.8125rem] leading-5 text-ink-2 max-md:hidden">
           {M.brand.houseWideBody}
         </span>
       </span>
@@ -69,7 +71,7 @@ export function ServiceBox({ className = '' }) {
           <li key={name} className="border-b border-line-soft last:border-b-0">
             <a
               {...link}
-              className="flex min-h-11 items-center justify-between gap-3 px-[18px] py-2 text-sm leading-[22px] text-ink no-underline hover:bg-sun-soft hover:text-ink"
+              className="flex min-h-11 items-center justify-between gap-3 px-[18px] py-2 text-sm leading-[1.375rem] text-ink no-underline hover:bg-sun-soft hover:text-ink"
             >
               {name}
               <IconChevronRight size={16} className="flex-none text-[#a08a4e]" />

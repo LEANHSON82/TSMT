@@ -69,6 +69,7 @@ export async function IndustryList({ params, searchParams }) {
       // hàng số đếm, giữ người dùng trên trang ngành.
       intro={
         <ScopedSearch
+          withInput={false}
           fixed={{ nganh: industry.code, ...(province ? { tinh: province.slug } : {}) }}
           label={M.search.scopedLabel(`ngành ${industry.code}${where}`)}
           scope={`ngành ${industry.code}`}

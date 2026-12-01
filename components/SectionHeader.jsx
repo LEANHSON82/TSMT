@@ -30,7 +30,7 @@ export default function SectionHeader({
       <div className={`flex items-baseline justify-between gap-3 pb-3 md:gap-4 ${className}`}>
         <Tag
           id={id}
-          className="min-w-0 text-[18px] leading-7 font-semibold text-pretty text-ink md:text-[20px]"
+          className="min-w-0 text-[1.125rem] leading-7 font-semibold text-pretty text-ink md:text-[1.25rem]"
         >
           {title}
         </Tag>
@@ -45,7 +45,7 @@ export default function SectionHeader({
       <Tag
         id={id}
         // Vạch vàng 5px trước chữ (mọi khối, cả khối phụ): dấu nhận diện của trang, thay vạch xanh dưới chữ.
-        className="flex min-w-0 items-center gap-3 px-4 py-3.5 text-[17px] leading-6 font-semibold text-pretty text-title before:h-[22px] before:w-[5px] before:flex-none before:rounded-sm before:bg-sun md:px-5 md:text-[19px] md:leading-[26px]"
+        className="flex min-w-0 items-center gap-3 px-4 py-3.5 text-[1.0625rem] leading-6 font-semibold text-pretty text-title before:h-[22px] before:w-[5px] before:flex-none before:rounded-sm before:bg-sun md:px-5 md:text-[1.1875rem] md:leading-[1.625rem]"
       >
         {title}
       </Tag>

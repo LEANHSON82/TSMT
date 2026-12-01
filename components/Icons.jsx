@@ -80,21 +80,9 @@ export const IconCalendarPlus = (p) => (
     <path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
   </Svg>
 );
-export const IconEye = (p) => (
-  <Svg {...p}>
-    <path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" />
-    <circle cx="12" cy="12" r="2.5" />
-  </Svg>
-);
 export const IconEyeOff = (p) => (
   <Svg {...p}>
     <path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0112 6c5 0 9 6 9 6a16 16 0 01-3.2 3.8M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6a8.6 8.6 0 003.9-1" />
-  </Svg>
-);
-export const IconDoc = (p) => (
-  <Svg {...p}>
-    <rect x="4" y="3" width="16" height="18" rx="1.5" />
-    <path d="M8 8h8M8 12h8M8 16h5" />
   </Svg>
 );
 export const IconUser = (p) => (
@@ -202,17 +190,5 @@ export const IconBuilding = (p) => (
   <Svg {...p}>
     <rect x="4" y="3" width="10" height="18" rx="1" />
     <path d="M14 9h5a1 1 0 011 1v11M7 7h4M7 11h4M7 15h4M3 21h18" />
-  </Svg>
-);
-export const IconGlobe = (p) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-  </Svg>
-);
-export const IconTag = (p) => (
-  <Svg {...p}>
-    <path d="M4 4h7l9 9-7 7-9-9z" />
-    <circle cx="8.5" cy="8.5" r="1.3" />
   </Svg>
 );

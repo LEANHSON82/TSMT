@@ -17,7 +17,16 @@ import { IconSearch } from './Icons';
 import { startNavigation } from './NavigationProgress';
 
 // scope: phạm vi hiện trong chữ gợi ý («Hà Nội», «ngành 4330»), để không nhầm với ô tìm toàn site trên header.
-export default function ScopedSearch({ action = '/tim-kiem', fixed, label, scope, selects = [] }) {
+// withInput=false: chỉ có các ô lọc, không có ô tìm riêng — header đã có ô tìm luôn dính trên đầu trang; hai ô tìm trên
+// một trang gây rối (đánh giá 30/11/2026; spec 3.5 không có ô tìm riêng cho trang tỉnh / ngành).
+export default function ScopedSearch({
+  action = '/tim-kiem',
+  fixed,
+  label,
+  scope,
+  selects = [],
+  withInput = true,
+}) {
   const router = useRouter();
   const uid = useId();
   const formRef = useRef(null);
@@ -62,37 +71,39 @@ export default function ScopedSearch({ action = '/tim-kiem', fixed, label, scope
       {Object.entries(fixed).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <div className="search-box search-box--nav flex h-11 min-w-0 flex-[1_1_280px] items-stretch">
-        <label htmlFor={`${uid}-q`} className="sr-only">
-          {label}
-        </label>
-        <input
-          id={`${uid}-q`}
-          name="q"
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={
-            scope
-              ? narrow
-                ? M.search.scopedPlaceholderNarrow(scope)
-                : M.search.scopedPlaceholder(scope)
-              : narrow
-                ? M.search.placeholderNarrow
-                : M.search.placeholder
-          }
-          className="search-input h-full w-full min-w-0 appearance-none border-0 bg-transparent px-3.5 text-base text-ellipsis md:text-[15px]"
-        />
-        <button
-          type="submit"
-          aria-label={M.search.submit}
-          title={M.search.submit}
-          className="search-submit inline-flex h-full w-12 flex-none items-center justify-center"
-        >
-          <IconSearch size={20} strokeWidth={2.2} />
-        </button>
-      </div>
+      {withInput && (
+        <div className="search-box search-box--nav flex h-11 min-w-0 flex-[1_1_280px] items-stretch">
+          <label htmlFor={`${uid}-q`} className="sr-only">
+            {label}
+          </label>
+          <input
+            id={`${uid}-q`}
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={
+              scope
+                ? narrow
+                  ? M.search.scopedPlaceholderNarrow(scope)
+                  : M.search.scopedPlaceholder(scope)
+                : narrow
+                  ? M.search.placeholderNarrow
+                  : M.search.placeholder
+            }
+            className="search-input h-full w-full min-w-0 appearance-none border-0 bg-transparent px-3.5 text-base text-ellipsis md:text-[0.9375rem]"
+          />
+          <button
+            type="submit"
+            aria-label={M.search.submit}
+            title={M.search.submit}
+            className="search-submit inline-flex h-full w-12 flex-none items-center justify-center"
+          >
+            <IconSearch size={20} strokeWidth={2.2} />
+          </button>
+        </div>
+      )}
       {selects.map((f) => (
         <div key={f.name} className="w-full min-w-0 sm:w-[200px] sm:flex-none">
           <label htmlFor={`${uid}-${f.name}`} className="sr-only">

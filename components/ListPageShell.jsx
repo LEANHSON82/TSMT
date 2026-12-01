@@ -63,7 +63,7 @@ export default function ListPageShell({
             )}
           </h1>
           {description && (
-            <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[15px]">
+            <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
               {description}
             </p>
           )}

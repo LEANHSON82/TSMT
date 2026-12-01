@@ -43,6 +43,7 @@ export async function ProvinceList({ params, searchParams }) {
       // Tìm / lọc trong tỉnh → trang kết quả với tỉnh chọn sẵn (trang tỉnh giữ nguyên danh sách theo spec 3.5).
       intro={
         <ScopedSearch
+          withInput={false}
           fixed={{ tinh: province.slug }}
           label={M.search.scopedLabel(`tại ${province.name}`)}
           scope={province.name}

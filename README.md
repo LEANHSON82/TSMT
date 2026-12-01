@@ -177,6 +177,9 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 - Bị chặn thì `middleware.js` rewrite sang `app/mo-khoa` (URL giữ nguyên, HTML không có dữ liệu DN, `noindex`,
   `Cache-Control: private, no-store`). Màn hình cổng: `components/ListGate.jsx` → `POST /api/list-pass` cấp vé (cookie
   HttpOnly ký HMAC). Đã xem xong quảng cáo thì lỗi phía mình không bắt xem lại.
+- Bot tìm kiếm đã xác minh (Googlebot, Bingbot, Cốc Cốc — tra ngược + tra xuôi DNS như Google hướng dẫn, `lib/verified-bot.js`)
+  không bị đếm lượt hay chặn, để trang tỉnh / ngành luôn được lập chỉ mục. User-Agent giả bot từ IP thường vẫn bị đếm.
+- Trang vượt số trang thật (`?page=` lớn hơn tổng) trả 404; màn hình «chỉ xem 25 trang đầu» chỉ cho trang có tồn tại.
 - Mỗi IP xin tối đa 12 vé/giờ. Mọi link tới trang danh sách (phân trang, bảng ngành nghề trang DN, menu, thẻ bộ lọc, gợi ý
   tìm kiếm) đều không tải trước: mỗi lần tải trước bị tính một lượt, middleware không phân biệt được với lượt xem thật.
   Link mới tới trang danh sách phải có `prefetch={false}` (`isListPath` trong `lib/url.js`; test e2e trong `list-gate.spec.js`).
@@ -251,12 +254,14 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 
 ## Lighthouse (đo trên máy local, mobile, throttling mô phỏng)
 
-| Trang        | Performance | Accessibility | Best practices | SEO    | LCP       | CLS |
-| ------------ | ----------- | ------------- | -------------- | ------ | --------- | --- |
-| Chi tiết DN  | 92–97       | 100           | 100            | 100    | 2,2–2,8 s | 0   |
-| Trang chủ    | 95–97       | 100           | 100            | 100    | 2,2–2,6 s | 0   |
-| DN theo tỉnh | 93–97       | 100           | 100            | 100    | 2,2–2,3 s | 0   |
-| Kết quả tìm  | 90–97       | 100           | 100            | 54–66¹ | 2,1–2,2 s | 0   |
+| Trang        | Performance | Accessibility | Best practices | SEO | LCP   | CLS |
+| ------------ | ----------- | ------------- | -------------- | --- | ----- | --- |
+| Chi tiết DN  | 96          | 100           | 100            | 100 | 1,1 s | 0   |
+| Trang chủ    | 92          | 97            | 100            | 100 | 1,1 s | 0   |
+| DN theo tỉnh | 95          | 100           | 100            | 100 | 1,1 s | 0   |
+| Kết quả tìm  | 86          | 100           | 100            | 69¹ | 1,2 s | 0   |
+
+Đo 30/11/2026 (Lighthouse 13, bản build production trên máy, giao diện BeePro).
 
 ¹ `/tim-kiem` cố ý để `noindex` theo spec mục 2 nên Lighthouse trừ điểm SEO.
 

@@ -33,7 +33,7 @@ export function LinkList({ label, links, className = '' }) {
 export function EmptyState({ title, hints = [], children }) {
   return (
     <div className="card flex flex-col gap-2 px-5 py-5 md:px-6 md:py-6">
-      <h2 className="text-[18px] leading-7 font-semibold text-ink">{title}</h2>
+      <h2 className="text-[1.125rem] leading-7 font-semibold text-ink">{title}</h2>
       {hints.length > 0 && (
         <ul className="flex max-w-[640px] list-disc flex-col gap-1 pl-5 text-body text-ink-2">
           {hints.map((h) => (
@@ -66,13 +66,5 @@ export function ListSkeleton({ rows = 6 }) {
       </ul>
       <span className="sr-only">{M.common.loading}</span>
     </div>
-  );
-}
-
-export function BackHomeLink() {
-  return (
-    <Link href="/" className="font-semibold">
-      {M.notFound.home}
-    </Link>
   );
 }

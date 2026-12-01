@@ -23,6 +23,7 @@ import {
   spendPassPage,
   verifyPass,
 } from './lib/list-gate.js';
+import { claimsSearchBot, isVerifiedSearchBot } from './lib/verified-bot.js';
 
 export const config = {
   runtime: 'nodejs',
@@ -75,7 +76,11 @@ async function apiGet(path, origin, { fresh = false } = {}) {
   const url = API_BASE ? `${API_BASE}${path}` : `${mockOrigin(origin)}/api/mock${path}`;
   let value;
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    // Tối đa 3 giây: API chậm thì cho trang tự xử lý (value undefined) thay vì treo mọi lượt xem ở middleware.
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(3000),
+    });
     if (res.status === 404) value = null;
     else if (res.ok) value = await res.json();
     else return { value: undefined };
@@ -173,6 +178,7 @@ async function province(request, slug) {
   const p = items.find((x) => x.slug === slug);
   if (!p) return notFound(request);
   if (await pageOutOfRange(request, { province: p.code })) return notFound(request);
+  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
   return NextResponse.next();
 }
 
@@ -201,9 +207,16 @@ function spend(request, kind) {
  *   trang > MAX_LIST_PAGE → màn hình «dùng bộ lọc» · IP quá THROTTLE_HARD lượt / 10 phút → 429 «thử lại sau»
  *   IP quá THROTTLE_SOFT lượt → cần vé «đã xác minh» (Turnstile). Trang DN mới dùng vé quảng cáo (adGate).
  */
-function listGuard(request) {
-  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
-  const { count, retryAfter } = countListView(clientIp(request.headers));
+async function listGuard(request) {
+  // Trang vượt độ sâu: tỉnh / ngành / DN mới kiểm sau bước «trang có tồn tại không» (trang không tồn tại → 404 thật,
+  // không phải màn hình «dùng bộ lọc» kèm 200 — tránh soft-404); /tim-kiem không có bước đó nên kiểm ngay ở đây.
+  if (request.nextUrl.pathname === '/tim-kiem' && pageParam(request) > MAX_LIST_PAGE)
+    return gateScreen(request, 'sau');
+  const ip = clientIp(request.headers);
+  // Bot tìm kiếm đã xác minh (Googlebot…): không đếm, không chặn — trang tỉnh / ngành phải được lập chỉ mục (spec 7.1).
+  const ua = request.headers.get('user-agent') || '';
+  if (claimsSearchBot(ua) && (await isVerifiedSearchBot(ip, ua))) return null;
+  const { count, retryAfter } = countListView(ip);
   if (count > THROTTLE_HARD) {
     const res = gateScreen(request, 'cham', { phut: Math.ceil(retryAfter / 60) }, 429);
     res.headers.set('Retry-After', String(retryAfter));
@@ -241,6 +254,7 @@ async function newCompanies(request) {
     )
   )
     return notFound(request);
+  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
   // Trang 1 (mọi ?tinh=) xem miễn phí — cùng dữ liệu vốn đã xem được ở trang chủ và bộ lọc «30 ngày qua» (3 bài đánh
   // giá 29/11/2026 cùng chê cổng ở mục menu chính). Chỉ lật sang trang 2 trở đi mới phải xem quảng cáo.
   if (pageParam(request) <= 1) return NextResponse.next();
@@ -265,6 +279,7 @@ async function industry(request, codeSlug) {
   if (await pageOutOfRange(request, { industry: m[1], province: prov?.code })) {
     return notFound(request);
   }
+  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
   return NextResponse.next();
 }
 
@@ -308,7 +323,7 @@ export async function middleware(request) {
   }
 
   if (isListPath(path)) {
-    const blocked = listGuard(request);
+    const blocked = await listGuard(request);
     if (blocked) return blocked;
   }
   if (parts.length === 1 && parts[0] === 'tim-kiem') return NextResponse.next();

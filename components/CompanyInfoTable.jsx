@@ -52,7 +52,7 @@ function Row({ icon: Icon, label, children, action }) {
         {Icon && <Icon size={18} className="flex-none text-[#a08a4e]" />}
         {label}
       </dt>
-      <dd className="mt-0.5 min-w-0 pl-7 text-[15px] leading-6 break-words text-ink md:mt-0 md:pl-0">
+      <dd className="mt-0.5 min-w-0 pl-7 text-[0.9375rem] leading-6 break-words text-ink md:mt-0 md:pl-0">
         {children}
         {action && <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">{action}</div>}
       </dd>

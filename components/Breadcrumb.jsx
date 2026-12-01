@@ -27,7 +27,7 @@ export default function Breadcrumb({ items }) {
             return (
               <li
                 key={i}
-                className={`flex items-center gap-2 ${last ? 'min-w-0 flex-1' : 'flex-none'}`}
+                className={`flex min-w-0 items-center gap-2 ${last ? 'flex-1' : 'max-w-[45%] flex-none'}`}
               >
                 {i > 0 && <span aria-hidden="true">›</span>}
                 {last || !it.href ? (
@@ -38,9 +38,9 @@ export default function Breadcrumb({ items }) {
                   <Link
                     href={it.href}
                     prefetch={false}
-                    className="-my-3 inline-flex min-h-11 items-center no-underline"
+                    className="-my-3 inline-flex min-h-11 min-w-0 items-center no-underline"
                   >
-                    <span className="lnk">{it.name}</span>
+                    <span className="lnk truncate">{it.name}</span>
                   </Link>
                 )}
               </li>

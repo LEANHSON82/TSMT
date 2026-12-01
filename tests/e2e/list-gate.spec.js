@@ -184,12 +184,19 @@ test('quá 150 trang trong 10 phút → 429 «Tạm dừng xem danh sách», có
 test('trang lớn hơn 25 → màn hình «chỉ xem được 25 trang đầu», không có dữ liệu', async ({
   request,
 }) => {
-  for (const path of ['/tinh/ha-noi?page=26', `${PAGE}?page=30`, '/tim-kiem?q=cong&page=99']) {
-    const res = await request.get(path);
-    const html = await res.text();
-    expect(html, path).toContain('Chỉ xem được 25 trang đầu');
-    expect(isList(html), path).toBe(false);
-    expect(res.headers()['x-robots-tag'], path).toBe('noindex');
+  // Kết quả tìm nhiều trang (không kiểm số trang ở middleware) → màn hình giới hạn độ sâu.
+  const res = await request.get('/tim-kiem?q=cong&page=99');
+  const html = await res.text();
+  expect(html).toContain('Chỉ xem được 25 trang đầu');
+  expect(isList(html)).toBe(false);
+  expect(res.headers()['x-robots-tag']).toBe('noindex');
+});
+
+test('trang không tồn tại (vượt số trang) → 404 thật, không phải màn hình giới hạn kèm 200', async ({
+  request,
+}) => {
+  for (const path of ['/tinh/ha-noi?page=26', `${PAGE}?page=30`]) {
+    expect((await request.get(path)).status(), path).toBe(404);
   }
 });
 

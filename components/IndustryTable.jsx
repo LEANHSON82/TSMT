@@ -21,7 +21,7 @@ export default function IndustryTable({ industries }) {
     <>
       <table id={tableId} className="w-full border-collapse text-body">
         <thead>
-          <tr className="bg-page text-left text-[13px] text-ink-2">
+          <tr className="bg-page text-left text-[0.8125rem] text-ink-2">
             <th
               scope="col"
               className="w-[72px] py-2 pr-3 pl-4 font-semibold whitespace-nowrap md:w-[130px] md:pl-[22px]"

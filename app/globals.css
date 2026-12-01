@@ -113,7 +113,7 @@
   body {
     background: var(--color-page);
     color: var(--color-ink);
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.6;
     font-weight: 500;
     /* Chữ số Montserrat mặc định là số cổ (cao thấp lệch nhau): dùng số đều hàng, đều cột cho MST, ngày, tiền. */
@@ -268,32 +268,8 @@
       column-gap: var(--spacing-rail-gap);
     }
   }
-
-  /* Hàng tìm kiếm: ô tìm (cột trái) + «Lọc nâng cao» (cột phải). Dùng chung cho hàng 2 header và hero
-     trang chủ → ô tìm hai nơi trùng khít vị trí ngang, bề rộng, chiều cao. ≥ 1280px (cùng mốc .rail-grid):
-     cột phải đúng bằng cột phải trang (300, khe 48) nên ô tìm rộng đúng bằng cột chính. 768–1279: trang một
-     cột → ô tìm rộng gần hết khung, link nằm ngay cạnh ô. */
-  .find-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @media (min-width: 768px) {
-    .find-grid {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 24px;
-      align-items: end;
-    }
-  }
-  @media (min-width: 1280px) {
-    .find-grid {
-      grid-template-columns: minmax(0, 1fr) var(--width-rail);
-      column-gap: var(--spacing-rail-gap);
-    }
-  }
-
   /* Khung trắng viền mảnh (CafeF). .card-hero: cùng kiểu (giữ tên cho các trang dùng chung). */
-  .card,
-  .card-hero {
+  .card {
     background: var(--color-card);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
@@ -312,7 +288,7 @@
     padding: 1px 8px;
     border-radius: 10px;
     font-size: 0.75rem;
-    line-height: 18px;
+    line-height: 1.125rem;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -328,10 +304,7 @@
     font-size: 0.6875rem;
     letter-spacing: 0.02em;
   }
-  .tag-ok {
-    background: var(--color-ok-bg);
-    color: var(--color-ok);
-  }
+
   .tag-off {
     background: var(--color-off-bg);
     color: var(--color-off);
@@ -434,9 +407,7 @@
 .search-box--lg .search-input::placeholder {
   color: var(--color-placeholder);
 }
-.search-box--lg .search-icon {
-  color: var(--color-brand);
-}
+
 .search-box--lg .search-submit,
 .search-box--nav:focus-within .search-submit {
   background: var(--color-chrome);
@@ -469,9 +440,7 @@
 .search-box--nav .search-input::placeholder {
   color: var(--color-placeholder);
 }
-.search-box--nav .search-icon {
-  color: var(--color-brand);
-}
+
 .search-box--nav .search-submit {
   background: var(--color-chrome);
   color: #ffffff;
@@ -595,11 +564,6 @@ html[data-navigating] [data-list-content] {
     background-color: transparent;
   }
 }
-@keyframes motion-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 @keyframes motion-progress {
   from {
     transform: scaleX(0);
@@ -648,12 +612,6 @@ html[data-navigating] [data-list-content] {
     animation-name: motion-scale-in;
   }
 }
-/* Icon tự vẽ nét (dấu ✓ khi gửi form thành công). */
-.motion-draw :is(path, circle, polyline, line) {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: motion-draw 0.6s ease-out 0.15s forwards;
-}
 /* Skeleton: ánh sáng lướt qua thay vì nhấp nháy. */
 .skeleton {
   background: linear-gradient(
@@ -692,11 +650,6 @@ html[data-navigating] [data-list-content] {
 }
 
 /* Hero trang chủ: nền xanh xám nhạt chuyển dần xuống màu nền trang. */
-/* Dải đầu trang: xanh nhạt ở đỉnh, đáy đúng bằng màu nền trang (--color-page) → tan vào phần dưới, không lộ mép
-   (trước đáy #edf2f9 / #eef3fa lệch nền #f3f6fa nên thấy một đường ngang). */
-.hero-tint {
-  background: transparent;
-}
 /* Dải đầu trang trong (DN mới / tỉnh / ngành / kết quả tìm / trang DN…): cùng cách với hero trang chủ, không vạch
    kẻ đáy. Ô tìm / ô chọn trên dải: nền trắng, bóng nhẹ cho nổi lên. */
 .list-hero {
@@ -738,55 +691,6 @@ html[data-navigating] [data-list-content] {
 .motion-shake {
   animation: motion-shake 0.32s ease-in-out;
 }
-
-/* Bảng kê tỉnh/thành trang chủ (hệ A, rộng hết khung, không bản đồ). Điện thoại 2 cột đọc theo HÀNG (An Giang |
-   Bắc Ninh / Cà Mau | Cần Thơ…): đọc dọc 17 hàng thì vần A–Z đứt ở đáy cột trái. Từ 768px đọc dọc từng cột như
-   mục lục (grid-auto-flow: column), số hàng mỗi cột do trang đặt qua --rows-3/4 (= ceil(số tỉnh / số cột)):
-   768–1023 3 cột, ≥ 1024 4 cột. Mỗi dòng cao 44px (vùng bấm), kẻ mảnh dưới; tên tỉnh màu link chữ thường (link
-   có class nên không dính luật «link trong li tô đậm» ở trên — 34 tên đậm thành một mảng nặng), số DN xám bên
-   phải. Tỉnh chưa có DN (.is-empty): chữ xám, không phải link. */
-.prov-index {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 16px;
-}
-@media (min-width: 768px) {
-  .prov-index {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows-3), auto);
-    grid-auto-flow: column;
-    column-gap: 32px;
-  }
-}
-@media (min-width: 1024px) {
-  .prov-index {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows-4), auto);
-  }
-}
-.prov-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--color-line-soft);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-a.prov-link:hover {
-  color: var(--color-brand);
-}
-.prov-link.is-empty {
-  color: var(--color-muted);
-}
-.prov-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Số điện thoại «chạy số» sau khi xem quảng cáo (components/RollingNumber.jsx): mỗi chữ số là một cột
    10 số cuộn dọc rồi dừng ở số thật; --to do JS đặt theo độ dài cột. */
 @keyframes motion-roll {
@@ -826,8 +730,8 @@ details[open] > :not(summary) {
 /* Tiêu đề khối trang chủ: căn trái, 22/26px đậm, màu tiêu đề. */
 .block-title {
   margin-bottom: 16px;
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 1.375rem;
+  line-height: 1.875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--color-title);
@@ -835,8 +739,8 @@ details[open] > :not(summary) {
 @media (min-width: 768px) {
   .block-title {
     margin-bottom: 20px;
-    font-size: 26px;
-    line-height: 34px;
+    font-size: 1.625rem;
+    line-height: 2.125rem;
   }
 }
 
@@ -898,16 +802,11 @@ a.browse-tile:hover {
   box-shadow: none;
 }
 .browse-name {
-  font-size: 15px;
-  line-height: 21px;
+  font-size: 0.9375rem;
+  line-height: 1.3125rem;
   font-weight: 700;
 }
-.browse-meta {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
+
 .browse-tile.is-row {
   flex-direction: row;
   align-items: center;
@@ -922,8 +821,8 @@ a.browse-tile:hover {
 }
 .browse-count {
   flex: none;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 700;
   color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
@@ -943,7 +842,6 @@ a.browse-tile:hover .browse-count {
 :root {
   --font-head: var(--font-sans);
 }
-.hero-tint,
 .list-hero {
   background: transparent;
   border-bottom: 0;
@@ -988,14 +886,14 @@ article h3,
 }
 .block-title {
   margin-bottom: 14px;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 @media (min-width: 768px) {
   .block-title {
     margin-bottom: 18px;
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 1.375rem;
+    line-height: 1.875rem;
   }
 }
 /* Tỉnh/thành, ngành nghề trang chủ: lưới ô trắng như cũ (tiêu đề giữa), làm gọn: viền mảnh bo 10px, không bóng; rê
@@ -1021,10 +919,10 @@ a.browse-tile:hover {
   color: var(--color-muted);
 }
 
-/* Tỉnh chưa có DN: vẫn là link (đủ 34 tỉnh, spec 3.1) nhưng chữ nhạt để mắt bỏ qua. */
+/* Tỉnh chưa có DN: vẫn là link (đủ 34 tỉnh, spec 3.1), chữ xám phụ (5,3:1 — trước 2,6:1, khó đọc). */
 .browse-tile.is-zero .browse-name,
 .browse-tile.is-zero .browse-count {
-  color: var(--color-field);
+  color: var(--color-muted);
 }
 
 /* ===== BeePro (29/11/2026) ===== */
@@ -1033,8 +931,8 @@ a.browse-tile:hover {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 19px;
-  line-height: 26px;
+  font-size: 1.1875rem;
+  line-height: 1.625rem;
 }
 .block-title::before {
   content: '';
@@ -1046,8 +944,8 @@ a.browse-tile:hover {
 }
 @media (min-width: 768px) {
   .block-title {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 1.375rem;
+    line-height: 1.875rem;
   }
   .block-title::before {
     height: 24px;
@@ -1077,10 +975,7 @@ a.browse-tile:hover .browse-count {
 .search-box--nav {
   border-radius: 8px;
 }
-.search-box--lg .search-icon,
-.search-box--nav .search-icon {
-  color: var(--color-ink);
-}
+
 .search-submit svg {
   color: var(--color-sun);
 }
@@ -1103,7 +998,9 @@ a:hover > .lnk {
 /* Hàng danh sách (cả hàng là link — lớp phủ ::after): tô nền cả hàng, chữ tên không tô riêng. */
 article.card-row:hover,
 li.related-row:hover {
-  background-color: #fffbee;
+  /* Rê chuột: nền vàng nhạt + vạch vàng 3px mép trái — thấy rõ đang trỏ hàng nào (trước #fffbee gần như trắng). */
+  background-color: var(--color-sun-soft);
+  box-shadow: inset 3px 0 0 var(--color-sun);
 }
 article.card-row:hover .lnk,
 li.related-row:hover .lnk {
@@ -1118,4 +1015,55 @@ li.related-row:hover .lnk {
 }
 .browse-name {
   color: var(--color-ink);
+}
+
+/* Mọi ô tìm cùng một kiểu (đánh giá 30/11/2026: có 4 kiểu khác nhau): viền than 2px, bo 8px, không bóng — trên nền vàng
+   lẫn nền kem (trang 404, form). Cỡ khác nhau theo spec mục 3: ô lớn ở trang chủ / 404, ô «thu gọn» trên header.
+   Đang gõ: trên nền vàng viền trắng 4px (quy tắc .site-header / .hero-sun ở trên), trên nền kem quầng vàng 3px. */
+.search-box--lg,
+.search-box--nav {
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.search-box--lg:hover,
+.search-box--nav:hover {
+  border-color: var(--color-chrome-2);
+}
+.search-box--lg:focus-within,
+.search-box--nav:focus-within {
+  border-color: var(--color-chrome-2);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.6);
+}
+.site-header .search-box--nav:focus-within,
+.hero-sun .search-box--lg:focus-within {
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
+/* Màn hình thấp (điện thoại xoay ngang, trình duyệt phóng to 200–400%): header không dính, banner cookie không chiếm quá
+   nửa màn hình — nếu không, hai phần cố định này che gần hết nội dung (WCAG 1.4.10, đánh giá kỹ thuật 30/11/2026). */
+@media (max-height: 500px) {
+  .site-header {
+    position: relative;
+    top: auto;
+  }
+  [data-cookie-banner] {
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+}
+
+/* Vùng bấm 44px (spec 7.3) cho link nhỏ (thanh trên cùng, «Tra nhanh», chân trang) mà không đổi kích thước nhìn thấy:
+   lớp phủ trong suốt cao 44px canh giữa theo chiều dọc. */
+.hit-44 {
+  position: relative;
+}
+.hit-44::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2.75rem;
+  transform: translateY(-50%);
 }

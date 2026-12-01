@@ -409,6 +409,14 @@ test('ô chọn nhiều: tích rồi bấm ra ngoài vẫn áp dụng; Esc thì 
   await expect(page).not.toHaveURL(/can-tho/);
 });
 
+// Đánh giá 29–30/11/2026: bấm Tìm khi ô trống không có phản hồi (điện thoại: focus làm mất câu nhắc).
+test('bấm Tìm khi ô trống → hiện câu nhắc nhập gì', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hero-search] button[type=submit]').click();
+  await expect(page.locator('[data-hero-search] p', { hasText: 'rồi bấm Tìm kiếm' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('một người đại diện nhiều DN: gợi ý gộp một dòng «Đại diện của 4 doanh nghiệp», trang kết quả tóm tắt, trang DN có link', async ({
   page,
 }) => {
@@ -445,7 +453,7 @@ test('trang DN đã đóng MST / ngừng hoạt động: có khung cảnh báo n
   request,
 }) => {
   const closed = await (await request.get('/9494635975-cong-ty-tnhh-nha-hang-phuong-nam')).text();
-  expect(closed).toContain('role="alert"');
+  expect(closed).toContain('role="note"');
   expect(closed).toContain('không còn dùng để xuất hoá đơn');
   const active = await (await request.get(DETAIL)).text();
   expect(active).not.toContain('không còn dùng để xuất hoá đơn');

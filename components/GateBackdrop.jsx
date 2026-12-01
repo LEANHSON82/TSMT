@@ -16,7 +16,7 @@ const ROWS = [
 ];
 
 export default function GateBackdrop() {
-  const th = 'text-[13px] font-medium whitespace-nowrap text-muted';
+  const th = 'text-[0.8125rem] font-medium whitespace-nowrap text-muted';
   const pair = 'inline-flex items-baseline gap-x-1.5 lg:block';
   const lbl = 'text-muted lg:hidden';
   return (
@@ -42,7 +42,7 @@ export default function GateBackdrop() {
             key={name}
             className={`flex flex-wrap gap-x-4 border-b border-line-soft px-4 py-3 text-sm leading-6 last:border-b-0 md:px-5 lg:grid lg:items-center lg:gap-x-4 ${TABLE_COLS}`}
           >
-            <span className="mb-0.5 w-full text-base font-semibold text-title lg:mb-0 lg:w-auto lg:text-[15px]">
+            <span className="mb-0.5 w-full text-base font-semibold text-title lg:mb-0 lg:w-auto lg:text-[0.9375rem]">
               {name}
             </span>
             <span className={pair}>

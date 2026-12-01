@@ -17,7 +17,7 @@ export default function ErrorState({
       className={`card flex flex-col items-start px-5 py-5 md:px-8 md:py-7 ${page ? 'max-w-[760px]' : ''}`}
     >
       <Tag
-        className={`font-semibold text-pretty text-ink ${page ? 'text-h1-m md:text-h1' : 'text-[18px] leading-7'}`}
+        className={`font-semibold text-pretty text-ink ${page ? 'text-h1-m md:text-h1' : 'text-[1.125rem] leading-7'}`}
       >
         {title}
       </Tag>

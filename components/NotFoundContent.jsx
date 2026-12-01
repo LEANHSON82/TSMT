@@ -44,7 +44,7 @@ export default function NotFoundContent() {
     <main className="pb-12 md:pb-16">
       <PageHero eyebrow={M.notFound.code}>
         <h1 className={PAGE_H1}>{mst ? M.notFound.mstTitle(mst) : M.notFound.title}</h1>
-        <p className="mt-2 max-w-[680px] text-sm text-pretty text-ink-2 md:text-[15px]">
+        <p className="mt-2 max-w-[680px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
           {mst ? M.notFound.mstBody : M.notFound.body}
         </p>
         {/* key: biết MST (sau khi chạy ở trình duyệt) thì dựng lại ô với MST điền sẵn. */}

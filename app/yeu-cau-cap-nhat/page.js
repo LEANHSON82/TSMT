@@ -26,7 +26,7 @@ export default async function UpdateRequestPage({ searchParams }) {
     <main className="pb-12 md:pb-16">
       <PageHero breadcrumb={[{ name: M.updateRequest.title }]}>
         <h1 className={PAGE_H1}>{M.updateRequest.title}</h1>
-        <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[15px]">
+        <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
           {M.updateRequest.intro}
         </p>
       </PageHero>

@@ -111,7 +111,7 @@ function AdvancedSearchIcon({ href, className = '' }) {
 // Header sáng kiểu BizLookup (cao 56px, nền trắng, viền dưới mảnh + bóng nhẹ): mục menu chữ navy 15px đậm; rê chuột nền
 // xám rất nhạt + chữ xanh; trang đang xem chữ xanh + vạch xanh 3px sát đáy; bảng thả xuống đang mở giữ nền xám nhạt.
 const NAV_ITEM =
-  'nav-item inline-flex h-[72px] items-center gap-1 px-3.5 text-[15px] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-chrome-2';
+  'nav-item inline-flex h-[72px] items-center gap-1 px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-chrome-2';
 const CURRENT_BAR = 'shadow-[inset_0_-4px_0_var(--color-sun)]';
 
 function DesktopDropdown({ id, label, open, current, onToggle, onClose, children }) {
@@ -274,7 +274,7 @@ function MobileMenu({ provinces, industries, pathname, onClose }) {
                           className="flex min-h-[60px] items-center gap-3 border-t border-line-soft px-4 py-2 text-navy no-underline"
                         >
                           <IndustryCode code={n.code} />
-                          <span className="flex-1 text-body leading-[21px]">{n.name}</span>
+                          <span className="flex-1 text-body leading-[1.3125rem]">{n.name}</span>
                           <IconChevronRight size={18} className="flex-none text-muted" />
                         </Link>
                       </li>
@@ -414,7 +414,7 @@ export default function HeaderBar({ provinces, industries }) {
   return (
     <>
       {/* Thanh trên cùng (không dính): trang là một sản phẩm của BeePro + hotline. Nền than, số hotline vàng. */}
-      <div className="bg-chrome text-[13px] leading-5 text-[#d9d5cc]">
+      <div className="bg-chrome text-[0.8125rem] leading-5 text-[#d9d5cc]">
         <div className="site-wrap flex h-8 items-center justify-between gap-4 md:h-9">
           <p className="min-w-0 truncate">
             {M.brand.productOf}{' '}
@@ -422,7 +422,7 @@ export default function HeaderBar({ provinces, industries }) {
               href={BEEPRO.url}
               target="_blank"
               rel="noopener"
-              className="font-semibold text-white no-underline hover:text-sun"
+              className="hit-44 font-semibold text-white no-underline hover:text-sun"
             >
               {BEEPRO.name}
             </a>
@@ -431,14 +431,14 @@ export default function HeaderBar({ provinces, industries }) {
           <p className="flex flex-none items-center gap-5">
             <a
               href={BEEPRO.hotlineHref}
-              className="inline-flex items-center gap-1.5 text-[#d9d5cc] no-underline hover:text-white"
+              className="hit-44 inline-flex items-center gap-1.5 text-[#d9d5cc] no-underline hover:text-white"
             >
               <IconPhone size={14} />
               {M.brand.hotline} <span className="font-semibold text-sun">{BEEPRO.hotline}</span>
             </a>
             <a
               href={`mailto:${BEEPRO.email}`}
-              className="text-[#d9d5cc] no-underline hover:text-white max-md:hidden"
+              className="hit-44 text-[#d9d5cc] no-underline hover:text-white max-md:hidden"
             >
               {BEEPRO.email}
             </a>
@@ -579,7 +579,7 @@ export default function HeaderBar({ provinces, industries }) {
               <span className={pathname === '/tim-kiem' ? 'hidden' : 'hidden md:inline-flex'}>
                 <AdvancedSearchLink
                   href={filterHref}
-                  className="nav-item text-[15px] text-ink hover:text-chrome-2"
+                  className="nav-item text-[0.9375rem] text-ink hover:text-chrome-2"
                 />
               </span>
             </div>

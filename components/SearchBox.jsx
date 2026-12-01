@@ -16,6 +16,7 @@ import { M, STATUS_LABELS } from '@/lib/messages';
 import { matchedOtherName, suggestIndustries, suggestProvinces } from '@/lib/search-intent';
 import { toSlug } from '@/lib/slug';
 import { isListPath } from '@/lib/url';
+import { SEARCH_PENDING_KEY, safeSession } from '@/lib/storage';
 import Highlight from './Highlight';
 import { IconSearch } from './Icons';
 import { startNavigation } from './NavigationProgress';
@@ -154,7 +155,8 @@ export default function SearchBox({
       setProvItems([]);
       setIndItems([]);
       setOpen(false);
-      setStatus('idle');
+      // Giữ câu nhắc «ô trống» (vừa bấm Tìm với ô trống) — focus vào ô cũng chạy lại effect này.
+      setStatus((st) => (st === 'blank' && !q ? st : 'idle'));
       return undefined;
     }
     const timer = setTimeout(async () => {
@@ -299,6 +301,8 @@ export default function SearchBox({
       router.push(match ? companyPath(match) : `/${mst}`);
       return;
     }
+    // Trang kết quả gửi sự kiện search (kèm số kết quả) khi thấy dấu này — chỉ lượt bấm Tìm thật mới tính.
+    safeSession.set(SEARCH_PENDING_KEY, q);
     startNavigation();
     router.push(`/tim-kiem?q=${encodeURIComponent(q)}`);
   }
@@ -439,15 +443,15 @@ export default function SearchBox({
                 }, 150)
               }
               data-size={size}
-              className={`search-input h-full w-full appearance-none border-0 bg-transparent pr-1 pl-4 text-base text-ellipsis md:pr-3 md:pl-[18px] ${size === 'nav' ? 'md:text-[15px]' : 'md:text-[17px]'}`}
+              className={`search-input h-full w-full appearance-none border-0 bg-transparent pr-1 pl-4 text-base text-ellipsis md:pr-3 md:pl-[18px] ${size === 'nav' ? 'md:text-[0.9375rem]' : 'md:text-[1.0625rem]'}`}
             />
           </div>
           {/* Nút tìm là biểu tượng kính lúp (tên đọc «Tìm»); đang lấy gợi ý thì kính lúp thành vòng quay. */}
           <button
             type="submit"
-            aria-label={M.search.submit}
+            aria-label={M.search.submitLong}
             title={M.search.submit}
-            className={`search-submit inline-flex h-full flex-none items-center justify-center gap-2.5 text-[15px] font-semibold ${size === 'nav' ? 'w-12 md:w-auto md:px-5' : 'w-14 md:w-auto md:px-7 md:text-base'}`}
+            className={`search-submit inline-flex h-full flex-none items-center justify-center gap-2.5 text-[0.9375rem] font-semibold ${size === 'nav' ? 'w-12 md:w-auto md:px-5' : 'w-14 md:w-auto md:px-7 md:text-base'}`}
           >
             {loading ? spinner : <IconSearch size={size === 'nav' ? 20 : 22} strokeWidth={2.2} />}
             {/* Từ 768px nút có chữ (tên đọc của nút vẫn là aria-label). */}

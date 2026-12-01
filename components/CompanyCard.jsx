@@ -83,7 +83,7 @@ export default function CompanyCard({
       <H
         className={`mb-0.5 w-full min-w-0 text-base leading-6 font-semibold text-pretty ${
           table
-            ? 'lg:col-start-1 lg:row-start-1 lg:mb-0 lg:line-clamp-2 lg:text-[15px] lg:leading-6'
+            ? 'lg:col-start-1 lg:row-start-1 lg:mb-0 lg:line-clamp-2 lg:text-[0.9375rem] lg:leading-6'
             : ''
         }`}
       >

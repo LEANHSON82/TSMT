@@ -99,7 +99,7 @@ export default function CookieConsent() {
           className="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-white shadow-[0_-4px_16px_rgba(22,27,38,0.08)]"
         >
           <div className="site-wrap flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:gap-8 md:py-4">
-            <p className="flex-1 text-[13px] leading-[18px] text-ink-2 md:text-sm md:leading-5">
+            <p className="flex-1 text-[0.8125rem] leading-[1.125rem] text-ink-2 md:text-sm md:leading-5">
               {M.cookie.banner}{' '}
               <Link
                 href="/chinh-sach-bao-mat#cookie"
@@ -114,14 +114,14 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setShowPrefs(true)}
-                className="min-h-10 rounded border border-brand bg-white px-4 py-1.5 text-[15px] leading-5 font-semibold text-brand md:min-h-11 md:min-w-36 md:text-body"
+                className="min-h-10 rounded border border-brand bg-white px-4 py-1.5 text-[0.9375rem] leading-5 font-semibold text-brand md:min-h-11 md:min-w-36 md:text-body"
               >
                 {M.cookie.customize}
               </button>
               <button
                 type="button"
                 onClick={acceptAll}
-                className="min-h-10 rounded border border-brand bg-chrome px-4 py-1.5 text-[15px] leading-5 font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2 md:min-h-11 md:min-w-36 md:text-body"
+                className="min-h-10 rounded border border-brand bg-chrome px-4 py-1.5 text-[0.9375rem] leading-5 font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2 md:min-h-11 md:min-w-36 md:text-body"
               >
                 {M.cookie.accept}
               </button>

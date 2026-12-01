@@ -84,7 +84,9 @@ export default async function ListGatePage({ searchParams }) {
       <PageHero breadcrumb={[{ name: title }]}>
         <h1 className={PAGE_H1}>{title}</h1>
         {lead && (
-          <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[15px]">{lead}</p>
+          <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
+            {lead}
+          </p>
         )}
       </PageHero>
       <div className="site-wrap">

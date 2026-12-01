@@ -38,10 +38,10 @@ async function resolve(params) {
   return { parsed, company };
 }
 
-/** <title>: «{Tên DN} - MST {mst} | [TênSite]», khoảng 65 ký tự (dư ~5 để không cắt tên chỉ vì vài ký tự). */
+/** <title>: «{Tên DN} - MST {mst} | [TênSite]», tối đa 65 ký tự (spec 7.1). */
 function pageTitle(c) {
   const suffix = ` - MST ${c.mst} | ${SITE_NAME}`;
-  return `${truncate(c.name, Math.max(20, 70 - suffix.length))}${suffix}`;
+  return `${truncate(c.name, Math.max(20, 65 - suffix.length))}${suffix}`;
 }
 
 function pageDescription(c) {
@@ -132,8 +132,8 @@ export default async function CompanyPage({ params }) {
       {c.status && c.status.code !== 'active' && (
         <div className="site-wrap">
           <p
-            role="alert"
-            className={`mt-1 flex items-start gap-2.5 rounded-lg border px-4 py-3 text-[15px] leading-6 ${
+            role="note"
+            className={`mt-1 flex items-start gap-2.5 rounded-lg border px-4 py-3 text-[0.9375rem] leading-6 ${
               c.status.code === 'closed'
                 ? 'border-[#fecdca] bg-[#fef3f2] text-[#b42318]'
                 : 'border-[#fedf89] bg-[#fffaeb] text-[#93370d]'
@@ -158,7 +158,7 @@ export default async function CompanyPage({ params }) {
             <h1 className={PAGE_H1}>{c.name}</h1>
             {/* Dòng phụ dưới H1 (spec 3.4 mục 2): tên quốc tế, tên viết tắt. */}
             {(c.name_en || c.name_short) && (
-              <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-sm leading-[22px] text-ink-2">
+              <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-sm leading-[1.375rem] text-ink-2">
                 {c.name_en && (
                   <div className="min-w-0">
                     <dt className="sr-only">{M.company.nameEn}</dt>
@@ -177,7 +177,7 @@ export default async function CompanyPage({ params }) {
               <span className="text-sm text-ink-2" aria-hidden="true">
                 {M.company.mst}
               </span>
-              <span className="text-[20px] leading-7 font-bold tracking-[0.01em] text-ink tabular-nums">
+              <span className="text-[1.25rem] leading-7 font-bold tracking-[0.01em] text-ink tabular-nums">
                 <span className="sr-only">{M.company.mst}: </span>
                 {c.mst}
               </span>
@@ -223,6 +223,32 @@ export default async function CompanyPage({ params }) {
                 <UpdatedLine c={c} first />
               </div>
             )}
+            {/* Nằm trong cột chính, dưới ngành nghề (trước đây rộng hết khung bên dưới → cột chính ngắn hơn cột quảng cáo,
+                    để trống ~600px bên trái ô 300×600 — đánh giá 30/11/2026). */}
+            {related.length > 0 && (
+              <section aria-labelledby="rel-title">
+                {/* Mỗi DN một hàng ngang (không nhãn, xem RelatedRow). Chỉ hiện RELATED_SHOWN DN; còn nữa thì nút sang trang tỉnh. */}
+                <div className="panel">
+                  <SectionHeader id="rel-title" title={M.company.related(c.province?.name || '')} />
+                  <ul>
+                    {related.slice(0, RELATED_SHOWN).map((r) => (
+                      <RelatedRow key={r.mst} r={r} />
+                    ))}
+                  </ul>
+                </div>
+                {related.length > RELATED_SHOWN && c.province?.slug && (
+                  <p className="mt-3">
+                    <Link
+                      href={`/tinh/${c.province.slug}`}
+                      prefetch={false}
+                      className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand no-underline hover:border-brand"
+                    >
+                      {M.company.relatedMore(c.province.name)} <span aria-hidden="true">→</span>
+                    </Link>
+                  </p>
+                )}
+              </section>
+            )}
           </div>
 
           {/* Cột phải (từ 1024px): khối «Dịch vụ BeePro», dưới là ô quảng cáo 300×600 dính khi cuộn (chưa có quảng cáo
@@ -232,32 +258,6 @@ export default async function CompanyPage({ params }) {
             <AdSlot slotId="detail-rail" variant="rail" className="lg:flex-1" />
           </div>
         </div>
-
-        {/* Rộng hết khung (dưới cột chính + cột quảng cáo) để mỗi DN đủ chỗ trên một hàng. */}
-        {related.length > 0 && (
-          <section aria-labelledby="rel-title" className="mt-6 md:mt-8">
-            {/* Mỗi DN một hàng ngang (không nhãn, xem RelatedRow). Chỉ hiện RELATED_SHOWN DN; còn nữa thì nút sang trang tỉnh. */}
-            <div className="panel">
-              <SectionHeader id="rel-title" title={M.company.related(c.province?.name || '')} />
-              <ul>
-                {related.slice(0, RELATED_SHOWN).map((r) => (
-                  <RelatedRow key={r.mst} r={r} />
-                ))}
-              </ul>
-            </div>
-            {related.length > RELATED_SHOWN && c.province?.slug && (
-              <p className="mt-3">
-                <Link
-                  href={`/tinh/${c.province.slug}`}
-                  prefetch={false}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand no-underline hover:border-brand"
-                >
-                  {M.company.relatedMore(c.province.name)} <span aria-hidden="true">→</span>
-                </Link>
-              </p>
-            )}
-          </section>
-        )}
       </div>
     </main>
   );
@@ -267,7 +267,7 @@ export default async function CompanyPage({ params }) {
 function UpdatedLine({ c, first = false }) {
   return (
     <p
-      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-0 px-4 py-1.5 text-[13px] text-muted md:px-[22px] ${first ? '' : 'border-t border-line-soft'}`}
+      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-0 px-4 py-1.5 text-[0.8125rem] text-muted md:px-[22px] ${first ? '' : 'border-t border-line-soft'}`}
     >
       <span className="tabular-nums">
         {M.company.updatedAt}: {formatDateTime(c.updated_at)}
@@ -293,8 +293,8 @@ const RELATED_SHOWN = 5;
 function RelatedRow({ r }) {
   return (
     <li className="related-row relative border-b border-line-soft px-4 py-2.5 transition-colors duration-150 last:border-b-0 md:px-5">
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-6 text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,150px)_minmax(0,160px)_100px_146px] lg:gap-x-4">
-        <h3 className="w-full min-w-0 text-base font-semibold text-pretty lg:line-clamp-2 lg:w-auto lg:text-[15px] lg:leading-6">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-6 text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_112px_minmax(0,150px)_92px_140px] xl:gap-x-4">
+        <h3 className="w-full min-w-0 text-base font-semibold text-pretty xl:line-clamp-2 xl:w-auto xl:text-[0.9375rem] xl:leading-6">
           <Link
             href={companyPath(r)}
             prefetch={false}
@@ -306,17 +306,12 @@ function RelatedRow({ r }) {
         </h3>
         <span className="font-semibold text-ink tabular-nums">{r.mst}</span>
         {r.representative && (
-          <span className="min-w-0 lg:truncate" title={r.representative}>
+          <span className="min-w-0 xl:truncate" title={r.representative}>
             {r.representative}
           </span>
         )}
-        {r.province?.name && (
-          <span className="min-w-0 lg:truncate" title={r.address}>
-            {r.province.name}
-          </span>
-        )}
         <span className="tabular-nums">{formatDate(r.founded_date) || '—'}</span>
-        <span className="lg:justify-self-end">
+        <span className="xl:justify-self-end">
           <StatusBadge status={r.status} plain />
         </span>
       </div>

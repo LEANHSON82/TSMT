@@ -204,12 +204,12 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
   (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
   `#2B2B2B`, nền kem ấm, một font Montserrat với 2 độ đậm 500/700 (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
   là than (trắng trên vàng chỉ 1,7:1); link chữ than, không gạch chân, rê chuột nền vàng nhạt (`.lnk`; chủ dự án 29/11/2026 — không còn xanh dương), vàng không bao giờ là màu chữ; bảng và danh sách luôn trên nền trắng.
-  - Header: thanh than (BeePro + hotline) → hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn). Trang chủ:
+  - Header: hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn); bỏ thanh than trên cùng 01/12/2026. Trang chủ:
     dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
   - Trang DN: một khung trắng — tên DN, MST, tình trạng ở đầu khung; bảng thông tin nhãn trái (có icon) – giá trị phải.
   - Chưa có nguồn quảng cáo ngoài (`BANNERS_ON` sai) thì ô banner hiện băng giới thiệu dịch vụ BeePro
     (`components/BeeProPromo.jsx`) thay cho khung xám. Cột phải trang DN chỉ có ô quảng cáo 300×600 (bỏ khối «Dịch vụ BeePro» 01/12/2026).
-  - Chân trang: dải vàng mời tư vấn → logo + pháp nhân, MST, trụ sở, văn phòng → dải than ©.
+  - Chân trang: dải vàng mời tư vấn → logo + pháp nhân, trụ sở, văn phòng, hotline → dải than ©.
   - Thẻ DN ghi địa chỉ rút gọn: phường/xã, tỉnh/thành (trang theo tỉnh chỉ ghi phường/xã) — `areaAddress` trong `lib/format.js`.
   - Nhãn «Mới» cho DN thành lập trong 7 ngày (tắt ở khối/trang DN mới thành lập).
   - Trang chủ: ô tìm → khối DN mới (20 DN, không phân trang) → ô quảng cáo → khối tỉnh/thành (34 tỉnh A–Z) → khối ngành nghề, đúng thứ tự spec 3.1.

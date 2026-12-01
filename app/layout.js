@@ -82,8 +82,8 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  // Thanh trình duyệt điện thoại cùng màu thanh trên cùng (than).
-  themeColor: '#1E1E1E',
+  // Thanh trình duyệt điện thoại cùng màu nền trắng của header.
+  themeColor: '#FFFFFF',
 };
 
 // Chạy trước lần vẽ đầu: đã chọn cookie rồi thì gắn data-consent để CSS ẩn banner ngay,

@@ -72,9 +72,6 @@ export default function SiteFooter() {
           <div className="col-span-2 text-sm leading-[1.4375rem] text-ink-2 md:col-span-1">
             <p className="font-semibold text-ink">{BEEPRO.legalName}</p>
             <p>
-              {M.brand.taxCode}: <span className="tabular-nums">{BEEPRO.taxCode}</span>
-            </p>
-            <p>
               {M.brand.headOffice}: {BEEPRO.address}
             </p>
             <p>

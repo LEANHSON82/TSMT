@@ -28,7 +28,6 @@ import {
   IconEyeOff,
   IconMapPin,
   IconMenu,
-  IconPhone,
 } from './Icons';
 
 // Ô tìm hàng 2 header: cùng khuôn với ô tìm trang chủ (SearchBox tự chọn chữ gợi ý ngắn dưới 640px).
@@ -413,32 +412,6 @@ export default function HeaderBar({ provinces, industries }) {
 
   return (
     <>
-      {/* Thanh trên cùng (không dính): trang là một sản phẩm của BeePro + hotline. Nền than, số hotline vàng. */}
-      <div className="bg-chrome text-[0.8125rem] leading-5 text-[#d9d5cc]">
-        <div className="site-wrap flex h-[30px] items-center justify-between gap-4">
-          <p className="min-w-0 truncate">
-            {M.brand.productOf}{' '}
-            <a
-              href={BEEPRO.url}
-              target="_blank"
-              rel="noopener"
-              className="hit-44 font-semibold text-white no-underline hover:text-sun"
-            >
-              {BEEPRO.name}
-            </a>
-            <span className="max-md:hidden"> — {M.brand.services}</span>
-          </p>
-          <p className="flex flex-none items-center gap-5">
-            <a
-              href={BEEPRO.hotlineHref}
-              className="hit-44 inline-flex items-center gap-1.5 text-[#d9d5cc] no-underline hover:text-white"
-            >
-              <IconPhone size={14} />
-              {M.brand.hotline} <span className="font-semibold text-sun">{BEEPRO.hotline}</span>
-            </a>
-          </p>
-        </div>
-      </div>
       <header
         // Header 2 hàng: hàng 1 nền trắng (logo BeePro + menu), hàng 2 là dải vàng chứa ô tìm. Dính đầu trang với top
         // âm = chiều cao hàng 1 (xem .site-header trong globals.css) → khi cuộn, hàng logo trôi đi, dải ô tìm ở lại.

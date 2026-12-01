@@ -8,6 +8,7 @@ import {
   IconBanknote,
   IconBuilding,
   IconCalendar,
+  IconChevronRight,
   IconLandmark,
   IconLayers,
   IconMail,
@@ -69,9 +70,10 @@ export default function CompanyInfoTable({ company: c, parent }) {
         <Row icon={IconBuilding} label={M.company.parent}>
           <Link
             href={parent ? companyPath(parent) : `/${c.parent_mst}`}
-            className="lnk font-semibold"
+            className="inline-flex items-center gap-1 font-semibold no-underline"
           >
-            {parent?.name || c.parent_mst}
+            <span className="lnk">{parent?.name || c.parent_mst}</span>
+            <IconChevronRight size={16} strokeWidth={2.2} className="flex-none text-muted" />
           </Link>
           <span className="ml-1 text-sm text-muted">
             · MST <span className="tabular-nums">{c.parent_mst}</span>
@@ -128,9 +130,11 @@ export default function CompanyInfoTable({ company: c, parent }) {
             href={repHref}
             prefetch={false}
             rel="nofollow"
-            className="-my-2.5 inline-block py-2.5 font-semibold text-brand no-underline"
+            className="-my-2.5 inline-flex items-center gap-1 py-2.5 font-semibold text-brand no-underline"
           >
             <span className="lnk">{c.representative}</span>
+            {/* Dấu «›»: cho biết đây là link (không gạch chân; điện thoại không có rê chuột). */}
+            <IconChevronRight size={16} strokeWidth={2.2} className="flex-none text-muted" />
           </Link>
         </Row>
       )}

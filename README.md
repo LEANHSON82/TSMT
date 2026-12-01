@@ -208,7 +208,7 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
     dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
   - Trang DN: một khung trắng — tên DN, MST, tình trạng ở đầu khung; bảng thông tin nhãn trái (có icon) – giá trị phải.
   - Chưa có nguồn quảng cáo ngoài (`BANNERS_ON` sai) thì ô banner hiện băng giới thiệu dịch vụ BeePro
-    (`components/BeeProPromo.jsx`) thay cho khung xám; cột phải trang DN có khối «Dịch vụ BeePro».
+    (`components/BeeProPromo.jsx`) thay cho khung xám. Cột phải trang DN chỉ có ô quảng cáo 300×600 (bỏ khối «Dịch vụ BeePro» 01/12/2026).
   - Chân trang: dải vàng mời tư vấn → logo + pháp nhân, MST, trụ sở, văn phòng → dải than ©.
   - Thẻ DN ghi địa chỉ rút gọn: phường/xã, tỉnh/thành (trang theo tỉnh chỉ ghi phường/xã) — `areaAddress` trong `lib/format.js`.
   - Nhãn «Mới» cho DN thành lập trong 7 ngày (tắt ở khối/trang DN mới thành lập).

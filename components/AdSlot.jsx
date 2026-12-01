@@ -21,7 +21,9 @@ export const BANNERS_ON =
 export default function AdSlot({ slotId, variant = 'inline', className = '' }) {
   if (!BANNERS_ON) {
     return variant === 'rail' ? (
-      <HouseAd variant="box" className={className} />
+      <div className={className}>
+        <HouseAd variant="box" className="lg:sticky lg:top-[80px]" />
+      </div>
     ) : (
       <div className={className}>
         <HouseAd />
@@ -32,7 +34,7 @@ export default function AdSlot({ slotId, variant = 'inline', className = '' }) {
     return (
       <div data-ad-wrap className={`hidden lg:block ${className}`}>
         {/* Dính ngay dưới header (cao 56px) + khe 16px. */}
-        <div className="sticky top-[88px] flex flex-col gap-1">
+        <div className="sticky top-[80px] flex flex-col gap-1">
           <span className="text-xs leading-4 text-muted">{M.ad.label}</span>
           <AdUnit
             slotId={slotId}

@@ -1,10 +1,9 @@
 import { M } from '@/lib/messages';
 import { BEEPRO } from '@/lib/site';
 import Logo from './Logo';
-import { IconChevronRight } from './Icons';
 
 // Quảng bá dịch vụ BeePro (trang là sản phẩm của BeePro): hiện ở chỗ ô banner khi CHƯA có nguồn quảng cáo ngoài
-// (xem BANNERS_ON trong AdSlot.jsx) — thay cho khung xám trống — và khối «Dịch vụ BeePro» ở cột phải trang DN.
+// (xem BANNERS_ON trong AdSlot.jsx) — thay cho khung xám trống.
 // Nền vàng nhạt, viền vàng, chữ than, nút than: nhẹ hơn dữ liệu, không lấn nội dung. Logo đặt trên nền sáng.
 const link = { href: BEEPRO.url, target: '_blank', rel: 'noopener' };
 
@@ -53,32 +52,5 @@ export function HouseAd({ variant = 'wide', className = '' }) {
         {M.brand.ctaButton}
       </span>
     </a>
-  );
-}
-
-/** Khối «Dịch vụ BeePro» (cột phải trang DN): danh sách dịch vụ (hotline đã có ở thanh trên và dải mời tư vấn). */
-export function ServiceBox({ className = '' }) {
-  return (
-    <section aria-labelledby="svc-title" className={`panel ${className}`}>
-      <h2
-        id="svc-title"
-        className="flex items-center gap-2.5 border-b border-line px-[18px] py-3.5 text-base leading-6 font-semibold text-title before:h-5 before:w-[5px] before:flex-none before:rounded-sm before:bg-sun"
-      >
-        {M.brand.servicesTitle}
-      </h2>
-      <ul>
-        {M.brand.serviceList.map((name) => (
-          <li key={name} className="border-b border-line-soft last:border-b-0">
-            <a
-              {...link}
-              className="flex min-h-11 items-center justify-between gap-3 px-[18px] py-2 text-sm leading-[1.375rem] text-ink no-underline hover:bg-sun-soft hover:text-ink"
-            >
-              {name}
-              <IconChevronRight size={16} className="flex-none text-[#a08a4e]" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

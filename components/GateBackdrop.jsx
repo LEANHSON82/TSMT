@@ -33,7 +33,7 @@ export default function GateBackdrop() {
           <span className={th}>{M.list.colCompany}</span>
           <span className={th}>{M.company.mst}</span>
           <span className={th}>{M.company.representative}</span>
-          <span className={th}>{M.company.provinceShort}</span>
+          <span className={th}>{M.company.address}</span>
           <span className={th}>{M.company.foundedDate}</span>
           <span className={`${th} text-right`}>{M.company.status}</span>
         </div>

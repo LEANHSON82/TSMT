@@ -10,7 +10,6 @@ import IndustryTable from '@/components/IndustryTable';
 import JsonLd from '@/components/JsonLd';
 import PageHero, { PAGE_H1 } from '@/components/PageHero';
 import SectionHeader from '@/components/SectionHeader';
-import { ServiceBox } from '@/components/BeeProPromo';
 import CopyButton from '@/components/CopyButton';
 import StatusBadge from '@/components/StatusBadge';
 import TrackOnMount from '@/components/TrackOnMount';
@@ -251,12 +250,9 @@ export default async function CompanyPage({ params }) {
             )}
           </div>
 
-          {/* Cột phải (từ 1024px): khối «Dịch vụ BeePro», dưới là ô quảng cáo 300×600 dính khi cuộn (chưa có quảng cáo
-              ngoài thì là ô giới thiệu BeePro). Điện thoại / máy tính bảng: hai khối này nằm dưới bảng ngành nghề. */}
-          <div className="flex flex-col gap-5 self-stretch max-lg:mt-6">
-            <ServiceBox />
-            <AdSlot slotId="detail-rail" variant="rail" className="lg:flex-1" />
-          </div>
+          {/* Cột phải (từ 1024px): ô quảng cáo 300×600 dính khi cuộn (chưa có quảng cáo ngoài thì là ô giới thiệu BeePro).
+              Bỏ khối «Dịch vụ BeePro» (01/12/2026): một trang mời tư vấn 3 lần trông như trang bán dịch vụ. */}
+          <AdSlot slotId="detail-rail" variant="rail" className="self-stretch" />
         </div>
       </div>
     </main>

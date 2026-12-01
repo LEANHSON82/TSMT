@@ -26,7 +26,7 @@ import Highlight from './Highlight';
 // variant: 'row' (CompanyList: bảng ≥ 1024px, thẻ dưới đó) | 'card' (luôn dạng thẻ).
 // highlight: từ khoá tìm kiếm để tô sáng trong tên DN, MST, người đại diện.
 // showNew: nhãn «MỚI» cho DN thành lập trong 7 ngày (tắt ở khối/trang «DN mới thành lập»).
-// showProvince=false: chỉ ghi phường/xã thay cho tỉnh/thành (hiện không trang nào dùng — mọi danh sách ghi tỉnh/thành).
+// showProvince=false: địa chỉ rút gọn chỉ ghi phường/xã (trang theo tỉnh).
 const NEW_DAYS = 7;
 function isNew(foundedDate) {
   const t = Date.parse(foundedDate || '');
@@ -37,7 +37,7 @@ function isNew(foundedDate) {
 // Cột tên rộng nhất (~430px ở khung 1160; cột thứ 4 chỉ ghi tỉnh/thành nên hẹp): đo trên dữ liệu mẫu, tên chữ hoa 14px vừa một dòng ~80% (trước 286px/15px:
 // ~20%). MST 120 (đủ MST chi nhánh 14 ký tự), tình trạng 124 (đủ «Ngừng hoạt động»).
 export const TABLE_COLS =
-  'lg:grid-cols-[minmax(0,1fr)_124px_minmax(0,170px)_minmax(0,130px)_100px_146px]';
+  'lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,150px)_minmax(0,210px)_96px_140px]';
 
 export default function CompanyCard({
   company: c,
@@ -49,10 +49,7 @@ export default function CompanyCard({
 }) {
   const H = `h${headingLevel}`;
   const href = companyPath(c);
-  // Địa chỉ rút gọn: phường/xã + tỉnh (trang tỉnh: chỉ phường/xã).
-  // Địa chỉ rút gọn = phường/xã + tỉnh. Dạng bảng thiếu chỗ thì cắt phần phường/xã, KHÔNG cắt tên tỉnh.
-  const ward = areaAddress(c.address, c.province?.name, { withProvince: false });
-  const provinceName = showProvince ? c.province?.name || '' : '';
+  // Địa chỉ rút gọn 1 dòng (spec 3.3) = phường/xã + tỉnh/thành; trang theo tỉnh: chỉ phường/xã (cả trang cùng tỉnh).
   const area =
     areaAddress(c.address, c.province?.name, { withProvince: showProvince }) ||
     shortAddress(c.address);
@@ -114,14 +111,12 @@ export default function CompanyCard({
             )}
           </dd>
         </div>
-        {/* Địa chỉ rút gọn một dòng (spec 3.3): chỉ tỉnh/thành ở MỌI danh sách (kể cả trang theo tỉnh), cần thì bấm xem
-            chi tiết. Địa chỉ đầy đủ ở tooltip. */}
+        {/* Địa chỉ rút gọn một dòng (spec 3.3): phường/xã, tỉnh/thành — phân biệt DN trùng tên (01/12/2026; trước chỉ ghi
+            tỉnh/thành). Địa chỉ đầy đủ ở tooltip. */}
         <div className={field('lg:col-start-4')}>
-          <dt className="sr-only">
-            {showProvince ? M.company.provinceShort : M.company.wardShort}
-          </dt>
+          <dt className="sr-only">{M.company.address}</dt>
           <dd className={`${value} text-ink-2`} title={table ? c.address : undefined}>
-            {(showProvince ? provinceName : ward) || area || <span className="text-muted">—</span>}
+            {area || <span className="text-muted">—</span>}
           </dd>
         </div>
         <div className={field('lg:col-start-5')}>

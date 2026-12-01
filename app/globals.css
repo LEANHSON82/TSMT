@@ -318,11 +318,11 @@
 /* Header 2 hàng (components/HeaderBar.jsx): dính với top âm = chiều cao hàng 1 trừ 8px → khi cuộn, hàng
    logo/menu trôi đi, chỉ hàng ô tìm ở lại đầu màn hình (ô tìm luôn trong tầm tay, không chiếm 140px). */
 .site-header {
-  top: -59px; /* hàng 1 điện thoại: 58 + viền 1 */
+  top: -55px; /* hàng 1 điện thoại: 54 + viền 1 */
 }
 @media (min-width: 768px) {
   .site-header {
-    top: -73px; /* hàng 1: 72 + viền 1 */
+    top: -61px; /* hàng 1: 60 + viền 1 */
   }
 }
 /* Ô tìm trên dải vàng: viền than 2px (viền xám mảnh chìm trên vàng). */

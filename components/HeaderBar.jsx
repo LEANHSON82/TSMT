@@ -111,7 +111,7 @@ function AdvancedSearchIcon({ href, className = '' }) {
 // Header sáng kiểu BizLookup (cao 56px, nền trắng, viền dưới mảnh + bóng nhẹ): mục menu chữ navy 15px đậm; rê chuột nền
 // xám rất nhạt + chữ xanh; trang đang xem chữ xanh + vạch xanh 3px sát đáy; bảng thả xuống đang mở giữ nền xám nhạt.
 const NAV_ITEM =
-  'nav-item inline-flex h-[72px] items-center gap-1 px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-chrome-2';
+  'nav-item inline-flex h-[60px] items-center gap-1 px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap text-title no-underline hover:bg-silver-2 hover:text-chrome-2';
 const CURRENT_BAR = 'shadow-[inset_0_-4px_0_var(--color-sun)]';
 
 function DesktopDropdown({ id, label, open, current, onToggle, onClose, children }) {
@@ -415,7 +415,7 @@ export default function HeaderBar({ provinces, industries }) {
     <>
       {/* Thanh trên cùng (không dính): trang là một sản phẩm của BeePro + hotline. Nền than, số hotline vàng. */}
       <div className="bg-chrome text-[0.8125rem] leading-5 text-[#d9d5cc]">
-        <div className="site-wrap flex h-8 items-center justify-between gap-4 md:h-9">
+        <div className="site-wrap flex h-[30px] items-center justify-between gap-4">
           <p className="min-w-0 truncate">
             {M.brand.productOf}{' '}
             <a
@@ -436,12 +436,6 @@ export default function HeaderBar({ provinces, industries }) {
               <IconPhone size={14} />
               {M.brand.hotline} <span className="font-semibold text-sun">{BEEPRO.hotline}</span>
             </a>
-            <a
-              href={`mailto:${BEEPRO.email}`}
-              className="hit-44 text-[#d9d5cc] no-underline hover:text-white max-md:hidden"
-            >
-              {BEEPRO.email}
-            </a>
           </p>
         </div>
       </div>
@@ -452,14 +446,14 @@ export default function HeaderBar({ provinces, industries }) {
         className={`site-header sticky z-30 ${isHome ? '' : 'header-lift'}`}
       >
         <div className="relative border-b border-line bg-white">
-          <div className="site-wrap flex h-[58px] items-stretch md:h-[72px]">
+          <div className="site-wrap flex h-[54px] items-stretch md:h-[60px]">
             <Link
               href="/"
               aria-label={`${SITE_NAME} – ${M.nav.home}`}
               aria-current={pathname === '/' ? 'page' : undefined}
               className="mr-4 flex flex-none items-center no-underline"
             >
-              <Logo title={BEEPRO.name} priority className="h-[38px] w-auto md:h-[46px]" />
+              <Logo title={BEEPRO.name} priority className="h-[34px] w-auto md:h-[40px]" />
             </Link>
             <nav aria-label={M.nav.mainMenu} className="ml-auto hidden items-stretch md:flex">
               <DesktopDropdown
@@ -568,7 +562,7 @@ export default function HeaderBar({ provinces, industries }) {
               : 'bg-sun'
           }
         >
-          <div className="site-wrap py-2.5 md:py-3.5">
+          <div className="site-wrap py-2 md:py-3">
             <div
               data-header-search
               inert={!showHeaderSearch}

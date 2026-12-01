@@ -38,6 +38,10 @@ export default async function HomePage() {
   // Hà Nội, TP Hồ Chí Minh đầu tiên; còn lại A–Z (bỏ tiền tố «TP» khi so) — lib/province-order.js.
   const sorted = sortProvinces(provinces);
   const totalCompanies = provinces.reduce((sum, p) => sum + (p.company_count || 0), 0);
+  const topProvinces = [...provinces]
+    .filter((p) => p.company_count)
+    .sort((a, b) => b.company_count - a.company_count)
+    .slice(0, 4);
 
   return (
     <>
@@ -106,12 +110,13 @@ export default async function HomePage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-ink">
               <span className="font-semibold">{M.home.quick}</span>
-              {sorted.slice(0, 3).map((p) => (
+              {/* Tỉnh nhiều doanh nghiệp nhất (trước: 3 tỉnh đầu bảng chữ cái — An Giang trông như chọn ngẫu nhiên). */}
+              {topProvinces.map((p, i) => (
                 <Link
                   key={p.code}
                   href={`/tinh/${p.slug}`}
                   prefetch={false}
-                  className="hit-44 inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink"
+                  className={`hit-44 inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink ${i >= 3 ? 'max-md:hidden' : ''}`}
                 >
                   {p.name}
                 </Link>

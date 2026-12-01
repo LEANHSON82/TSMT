@@ -76,6 +76,20 @@ export const metadata = {
   },
   description: M.site.defaultDescription,
   applicationName: SITE_NAME,
+  // Google Search Console (xác minh bằng thẻ HTML): dán mã trong content="…" vào biến GOOGLE_SITE_VERIFICATION trên
+  // Railway rồi build lại. Không đặt thì không có thẻ. Bing Webmaster tương tự: BING_SITE_VERIFICATION.
+  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.GOOGLE_SITE_VERIFICATION
+            ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+            : {}),
+          ...(process.env.BING_SITE_VERIFICATION
+            ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+            : {}),
+        },
+      }
+    : {}),
   formatDetection: { telephone: false },
 };
 

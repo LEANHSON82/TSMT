@@ -1,5 +1,6 @@
 // File sitemap con: pages.xml (trang chủ, danh sách, trang tĩnh) và companies-{n}.xml (lastmod = updated_at).
 import { getIndustries, getProvinces, getSitemapCompanies } from '@/lib/api';
+import { getArticles } from '@/lib/articles';
 import { POPULAR_INDUSTRIES } from '@/lib/popular-industries';
 import { toSlug } from '@/lib/slug';
 import { absoluteUrl } from '@/lib/site';
@@ -29,8 +30,13 @@ export async function GET(_request, { params }) {
       '/dieu-khoan',
       '/chinh-sach-bao-mat',
       '/yeu-cau-cap-nhat',
+      '/tin-tuc',
     ];
-    return xmlResponse(urlSet(paths.map((p) => ({ loc: absoluteUrl(p) }))));
+    const articles = getArticles().map((a) => ({
+      loc: absoluteUrl(`/tin-tuc/${a.slug}`),
+      lastmod: a.updated,
+    }));
+    return xmlResponse(urlSet([...paths.map((p) => ({ loc: absoluteUrl(p) })), ...articles]));
   }
 
   const m = /^companies-(\d+)\.xml$/.exec(name);

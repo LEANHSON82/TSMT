@@ -194,6 +194,31 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
   sitemap vẫn mở cho Google (spec bắt buộc). Lớp mạnh nhất nên thêm: đưa domain qua Cloudflare (Bot Fight Mode, giới hạn
   tần suất).
 
+## Tin tức doanh nghiệp (/tin-tuc)
+
+Bài viết là file Markdown trong `content/tin-tuc/` (không cần CMS): thêm bài = thêm một file `ten-bai.md` rồi đẩy code,
+Railway tự build. Đầu file:
+
+```
+---
+title: Tiêu đề (≤ 65 ký tự)
+description: Mô tả 1–2 câu cho Google (≤ 155 ký tự)
+date: 2026-12-01
+updated: 2026-12-05   # không bắt buộc
+category: Thuế
+---
+```
+
+Nội dung hỗ trợ `## ` / `### ` tiêu đề mục, đoạn văn, danh sách `- ` / `1. `, `**đậm**`, `[chữ](/duong-dan)`. Tên file
+là đường dẫn bài; file bắt đầu bằng `_` là bản nháp. Trang có JSON-LD Article, canonical, mục lục (≥ 3 mục), có trong
+`/sitemaps/pages.xml`; trang chủ hiện 3 bài mới nhất. Mã: `lib/articles.js`, `components/ArticleBody.jsx`, `app/tin-tuc/`.
+
+## Google Search Console, Bing
+
+Xác minh bằng thẻ HTML: đặt `GOOGLE_SITE_VERIFICATION` (mã trong `content="…"` Google đưa) và/hoặc `BING_SITE_VERIFICATION`
+trên Railway rồi build lại — `app/layout.js` tự thêm thẻ meta. Sau khi xác minh, gửi `https://<domain>/sitemap.xml` trong
+Search Console.
+
 ## Đã làm theo spec
 
 - **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (máy tính trùng khít ô nhập của ô tìm lớn trang chủ; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
@@ -248,6 +273,7 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
 - [ ] Google Ad Manager: code xong và đã chạy thử với ad unit thử nghiệm (video có thưởng, banner, `/ads.txt`, CSP). Cần owner mở tài khoản, tạo ad unit, đưa `NEXT_PUBLIC_GPT_AD_UNIT_PATH`, `NEXT_PUBLIC_GPT_BANNER_PATH`, `GOOGLE_AD_PUBLISHER_ID`.
 - [ ] Cloudflare Turnstile: `lib/turnstile.js` đang trả token giả
 - [ ] GA4: code xong (nạp sau khi đồng ý cookie). Cần owner tạo property GA4, đưa `NEXT_PUBLIC_GA_ID`, rồi kiểm bằng GA4 DebugView.
+- [ ] Google Search Console: code xong (`GOOGLE_SITE_VERIFICATION`). Cần owner thêm site, đưa mã xác minh, rồi gửi sitemap.
 - [ ] Nội dung chính thức của các trang tĩnh (owner gửi, luật sư duyệt)
 - [ ] Đo lại Lighthouse/PageSpeed Insights trên môi trường thật (đã đo trên máy local, xem bên dưới)
 - [ ] Kiểm tra sitemap bằng Google Search Console khi có domain thật

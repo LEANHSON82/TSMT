@@ -9,7 +9,6 @@ const LOOKUP = [
   ['/#prov-title', M.brand.byProvince],
   ['/#ind-title', M.brand.byIndustry],
   ['/doanh-nghiep-moi-thanh-lap', M.brand.newCompanies],
-  ['/tin-tuc', M.news.title],
 ];
 const INFO = [
   ['/gioi-thieu', M.footer.about],

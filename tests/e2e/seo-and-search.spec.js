@@ -458,23 +458,3 @@ test('trang DN đã đóng MST / ngừng hoạt động: có khung cảnh báo n
   const active = await (await request.get(DETAIL)).text();
   expect(active).not.toContain('không còn dùng để xuất hoá đơn');
 });
-
-test('tin tức: danh sách, bài viết có JSON-LD Article và canonical, bài sai đường dẫn 404, có trong sitemap', async ({
-  page,
-  request,
-}) => {
-  await page.goto('/tin-tuc');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tin tức doanh nghiệp');
-  await page
-    .getByRole('link', { name: /Mã số thuế doanh nghiệp là gì/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/tin-tuc\/ma-so-thue-doanh-nghiep-la-gi$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Mã số thuế doanh nghiệp');
-  const html = await (await request.get('/tin-tuc/ma-so-thue-doanh-nghiep-la-gi')).text();
-  expect(html).toContain('"@type":"Article"');
-  expect(html).toContain('<link rel="canonical"');
-  expect((await request.get('/tin-tuc/khong-co-bai-nay')).status()).toBe(404);
-  const pages = await (await request.get('/sitemaps/pages.xml')).text();
-  expect(pages).toContain('/tin-tuc/ma-so-thue-doanh-nghiep-la-gi');
-});

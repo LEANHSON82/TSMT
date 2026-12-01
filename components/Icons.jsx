@@ -192,9 +192,3 @@ export const IconBuilding = (p) => (
     <path d="M14 9h5a1 1 0 011 1v11M7 7h4M7 11h4M7 15h4M3 21h18" />
   </Svg>
 );
-export const IconNews = (p) => (
-  <Svg {...p}>
-    <path d="M5 5h11v14H6a1 1 0 0 1-1-1z" />
-    <path d="M16 9h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 12.5h5M8 16h3" />
-  </Svg>
-);

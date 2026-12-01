@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
-import ArticleList from '@/components/ArticleList';
-import { getArticles } from '@/lib/articles';
 import CompanyList from '@/components/CompanyList';
 import MobileMore from '@/components/MobileMore';
 import JsonLd from '@/components/JsonLd';
@@ -40,7 +38,6 @@ export default async function HomePage() {
   // Hà Nội, TP Hồ Chí Minh đầu tiên; còn lại A–Z (bỏ tiền tố «TP» khi so) — lib/province-order.js.
   const sorted = sortProvinces(provinces);
   const totalCompanies = provinces.reduce((sum, p) => sum + (p.company_count || 0), 0);
-  const latestNews = getArticles().slice(0, 3);
   const topProvinces = [...provinces]
     .filter((p) => p.company_count)
     .sort((a, b) => b.company_count - a.company_count)
@@ -215,25 +212,6 @@ export default async function HomePage() {
               </ul>
             </MobileMore>
           </section>
-
-          {/* Tin tức doanh nghiệp: 3 bài mới nhất (sau các khối của spec 3.1). */}
-          {latestNews.length > 0 && (
-            <section aria-labelledby="news-title">
-              <div className="mb-4 flex items-baseline justify-between gap-4 md:mb-5">
-                <h2 id="news-title" className="block-title mb-0!">
-                  {M.news.homeTitle}
-                </h2>
-                <Link
-                  href="/tin-tuc"
-                  prefetch={false}
-                  className="lnk-hover text-sm font-semibold whitespace-nowrap text-ink no-underline"
-                >
-                  {M.news.viewAll} ›
-                </Link>
-              </div>
-              <ArticleList articles={latestNews} headingLevel={3} />
-            </section>
-          )}
         </div>
       </main>
     </>

@@ -2,21 +2,21 @@
 
 /* Hệ thiết kế «BeePro» (29/11/2026; bản mẫu + nghiên cứu: .design/beepro). Trang là một sản phẩm của BeePro, theo bộ nhận
    diện chính thức: vàng mật #FEBA0F (mảng lớn: dải tìm kiếm, nút chính), cam #FC7612 (điểm nhấn nhỏ), chữ than #2B2B2B,
-   font Montserrat. Quy tắc dùng vàng: chữ trên vàng luôn là than (trắng trên vàng chỉ 1,7:1); vàng không làm màu chữ hay
+   font Inter (đổi từ Montserrat 03/12/2026, xem app/layout.js). Quy tắc dùng vàng: chữ trên vàng luôn là than (trắng trên vàng chỉ 1,7:1); vàng không làm màu chữ hay
    link; bảng và danh sách luôn trên nền trắng; nền trang kem ấm, xám ấm (không dùng xám xanh cạnh vàng).
    Khung 1200 = cột chính + khe 24 + cột phải 300. */
 @theme {
   --font-sans:
-    var(--font-mont-vi), var(--font-mont-latin-ext), var(--font-mont-latin), system-ui,
+    var(--font-inter-vi), var(--font-inter-latin-ext), var(--font-inter-latin), system-ui,
     -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  /* Đúng 2 độ đậm (spec 7.2): chữ thường 500, chữ đậm 700 — Montserrat 400 quá mảnh ở cỡ 14–15px. Mọi class
-     font-normal / font-medium → 500, font-semibold / font-bold → 700. */
-  --font-weight-normal: 500;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 700;
-  --font-weight-bold: 700;
+  /* Đúng 2 độ đậm (spec 7.2): chữ thường 400, chữ đậm 600. Mọi class font-normal / font-medium → 400,
+     font-semibold / font-bold → 600. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
 
-  /* Thang chữ: meta 14 (nhãn, chú thích) · body 15 (nội dung; Montserrat rộng hơn Inter nên 15 ≈ Inter 16) · h2 19 ·
+  /* Thang chữ: meta 14 (nhãn, chú thích) · body 15 (nội dung) · h2 19 ·
      h1 26 (điện thoại 21). Tránh dùng thêm xs/lg/2xl/3xl của Tailwind. */
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.375rem;
@@ -115,8 +115,8 @@
     color: var(--color-ink);
     font-size: 0.9375rem;
     line-height: 1.6;
-    font-weight: 500;
-    /* Chữ số Montserrat mặc định là số cổ (cao thấp lệch nhau): dùng số đều hàng, đều cột cho MST, ngày, tiền. */
+    font-weight: 400;
+    /* Chữ số đều cột cho MST, ngày, tiền. */
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -200,7 +200,7 @@
   /* Link nằm trong đoạn văn (không có class riêng): chữ đậm để khác chữ xung quanh không chỉ bằng màu (WCAG 1.4.1),
      không gạch chân; rê chuột nền vàng nhạt như .lnk. Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
   :where(p, li) a:not([class]) {
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     border-radius: 3px;
   }
@@ -289,7 +289,7 @@
     border-radius: 10px;
     font-size: 0.75rem;
     line-height: 1.125rem;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
   }
   .tag-title {
@@ -732,7 +732,7 @@ details[open] > :not(summary) {
   margin-bottom: 16px;
   font-size: 1.375rem;
   line-height: 1.875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-title);
 }
@@ -804,7 +804,7 @@ a.browse-tile:hover {
 .browse-name {
   font-size: 0.9375rem;
   line-height: 1.3125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .browse-tile.is-row {
@@ -823,7 +823,7 @@ a.browse-tile:hover {
   flex: none;
   font-size: 0.8125rem;
   line-height: 1.125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -854,7 +854,7 @@ h1,
 h2,
 .block-title {
   font-family: var(--font-head);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 /* Tên DN trong thẻ / bảng danh sách vẫn là chữ thường (Inter) — 20 dòng chữ đậm kiểu tiêu đề sẽ nặng mắt. */
@@ -862,7 +862,7 @@ article h2,
 article h3,
 [role='dialog'] h2 {
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -908,14 +908,14 @@ a.browse-tile:hover {
   box-shadow: none;
 }
 .browse-name {
-  font-weight: 500;
+  font-weight: 400;
 }
 .browse-tile.is-row {
   justify-content: space-between;
   padding: 8px 14px;
 }
 .browse-count {
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-muted);
 }
 
@@ -1083,14 +1083,14 @@ li.related-row:hover .lnk {
   margin-top: 2.25rem;
   font-size: 1.25rem;
   line-height: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   scroll-margin-top: 96px;
 }
 .article-body h3 {
   margin-top: 1.75rem;
   font-size: 1.0625rem;
   line-height: 1.625rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .article-body ul,
 .article-body ol {
@@ -1109,5 +1109,5 @@ li.related-row:hover .lnk {
   color: var(--color-muted);
 }
 .article-body strong {
-  font-weight: 700;
+  font-weight: 600;
 }

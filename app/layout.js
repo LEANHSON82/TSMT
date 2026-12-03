@@ -12,20 +12,21 @@ import { POPULAR_INDUSTRIES } from '@/lib/popular-industries';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { M } from '@/lib/messages';
 
-// Một font đủ dấu tiếng Việt (spec mục 7.2): Montserrat — font chính trong bộ nhận diện BeePro — chỉ dùng 2 độ đậm
-// 500/700 (font-normal / font-semibold, xem @theme trong globals.css).
+// Một font đủ dấu tiếng Việt (spec mục 7.2): Inter, 2 độ đậm 400/600 (font-normal / font-semibold, xem @theme trong
+// globals.css). Đổi từ Montserrat 03/12/2026: Montserrat bè, 11/20 tên DN trong bảng bị xuống 2 dòng (Inter 8/20),
+// chữ số rộng; Inter là font spec lấy làm ví dụ. Logo BeePro là SVG nên không phụ thuộc font trang.
 // Tự lưu file font trong repo (next/font/local) thay cho next/font/google: lúc build, Google Fonts thỉnh thoảng trả
 // đường dẫn file không có đuôi .woff2 → next/font báo lỗi và build trên Railway hỏng (2026-11-19). File lấy từ
-// @fontsource-variable/montserrat (bản biến thiên độ đậm), chia 3 phần theo bảng mã như Google: trình duyệt chỉ tải
+// @fontsource-variable/inter 5.3.0 (bản biến thiên độ đậm), chia 3 phần theo bảng mã như Google: trình duyệt chỉ tải
 // phần có ký tự trên trang. Mỗi phần là một họ font riêng (next/font/local không cho unicode-range theo từng file),
 // xếp nối nhau trong --font-sans (globals.css): tiếng Việt → latin-ext → latin. Chỉ phần latin (đứng cuối) có font
 // dự phòng chỉnh cỡ (giảm xô chữ khi font tải xong); hai phần kia không có, nếu không chữ có dấu sẽ rơi vào font
-// dự phòng đó trước khi tới phần Montserrat chứa nó.
-const montVi = localFont({
-  src: './fonts/montserrat-vietnamese.woff2',
+// dự phòng đó trước khi tới phần Inter chứa nó.
+const interVi = localFont({
+  src: './fonts/inter-vietnamese.woff2',
   weight: '100 900',
   display: 'swap',
-  variable: '--font-mont-vi',
+  variable: '--font-inter-vi',
   adjustFontFallback: false,
   declarations: [
     {
@@ -35,11 +36,11 @@ const montVi = localFont({
     },
   ],
 });
-const montLatinExt = localFont({
-  src: './fonts/montserrat-latin-ext.woff2',
+const interLatinExt = localFont({
+  src: './fonts/inter-latin-ext.woff2',
   weight: '100 900',
   display: 'swap',
-  variable: '--font-mont-latin-ext',
+  variable: '--font-inter-latin-ext',
   adjustFontFallback: false,
   preload: false,
   declarations: [
@@ -50,11 +51,11 @@ const montLatinExt = localFont({
     },
   ],
 });
-const montLatin = localFont({
-  src: './fonts/montserrat-latin.woff2',
+const interLatin = localFont({
+  src: './fonts/inter-latin.woff2',
   weight: '100 900',
   display: 'swap',
-  variable: '--font-mont-latin',
+  variable: '--font-inter-latin',
   declarations: [
     {
       prop: 'unicode-range',
@@ -63,7 +64,7 @@ const montLatin = localFont({
     },
   ],
 });
-const fontVars = `${montVi.variable} ${montLatinExt.variable} ${montLatin.variable}`;
+const fontVars = `${interVi.variable} ${interLatinExt.variable} ${interLatin.variable}`;
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

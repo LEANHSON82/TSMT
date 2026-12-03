@@ -22,6 +22,9 @@ const AD_PAGES = {
   },
 };
 
+// Chỉ nhận đường dẫn trong site: «//evil.example» hay «/\evil.example» là link sang domain khác.
+const isLocalPath = (p) => typeof p === 'string' && /^\/(?![\/\\])/.test(p);
+
 export const metadata = {
   title: M.gate.metaTitle,
   robots: { index: false, follow: false },
@@ -56,7 +59,7 @@ export default async function ListGatePage({ searchParams }) {
         <LinkList
           label={M.gate.deepTitle(MAX_LIST_PAGE)}
           links={[
-            { href: path.startsWith('/') ? path : '/', label: M.gate.deepFirst },
+            { href: isLocalPath(path) ? path : '/', label: M.gate.deepFirst },
             { href: '/tim-kiem', label: M.gate.deepFilter },
           ]}
         />

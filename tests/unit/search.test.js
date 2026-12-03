@@ -59,6 +59,10 @@ describe('bộ tìm mẫu (mocks/search.js)', () => {
     expect(search(index, '0901000002')).toMatchObject([{ matched: 'phone' }]);
     expect(search(index, '0901000005')).toEqual([]);
   });
+  it('SĐT chỉ khớp khi nhập đủ số (không dò được từng phần)', () => {
+    expect(search(index, '0901000')).toEqual([]);
+    expect(search(index, '090100000')).toEqual([]);
+  });
   it('bỏ chữ viết tắt «cty»', () => {
     expect(msts(search(index, 'cty việt tiến'))).toEqual(['0000000002']);
   });

@@ -12,6 +12,7 @@ import { buildIndex, countByField, FIELD_GROUPS, search } from './search.js';
 
 const PAGE_SIZE = 20;
 const UNLOCK_TTL_MS = 10 * 60 * 1000;
+const MAX_UNLOCKS = 5000;
 
 const byMst = new Map(companiesData.map((c) => [c.mst, c]));
 
@@ -222,6 +223,12 @@ export const handlers = [
     }
     const id = `ul_${Date.now().toString(36)}_${++store.seq}`;
     const expiresAt = new Date(Date.now() + UNLOCK_TTL_MS);
+    // Dọn phiên hết hạn và giới hạn số phiên giữ trong bộ nhớ (bị spam tạo phiên thì không phình RAM).
+    const now = Date.now();
+    for (const [k, u] of store.unlocks) {
+      if (u.expiresAt < now || store.unlocks.size >= MAX_UNLOCKS) store.unlocks.delete(k);
+      else break;
+    }
     store.unlocks.set(id, { mst: c.mst, expiresAt: expiresAt.getTime(), attempts: 0 });
     return HttpResponse.json({ unlock_id: id, expires_at: expiresAt.toISOString() });
   }),

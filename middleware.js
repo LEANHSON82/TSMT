@@ -23,6 +23,7 @@ import {
   spendPassPage,
   verifyPass,
 } from './lib/list-gate.js';
+import { MOCK_INTERNAL_HEADER, mockInternalToken } from './lib/mock-internal.js';
 import { claimsSearchBot, isVerifiedSearchBot } from './lib/verified-bot.js';
 
 export const config = {
@@ -79,7 +80,10 @@ async function apiGet(path, origin, { fresh = false } = {}) {
   try {
     // Tối đa 3 giây: API chậm thì cho trang tự xử lý (value undefined) thay vì treo mọi lượt xem ở middleware.
     const res = await fetch(url, {
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(API_BASE ? {} : { [MOCK_INTERNAL_HEADER]: mockInternalToken() }),
+      },
       signal: AbortSignal.timeout(3000),
     });
     if (res.status === 404) value = null;

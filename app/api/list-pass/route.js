@@ -6,30 +6,13 @@
 // thứ chặn bot là Turnstile + giới hạn vé theo IP + giới hạn số trang mỗi vé.
 import { NextResponse } from 'next/server';
 import { PASS_KINDS, PASS_TTL_S, clientIp, createPass, takeIpQuota } from '@/lib/list-gate';
+import { turnstileOk } from '@/lib/turnstile-verify';
 
 export const dynamic = 'force-dynamic';
 
 const AD_TYPES = new Set(['rewarded', 'fallback', 'mock']);
-const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-
 const error = (status, code, headers) =>
   NextResponse.json({ error: { code } }, { status, headers });
-
-/** Kiểm token Turnstile với Cloudflare. Không có TURNSTILE_SECRET_KEY (dev, mock) → chỉ cần token khác rỗng. */
-async function turnstileOk(token, ip) {
-  if (typeof token !== 'string' || !token || token.length > 2048) return false;
-  const key = process.env.TURNSTILE_SECRET_KEY;
-  if (!key) return true;
-  try {
-    const body = new URLSearchParams({ secret: key, response: token });
-    if (ip) body.set('remoteip', ip);
-    const res = await fetch(SITEVERIFY, { method: 'POST', body, cache: 'no-store' });
-    const data = await res.json();
-    return data?.success === true;
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);

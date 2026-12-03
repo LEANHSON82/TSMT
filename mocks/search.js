@@ -59,7 +59,9 @@ export function search(index, q, { mode = 'search' } = {}) {
     for (const r of index) {
       if (r.mst.startsWith(digits))
         out.push({ c: r.c, matched: 'mst', score: r.mst === digits ? 2 : 1 });
-      else if (phoneDigits.length >= 6 && r.phone.includes(phoneDigits))
+      // SĐT chỉ khớp khi nhập đủ cả số: khớp một phần cho phép dò dần từng cụm số để biết số của DN nào, vượt
+      // cổng quảng cáo (rà soát bảo mật 03/12/2026).
+      else if (phoneDigits.length >= 10 && r.phone === phoneDigits)
         out.push({ c: r.c, matched: 'phone', score: 1 });
     }
     return out.sort((a, b) => b.score - a.score);

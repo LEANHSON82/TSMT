@@ -42,7 +42,13 @@ export default function TermsPage() {
         {
           id: 'trach-nhiem',
           title: 'Giới hạn trách nhiệm',
-          body: <p>[Nội dung do luật sư soạn]</p>,
+          body: (
+            <p>
+              {SITE_NAME} không bảo đảm dữ liệu luôn đầy đủ, chính xác và cập nhật, và không chịu
+              trách nhiệm về thiệt hại phát sinh từ việc sử dụng thông tin trên trang. Thông tin
+              chính thức về doanh nghiệp do cơ quan đăng ký kinh doanh và cơ quan thuế cung cấp.
+            </p>
+          ),
         },
       ]}
     />

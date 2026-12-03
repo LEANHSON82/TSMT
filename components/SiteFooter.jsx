@@ -20,7 +20,7 @@ const INFO = [
 ];
 
 // Chân trang BeePro (spec mục 3: link trang tĩnh + «Yêu cầu ẩn/sửa thông tin»), ba tầng:
-//   1. Dải vàng mời tư vấn: câu mời + hotline + nút than (chữ than trên vàng, không dùng chữ trắng).
+//   1. Dải vàng mời tư vấn: câu hỏi + hotline + nút than (chữ than trên vàng, không dùng chữ trắng).
 //   2. Nền trắng: logo BeePro đủ slogan (logo chỉ đặt trên nền trắng) · pháp nhân, MST, trụ sở, văn phòng, hotline ·
 //      hai cột link.
 //   3. Dải than: © + câu «dữ liệu tổng hợp từ nguồn công khai».
@@ -33,12 +33,9 @@ export default function SiteFooter() {
     <footer>
       <section aria-label={M.brand.ctaButton} className="bg-sun text-ink">
         <div className="site-wrap flex flex-col items-start gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-6 md:py-7">
-          <div>
-            <p className="text-[1.1875rem] leading-[1.625rem] font-semibold text-pretty md:text-[1.375rem] md:leading-[1.875rem]">
-              {M.brand.ctaTitle}
-            </p>
-            <p className="mt-0.5 text-[0.9375rem] leading-6">{M.brand.ctaBody}</p>
-          </div>
+          <p className="text-[1.1875rem] leading-[1.625rem] font-semibold text-pretty md:text-[1.375rem] md:leading-[1.875rem]">
+            {M.brand.ctaTitle}
+          </p>
           <div className="flex w-full flex-none flex-col items-start gap-3 md:w-auto md:flex-row md:items-center md:gap-5">
             <a
               href={BEEPRO.hotlineHref}
@@ -122,19 +119,9 @@ export default function SiteFooter() {
       </div>
 
       <div className="bg-chrome text-[0.8125rem] leading-5 text-[#b9b4aa]">
-        <div className="site-wrap flex flex-col gap-1 py-3 md:flex-row md:items-center md:justify-between md:gap-4">
-          <p>
-            © {new Date().getFullYear()} {BEEPRO.name}. {M.brand.disclaimer}
-          </p>
-          <a
-            href={BEEPRO.url}
-            target="_blank"
-            rel="noopener"
-            className="text-white no-underline hover:text-sun"
-          >
-            beepro.vn
-          </a>
-        </div>
+        <p className="site-wrap py-3">
+          © {new Date().getFullYear()} {BEEPRO.name} · {M.footer.dataSource}
+        </p>
       </div>
     </footer>
   );

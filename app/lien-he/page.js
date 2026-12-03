@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import StaticPage from '@/components/StaticPage';
+import { BEEPRO } from '@/lib/site';
 import { M } from '@/lib/messages';
 
-// Email liên hệ do chủ dự án cung cấp qua biến môi trường; chưa có thì chỉ đường sang form (không hiện chỗ trống).
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
+// Thông tin liên hệ lấy từ pháp nhân BeePro (lib/site.js), cùng nguồn với chân trang.
 const ADS_EMAIL = process.env.NEXT_PUBLIC_ADS_EMAIL || '';
 
 export const metadata = { ...M.staticPage.meta.contact, alternates: { canonical: '/lien-he' } };
@@ -15,32 +15,42 @@ export default function ContactPage() {
       sections={[
         {
           id: 'thong-tin',
-          title: 'Thông tin liên hệ',
-          body:
-            CONTACT_EMAIL || ADS_EMAIL ? (
-              <ul>
-                {CONTACT_EMAIL && (
-                  <li>
-                    {M.staticPage.contactEmail}: <span className="select-all">{CONTACT_EMAIL}</span>
-                  </li>
-                )}
-                {ADS_EMAIL && (
-                  <li>
-                    {M.staticPage.adsEmail}: <span className="select-all">{ADS_EMAIL}</span>
-                  </li>
-                )}
-              </ul>
-            ) : (
-              <p>{M.staticPage.contactViaForm}</p>
-            ),
+          title: BEEPRO.legalName,
+          body: (
+            <ul>
+              <li>
+                {M.brand.headOffice}: {BEEPRO.address}
+              </li>
+              <li>
+                {M.brand.offices}: {BEEPRO.offices}
+              </li>
+              <li>
+                {M.brand.hotline}: <a href={BEEPRO.hotlineHref}>{BEEPRO.hotline}</a>
+              </li>
+              <li>
+                {M.brand.email}: <a href={`mailto:${BEEPRO.email}`}>{BEEPRO.email}</a>
+              </li>
+              {ADS_EMAIL && (
+                <li>
+                  {M.staticPage.adsEmail}: <a href={`mailto:${ADS_EMAIL}`}>{ADS_EMAIL}</a>
+                </li>
+              )}
+              <li>
+                Website:{' '}
+                <a href={BEEPRO.url} target="_blank" rel="noopener">
+                  beepro.vn
+                </a>
+              </li>
+            </ul>
+          ),
         },
         {
           id: 'an-sua',
           title: 'Ẩn hoặc sửa thông tin doanh nghiệp',
           body: (
             <p>
-              Vui lòng dùng <Link href="/yeu-cau-cap-nhat">form yêu cầu ẩn/sửa thông tin</Link> để
-              được xử lý nhanh nhất.
+              Chủ doanh nghiệp gửi yêu cầu qua{' '}
+              <Link href="/yeu-cau-cap-nhat">form yêu cầu ẩn/sửa thông tin</Link>.
             </p>
           ),
         },

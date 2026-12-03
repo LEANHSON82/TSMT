@@ -8,8 +8,8 @@ import { submitUpdateRequest } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { isValidMst, normalizeMst } from '@/lib/mst';
 import { M } from '@/lib/messages';
-import { getTurnstileToken, TURNSTILE_SITE_KEY } from '@/lib/turnstile';
-import { IconAlert, IconCheckCircle, IconFile, IconShield, IconUpload } from './Icons';
+import { getTurnstileToken } from '@/lib/turnstile';
+import { IconAlert, IconCheckCircle, IconFile, IconUpload } from './Icons';
 import CopyButton from './CopyButton';
 
 const REQUEST_TYPES = M.updateRequest.types;
@@ -412,15 +412,6 @@ export default function UpdateRequestForm({ initialMst = '', initialCompany = nu
           </p>
         )}
       </div>
-
-      {/* Cloudflare Turnstile: có site key thì lấy token thật lúc bấm gửi (lib/turnstile.js — widget chỉ hiện khi
-          Cloudflare cần người dùng tương tác). Chỉ ghi một dòng cho biết form được bảo vệ. */}
-      {TURNSTILE_SITE_KEY && (
-        <p className="flex items-center gap-2 text-sm text-muted">
-          <IconShield size={18} className="flex-none" />
-          {M.updateRequest.turnstileNote}
-        </p>
-      )}
 
       <p className="text-sm text-muted">
         {M.updateRequest.privacyNote} <Link href="/chinh-sach-bao-mat">{M.footer.privacy}</Link>.

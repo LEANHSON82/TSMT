@@ -27,7 +27,7 @@ export default function AboutPage() {
           body: (
             <p>
               Mọi thông tin đều xem miễn phí. Riêng số điện thoại hiện sau khi bạn xem một video
-              quảng cáo ngắn — đây là cách chúng tôi duy trì dịch vụ.
+              quảng cáo ngắn.
             </p>
           ),
         },

@@ -32,7 +32,6 @@ export default function NewsPage() {
       />
       <PageHero breadcrumb={[{ name: M.news.title }]}>
         <h1 className={PAGE_H1}>{M.news.title}</h1>
-        <p className="mt-2 max-w-[760px] text-sm text-ink-2 md:text-[0.9375rem]">{M.news.lead}</p>
       </PageHero>
       <div className="site-wrap">
         {articles.length ? (

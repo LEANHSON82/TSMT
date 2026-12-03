@@ -1,6 +1,5 @@
 // Bài viết /tin-tuc/{slug}: tiêu đề, chuyên mục, ngày đăng / cập nhật, nội dung, mục lục (cột phải từ 1280px),
 // ô quảng cáo sau nội dung, «Bài khác». JSON-LD Article + BreadcrumbList (spec 7.1). Dựng sẵn lúc build.
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AdSlot from '@/components/AdSlot';
 import ArticleBody, { articleToc } from '@/components/ArticleBody';
@@ -97,12 +96,6 @@ export default async function ArticlePage({ params }) {
           </p>
           <p className="mt-5 max-w-[680px] text-[1.0625rem] leading-7 text-ink">{a.description}</p>
           <ArticleBody body={a.body} />
-          <p className="mt-8 max-w-[680px] border-t border-line pt-4 text-sm text-muted">
-            {M.news.disclaimer}{' '}
-            <Link href="/" prefetch={false}>
-              {M.news.lookupCta}
-            </Link>
-          </p>
         </article>
 
         {toc.length > 2 && (

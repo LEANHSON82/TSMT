@@ -9,7 +9,7 @@ import JsonLd from '@/components/JsonLd';
 import SearchBox from '@/components/SearchBox';
 import { AdvancedSearchLink } from '@/components/HeaderBar';
 import SectionHeader from '@/components/SectionHeader';
-import { getProvinces, listCompanies, searchCompanies } from '@/lib/api';
+import { USING_MOCK, getProvinces, listCompanies, searchCompanies } from '@/lib/api';
 import { POPULAR_INDUSTRIES } from '@/lib/popular-industries';
 import { sortProvinces } from '@/lib/province-order';
 import { daysAgoVN } from '@/lib/filters';
@@ -98,16 +98,13 @@ export default async function HomePage() {
             >
               {M.home.title}
             </h1>
-            <p className="mt-2 max-w-[900px] text-[0.9375rem] leading-6 text-ink md:text-[1.0625rem] md:leading-[1.625rem]">
-              {M.home.lead}
-              {provinces.length > 0 && (
-                <span className="tabular-nums">
-                  {' '}
-                  {formatNumber(totalCompanies)} {M.home.statCompanies} · {provinces.length}{' '}
-                  {M.nav.provinces.toLowerCase()}.
-                </span>
-              )}
-            </p>
+            {/* Số DN chỉ hiện khi chạy dữ liệu thật: vài trăm DN giả trông như bản demo. */}
+            {!USING_MOCK && provinces.length > 0 && (
+              <p className="mt-2 text-[0.9375rem] leading-6 text-ink tabular-nums md:text-[1.0625rem] md:leading-[1.625rem]">
+                {formatNumber(totalCompanies)} {M.home.statCompanies} · {provinces.length}{' '}
+                {M.nav.provinces.toLowerCase()}
+              </p>
+            )}
             <div data-hero-search className="mt-5 max-w-[820px] md:mt-6">
               <SearchBox size="lg" autoFocusDesktop />
             </div>

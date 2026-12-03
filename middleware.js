@@ -30,8 +30,9 @@ export const config = {
   matcher: [
     // Đường dẫn MỘT đoạn (chi tiết DN), trừ các trang/tệp có sẵn (ảnh do Next sinh: icon, opengraph-image…). Đoạn có
     // dấu chấm (/wp-login.php, /{mst}-{slug}.html) cũng vào đây để trả 404 / 301 thật — không rơi vào
-    // trang [mstSlug] (có loading.js nên đã gửi 200 trước khi biết là 404).
-    '/((?!_next|api|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|khong-tim-thay|mo-khoa|sitemap|sitemaps|robots|icon|favicon|opengraph-image|twitter-image|apple-icon|ads.txt)[^/]+)',
+    // trang [mstSlug] (có loading.js nên đã gửi 200 trước khi biết là 404). Trừ tệp xác minh Google Search Console
+    // (public/google….html) — phải trả đúng nội dung tệp.
+    '/((?!_next|api|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|khong-tim-thay|mo-khoa|sitemap|sitemaps|robots|icon|favicon|opengraph-image|twitter-image|apple-icon|ads.txt|google[0-9a-f]+\\.html)[^/]+)',
     // Đường dẫn có chữ hoa (link ngoài viết hoa) → 301 về chữ thường.
     '/((?!_next|api)(?:.*[A-Z].*))',
     // Truy cập thẳng trang 404 → trả đúng mã 404.

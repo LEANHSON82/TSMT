@@ -273,7 +273,7 @@ Search Console.
 - [ ] Google Ad Manager: code xong và đã chạy thử với ad unit thử nghiệm (video có thưởng, banner, `/ads.txt`, CSP). Cần owner mở tài khoản, tạo ad unit, đưa `NEXT_PUBLIC_GPT_AD_UNIT_PATH`, `NEXT_PUBLIC_GPT_BANNER_PATH`, `GOOGLE_AD_PUBLISHER_ID`.
 - [ ] Cloudflare Turnstile: `lib/turnstile.js` đang trả token giả
 - [x] GA4: đang chạy (03/12/2026) — thuộc tính «BeePro tra cứu doanh nghiệp», luồng «Website BeePro», `NEXT_PUBLIC_GA_ID=G-BSE1T0GSX3` trên Railway; chỉ gửi sau khi người dùng đồng ý cookie thống kê.
-- [ ] Google Search Console: code xong (`GOOGLE_SITE_VERIFICATION`). Cần owner thêm site, đưa mã xác minh, rồi gửi sitemap.
+- [ ] Google Search Console: tệp xác minh `public/googlee1c78c3042645cf0.html` đã lên web (03/12/2026). Còn: bấm «Xác minh» trong Search Console, rồi gửi `sitemap.xml`.
 - [ ] Nội dung chính thức của các trang tĩnh (owner gửi, luật sư duyệt)
 - [ ] Đo lại Lighthouse/PageSpeed Insights trên môi trường thật (đã đo trên máy local, xem bên dưới)
 - [ ] Kiểm tra sitemap bằng Google Search Console khi có domain thật

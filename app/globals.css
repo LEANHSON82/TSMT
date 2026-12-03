@@ -1067,3 +1067,47 @@ li.related-row:hover .lnk {
   height: 2.75rem;
   transform: translateY(-50%);
 }
+
+/* Nội dung bài viết (/tin-tuc/{slug}, components/ArticleBody.jsx): dòng ~75 ký tự, chữ 16px dòng 28px cho dễ đọc. */
+.article-body {
+  max-width: 680px;
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  color: var(--color-ink);
+}
+.article-body > * + * {
+  margin-top: 1rem;
+}
+.article-body h2 {
+  margin-top: 2.25rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  scroll-margin-top: 96px;
+}
+.article-body h3 {
+  margin-top: 1.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  font-weight: 700;
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.375rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.375rem;
+}
+.article-body li::marker {
+  color: var(--color-muted);
+}
+.article-body strong {
+  font-weight: 700;
+}

@@ -194,6 +194,25 @@ Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js
   sitemap vẫn mở cho Google (spec bắt buộc). Lớp mạnh nhất nên thêm: đưa domain qua Cloudflare (Bot Fight Mode, giới hạn
   tần suất).
 
+## Tin tức doanh nghiệp (/tin-tuc)
+
+Bài viết là file Markdown trong `content/tin-tuc/` (không cần CMS): thêm bài = thêm một file `ten-bai.md` rồi đẩy code,
+Railway tự build. Đầu file:
+
+```
+---
+title: Tiêu đề (≤ 65 ký tự)
+description: Mô tả 1–2 câu cho Google (≤ 155 ký tự)
+date: 2026-12-01
+updated: 2026-12-05   # không bắt buộc
+category: Thuế
+---
+```
+
+Nội dung hỗ trợ `## ` / `### ` tiêu đề mục, đoạn văn, danh sách `- ` / `1. `, `**đậm**`, `[chữ](/duong-dan)`. Tên file
+là đường dẫn bài; file bắt đầu bằng `_` là bản nháp. Trang có JSON-LD Article, canonical, mục lục (≥ 3 mục), có trong
+`/sitemaps/pages.xml`; trang chủ hiện 3 bài mới nhất. Mã: `lib/articles.js`, `components/ArticleBody.jsx`, `app/tin-tuc/`.
+
 ## Google Search Console, Bing
 
 Xác minh bằng thẻ HTML: đặt `GOOGLE_SITE_VERIFICATION` (mã trong `content="…"` Google đưa) và/hoặc `BING_SITE_VERIFICATION`

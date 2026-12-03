@@ -28,6 +28,7 @@ import {
   IconEyeOff,
   IconMapPin,
   IconMenu,
+  IconNews,
 } from './Icons';
 
 // Ô tìm hàng 2 header: cùng khuôn với ô tìm trang chủ (SearchBox tự chọn chữ gợi ý ngắn dưới 640px).
@@ -334,6 +335,17 @@ function MobileMenu({ provinces, industries, pathname, onClose }) {
                 <IconChevronRight size={18} className="text-muted" />
               </Link>
               <Link
+                href="/tin-tuc"
+                prefetch={false}
+                onClick={onClose}
+                aria-current={pathname.startsWith('/tin-tuc') ? 'page' : undefined}
+                className={`${itemCls} ${cur(pathname.startsWith('/tin-tuc'))}`}
+              >
+                <IconNews size={22} className="flex-none text-brand" />
+                <span className="flex-1">{M.news.title}</span>
+                <IconChevronRight size={18} className="text-muted" />
+              </Link>
+              <Link
                 href="/yeu-cau-cap-nhat"
                 onClick={onClose}
                 aria-current={pathname === '/yeu-cau-cap-nhat' ? 'page' : undefined}
@@ -503,6 +515,14 @@ export default function HeaderBar({ provinces, industries }) {
                 <span className="lg:hidden">{M.nav.newCompaniesShort}</span>
                 <span className="max-lg:hidden xl:hidden">{M.nav.newCompaniesMid}</span>
                 <span className="max-xl:hidden">{M.nav.newCompanies}</span>
+              </Link>
+              <Link
+                href="/tin-tuc"
+                prefetch={false}
+                aria-current={pathname.startsWith('/tin-tuc') ? 'page' : undefined}
+                className={`${NAV_ITEM} ${pathname.startsWith('/tin-tuc') ? CURRENT_BAR : ''}`}
+              >
+                {M.news.nav}
               </Link>
             </nav>
             <button

@@ -99,7 +99,7 @@ export default function MultiSelectFilter({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span id={`${uid}-label`} className="text-meta font-semibold text-muted">
+      <span id={`${uid}-label`} className="text-meta font-semibold text-ink-2">
         {label}
       </span>
       <details

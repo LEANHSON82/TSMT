@@ -72,7 +72,7 @@ export default function Modal({
         className={
           full
             ? `flex h-full w-full flex-col ${className}`
-            : `motion-sheet w-full max-w-[440px] rounded-t-lg bg-white shadow-[0_8px_32px_rgba(10,20,40,0.2)] sm:rounded ${className}`
+            : `motion-sheet w-full max-w-[440px] rounded-t-lg bg-white shadow-[0_8px_32px_rgba(10,20,40,0.2)] sm:rounded-lg ${className}`
         }
       >
         {full ? (

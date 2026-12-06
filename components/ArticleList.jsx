@@ -31,7 +31,7 @@ export default function ArticleList({ articles, headingLevel = 2, cols = 3 }) {
           <p className="mt-1.5 line-clamp-3 text-sm leading-[1.375rem] text-ink-2">
             {a.description}
           </p>
-          <p className="mt-auto pt-3 text-[0.8125rem] leading-5 text-muted tabular-nums">
+          <p className="mt-auto pt-3 text-meta leading-5 text-muted tabular-nums">
             <time dateTime={a.date}>{formatDate(a.date)}</time> ·{' '}
             {M.news.readMinutes(a.readMinutes)}
           </p>

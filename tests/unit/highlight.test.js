@@ -26,6 +26,10 @@ describe('highlightParts', () => {
   it('bỏ chữ chung «công ty» khi đã có từ khác', () => {
     expect(hits('CÔNG TY TNHH SÔNG HỒNG', 'công ty sông')).toEqual(['SÔNG']);
   });
+  it('từ khoá chỉ có chữ chung («cong ty», «tnhh») thì không tô gì', () => {
+    expect(hits('CÔNG TY TNHH SÔNG HỒNG', 'cong ty')).toEqual([]);
+    expect(hits('CÔNG TY TNHH SÔNG HỒNG', 'tnhh')).toEqual([]);
+  });
   it('từ khoá quá ngắn hoặc không khớp thì không tô', () => {
     expect(hits('CÔNG TY A', 'a')).toEqual([]);
     expect(hits('CÔNG TY A', 'xyz')).toEqual([]);

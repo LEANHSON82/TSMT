@@ -165,9 +165,7 @@ export default function ListFilters({ action, fields, hidden = {}, variant = 'pa
   const controls = (
     <div
       className={
-        inline
-          ? 'flex w-full min-w-0 gap-2 md:w-auto'
-          : `grid gap-3 md:grid-cols-2 md:items-end md:gap-x-4 ${cols}`
+        inline ? 'flex min-w-0 gap-2' : `grid gap-3 md:grid-cols-2 md:items-end md:gap-x-4 ${cols}`
       }
     >
       {fields.map((f) =>
@@ -195,9 +193,9 @@ export default function ListFilters({ action, fields, hidden = {}, variant = 'pa
               className={
                 inline
                   ? f.inlineLabel
-                    ? 'flex-none text-sm text-muted'
+                    ? 'flex-none text-sm text-muted max-[429px]:sr-only'
                     : 'sr-only'
-                  : 'text-meta font-semibold text-muted'
+                  : 'text-meta font-semibold text-ink-2'
               }
             >
               {f.label}

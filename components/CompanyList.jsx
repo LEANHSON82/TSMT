@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import AdSlot, { BANNERS_ON } from './AdSlot';
-import CompanyCard, { TABLE_COLS } from './CompanyCard';
+import CompanyCard, { ADDRESS_COL, TABLE_COLS } from './CompanyCard';
 import { M } from '@/lib/messages';
 
 // Banner sau dòng 5 và dòng 15 (spec mục 3.2, 5.4) — chỉ khi còn dòng phía sau.
@@ -25,7 +25,7 @@ export default function CompanyList({
 }) {
   const last = items.length - 1;
   const adAfter = (i) => ads && BANNERS_ON && AD_AFTER.includes(i) && i < last;
-  const th = 'text-[0.8125rem] font-medium whitespace-nowrap text-muted';
+  const th = 'text-meta font-semibold whitespace-nowrap text-ink-2';
   return (
     <div className="panel">
       <div
@@ -35,7 +35,7 @@ export default function CompanyList({
         <span className={th}>{M.list.colCompany}</span>
         <span className={th}>{M.company.mst}</span>
         <span className={th}>{M.company.representative}</span>
-        <span className={th}>{M.company.address}</span>
+        <span className={`${th} ${ADDRESS_COL}`}>{M.company.address}</span>
         <span className={th}>{M.company.foundedDate}</span>
         <span className={`${th} text-right`}>{M.company.status}</span>
       </div>

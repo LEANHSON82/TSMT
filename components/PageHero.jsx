@@ -6,7 +6,7 @@ import Breadcrumb from './Breadcrumb';
 export default function PageHero({ breadcrumb, eyebrow, children, className = '' }) {
   return (
     <div className="list-hero">
-      <div className={`site-wrap pt-3 pb-6 md:pt-4 md:pb-8 ${className}`}>
+      <div className={`site-wrap pt-3 pb-4 md:pt-4 md:pb-5 ${className}`}>
         {breadcrumb && <Breadcrumb items={breadcrumb} />}
         {!breadcrumb && eyebrow && <p className="text-sm font-semibold text-muted">{eyebrow}</p>}
         {children && <div className={breadcrumb || eyebrow ? 'mt-3 md:mt-4' : ''}>{children}</div>}

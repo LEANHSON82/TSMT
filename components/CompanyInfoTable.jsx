@@ -75,8 +75,9 @@ export default function CompanyInfoTable({ company: c, parent }) {
             <span className="lnk">{parent?.name || c.parent_mst}</span>
             <IconChevronRight size={16} strokeWidth={2.2} className="flex-none text-muted" />
           </Link>
-          <span className="ml-1 text-sm text-muted">
-            · MST <span className="tabular-nums">{c.parent_mst}</span>
+          {/* Dòng riêng: «· MST …» bị đẩy xuống dòng thì dấu «·» đứng đầu dòng. */}
+          <span className="block text-sm text-muted">
+            MST <span className="tabular-nums">{c.parent_mst}</span>
           </span>
         </Row>
       )}

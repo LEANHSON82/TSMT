@@ -266,7 +266,7 @@ export default async function CompanyPage({ params }) {
 function UpdatedLine({ c, first = false }) {
   return (
     <p
-      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-0 px-4 py-1.5 text-[0.8125rem] text-muted md:px-[22px] ${first ? '' : 'border-t border-line-soft'}`}
+      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-0 px-4 py-1.5 text-meta text-muted md:px-[22px] ${first ? '' : 'border-t border-line-soft'}`}
     >
       <span className="tabular-nums">
         {M.company.updatedAt}: {formatDateTime(c.updated_at)}
@@ -292,7 +292,7 @@ const RELATED_SHOWN = 5;
 function RelatedRow({ r }) {
   return (
     <li className="related-row relative border-b border-line-soft px-4 py-2.5 transition-colors duration-150 last:border-b-0 md:px-5">
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-6 text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_112px_minmax(0,150px)_92px_140px] xl:gap-x-4">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm leading-6 text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_112px_minmax(0,150px)_92px_124px] xl:gap-x-4">
         <h3 className="w-full min-w-0 text-base font-semibold text-pretty xl:line-clamp-2 xl:w-auto xl:text-[0.9375rem] xl:leading-6">
           <Link
             href={companyPath(r)}
@@ -305,7 +305,8 @@ function RelatedRow({ r }) {
         </h3>
         <span className="font-semibold text-ink tabular-nums">{r.mst}</span>
         {r.representative && (
-          <span className="min-w-0 xl:truncate" title={r.representative}>
+          // Dưới 1280px: tên người dài thì cắt «…» thay vì đẩy ngày / tình trạng xuống dòng — mọi hàng cùng khuôn.
+          <span className="min-w-0 flex-1 truncate xl:flex-none" title={r.representative}>
             {r.representative}
           </span>
         )}

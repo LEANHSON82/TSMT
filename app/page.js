@@ -216,14 +216,14 @@ export default async function HomePage() {
           {/* Tin tức doanh nghiệp: 3 bài mới nhất (sau các khối của spec 3.1). */}
           {latestNews.length > 0 && (
             <section aria-labelledby="news-title">
-              <div className="mb-4 flex items-baseline justify-between gap-4 md:mb-5">
+              <div className="mb-4 flex items-center justify-between gap-4 md:mb-5">
                 <h2 id="news-title" className="block-title mb-0!">
                   {M.news.homeTitle}
                 </h2>
                 <Link
                   href="/tin-tuc"
                   prefetch={false}
-                  className="lnk-hover text-sm font-semibold whitespace-nowrap text-ink no-underline"
+                  className="lnk-hover hit-44 inline-flex items-center text-sm font-semibold whitespace-nowrap text-ink no-underline"
                 >
                   {M.news.viewAll} ›
                 </Link>

@@ -79,7 +79,7 @@ export default async function ArticlePage({ params }) {
       <PageHero breadcrumb={[{ name: M.news.title, href: '/tin-tuc' }, { name: a.title }]} />
       <div className={`site-wrap mt-3 md:mt-4 ${toc.length > 2 ? 'rail-grid' : ''}`}>
         <article className="panel min-w-0 px-5 py-6 md:px-10 md:py-9">
-          <span className="rounded bg-sun-soft px-2 py-0.5 text-[0.8125rem] leading-5 font-semibold text-ink">
+          <span className="rounded bg-sun-soft px-2 py-0.5 text-xs leading-[1.125rem] font-semibold text-ink">
             {a.category}
           </span>
           <h1 className={`${PAGE_H1} mt-3`}>{a.title}</h1>

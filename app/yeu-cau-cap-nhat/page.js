@@ -26,12 +26,12 @@ export default async function UpdateRequestPage({ searchParams }) {
     <main className="pb-12 md:pb-16">
       <PageHero breadcrumb={[{ name: M.updateRequest.title }]}>
         <h1 className={PAGE_H1}>{M.updateRequest.title}</h1>
-        <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
+        <p className="mt-2 max-w-[760px] text-sm leading-[1.375rem] text-pretty text-ink-2 md:text-body">
           {M.updateRequest.intro}
         </p>
       </PageHero>
       <div className="site-wrap">
-        <div className="mt-5 max-w-[852px] md:mt-8">
+        <div className="mt-4 max-w-[852px] md:mt-5">
           <UpdateRequestForm initialMst={mst} initialCompany={initialCompany} />
         </div>
       </div>

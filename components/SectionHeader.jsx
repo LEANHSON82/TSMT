@@ -19,7 +19,7 @@ export default function SectionHeader({
 }) {
   const side = (meta || action) && (
     <div
-      className={`flex flex-none items-center gap-3 whitespace-nowrap md:gap-4 ${tab ? 'pr-4 pl-3 md:pr-5' : ''}`}
+      className={`flex flex-none items-center gap-3 whitespace-nowrap md:gap-4 ${tab ? 'pr-4 pl-2 md:pr-5 md:pl-3' : ''}`}
     >
       {meta && <span className="text-sm text-muted tabular-nums">{meta}</span>}
       {action && (action.href ? <SectionAction {...action} /> : action)}
@@ -28,10 +28,7 @@ export default function SectionHeader({
   if (!tab) {
     return (
       <div className={`flex items-baseline justify-between gap-3 pb-3 md:gap-4 ${className}`}>
-        <Tag
-          id={id}
-          className="min-w-0 text-[1.125rem] leading-7 font-semibold text-pretty text-ink md:text-[1.25rem]"
-        >
+        <Tag id={id} className="min-w-0 text-h2-m font-semibold text-pretty text-ink md:text-h2">
           {title}
         </Tag>
         {side}
@@ -45,7 +42,7 @@ export default function SectionHeader({
       <Tag
         id={id}
         // Vạch vàng 5px trước chữ (mọi khối, cả khối phụ): dấu nhận diện của trang, thay vạch xanh dưới chữ.
-        className="flex min-w-0 items-center gap-3 px-4 py-3.5 text-[1.0625rem] leading-6 font-semibold text-pretty text-title before:h-[22px] before:w-[5px] before:flex-none before:rounded-sm before:bg-sun md:px-5 md:text-[1.1875rem] md:leading-[1.625rem]"
+        className="flex min-w-0 items-center gap-2.5 py-3.5 pr-2 pl-4 text-[1.0625rem] leading-6 font-semibold text-pretty text-title before:h-[22px] before:w-[5px] before:flex-none before:rounded-sm before:bg-sun md:gap-3 md:px-5 md:text-h2"
       >
         {title}
       </Tag>

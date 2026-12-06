@@ -63,7 +63,7 @@ export default function ListPageShell({
             )}
           </h1>
           {description && (
-            <p className="mt-2 max-w-[760px] text-sm text-pretty text-ink-2 md:text-[0.9375rem]">
+            <p className="mt-2 max-w-[760px] text-sm leading-[1.375rem] text-pretty text-ink-2 md:text-body">
               {description}
             </p>
           )}
@@ -72,7 +72,7 @@ export default function ListPageShell({
       </PageHero>
       <div className="site-wrap pb-12 md:pb-16">
         {/* data-list-content: mờ đi khi đang chuyển trang / đổi bộ lọc (NavigationProgress). */}
-        <div data-list-content className="mt-3 md:mt-4">
+        <div data-list-content className="mt-1">
           {/* Thanh công cụ: khung cao 44px cố định (= ô chọn) ở mọi trang, chữ canh giữa dọc → chữ số đếm và chữ trong
             ô chọn cùng đường chân chữ (dòng chữ cao 44px như ô chọn); bảng bắt đầu cùng y dù trang có bộ lọc hay không. Không có DN nào: bỏ dòng
             «0 doanh nghiệp» (thông báo rỗng ngay dưới đã nói), vẫn giữ ô lọc để đổi lựa chọn. */}

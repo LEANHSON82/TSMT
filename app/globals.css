@@ -22,15 +22,18 @@
   --text-meta--line-height: 1.375rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.5rem;
-  --text-h2: 1.1875rem;
-  --text-h2--line-height: 1.625rem;
-  --text-h2-m: 1.0625rem;
-  --text-h2-m--line-height: 1.5rem;
-  --text-h1: 1.625rem;
-  --text-h1--line-height: 2.125rem;
+  /* Cỡ thật đang dùng (rà soát 06/12/2026): H1 trang 24/20px (PAGE_H1), mọi tiêu đề khối / H2 20/18px. */
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h2-m: 1.125rem;
+  --text-h2-m--line-height: 1.625rem;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
   --text-h1--letter-spacing: -0.01em;
-  --text-h1-m: 1.3125rem;
-  --text-h1-m--line-height: 1.8125rem;
+  --text-h1-m: 1.25rem;
+  --text-h1-m--line-height: 1.75rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
 
   /* Mọi class transition-* của Tailwind dùng chung nhịp với luật chung bên dưới (0,15 s ease-out). */
   --default-transition-duration: 150ms;
@@ -44,6 +47,8 @@
   --color-sun-hover: #f0ab00;
   --color-sun-soft: #fff3d1;
   --color-sun-line: #f3d98a;
+  /* Chữ phụ trên nền than (dải © chân trang): 8:1 trên #1E1E1E. */
+  --color-on-dark-muted: #b9b4aa;
   --color-amber: #fc7612;
   --color-amber-ink: #8a4b00;
   --color-chrome: #1e1e1e;
@@ -82,6 +87,9 @@
 
   --color-ok: #15803d;
   --color-ok-bg: #e9f6ec;
+  /* Nhãn tình trạng «Đang hoạt động» (danh sách + đầu trang DN, một tông): 7,1:1 trên trắng, 6,45:1 trên nền rê chuột. */
+  --color-ok-strong: #166534;
+  --color-ok-soft: #dcfce7;
   --color-ok-line: #86efac;
   --color-off: #57524a;
   --color-off-bg: #f1ede4;
@@ -286,7 +294,7 @@
   .tag {
     display: inline-block;
     padding: 1px 8px;
-    border-radius: 10px;
+    border-radius: 4px;
     font-size: 0.75rem;
     line-height: 1.125rem;
     font-weight: 600;
@@ -299,10 +307,9 @@
   .tag-new {
     background: var(--color-new-bg);
     color: var(--color-new);
-    border-radius: 3px;
+    border-radius: 4px;
     padding: 0 5px;
-    font-size: 0.6875rem;
-    letter-spacing: 0.02em;
+    font-size: 0.75rem;
   }
 
   .tag-off {
@@ -727,23 +734,6 @@ details[open] > :not(summary) {
   }
 }
 
-/* Tiêu đề khối trang chủ: căn trái, 22/26px đậm, màu tiêu đề. */
-.block-title {
-  margin-bottom: 16px;
-  font-size: 1.375rem;
-  line-height: 1.875rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-title);
-}
-@media (min-width: 768px) {
-  .block-title {
-    margin-bottom: 20px;
-    font-size: 1.625rem;
-    line-height: 2.125rem;
-  }
-}
-
 /* Khối duyệt trang chủ (Tra cứu theo tỉnh/thành, ngành nghề) kiểu BizLookup: tiêu đề giữa, lưới ô trắng viền mảnh bo
    10px, chữ giữa ô (tên đậm + dòng phụ xám). 2 cột điện thoại · 3 cột ≥ 640 · 4 cột ≥ 900 · 5 cột ≥ 1100. */
 .browse-grid {
@@ -816,12 +806,18 @@ a.browse-tile:hover {
   padding: 8px 12px;
   text-align: left;
 }
+/* Điện thoại: «TP Hồ Chí Minh» + số DN xuống 2 dòng → mọi ô cùng cao 60px, hàng đầu không cao hơn các hàng khác. */
+@media (max-width: 479.98px) {
+  .browse-tile.is-row {
+    min-height: 60px;
+  }
+}
 .browse-tile.is-row .browse-name {
   min-width: 0; /* tên dài + số lớn (TP Hồ Chí Minh 612.345) thì xuống dòng, không cắt */
 }
 .browse-count {
   flex: none;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.125rem;
   font-weight: 600;
   color: var(--color-ink-2);
@@ -871,30 +867,18 @@ article h3,
    cobalt cho thứ bấm được. Tiêu đề Be Vietnam Pro. Thông tin gom theo nhóm thay vì nhiều ô rời. */
 .search-box--lg {
   border: 1px solid var(--color-line-strong);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .search-box--lg:hover {
   border-color: var(--color-field);
 }
 .search-box--nav {
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .search-box--lg:focus-within,
 .search-box--nav:focus-within {
   border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
-}
-.block-title {
-  margin-bottom: 14px;
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-}
-@media (min-width: 768px) {
-  .block-title {
-    margin-bottom: 18px;
-    font-size: 1.375rem;
-    line-height: 1.875rem;
-  }
 }
 /* Tỉnh/thành, ngành nghề trang chủ: lưới ô trắng như cũ (tiêu đề giữa), làm gọn: viền mảnh bo 10px, không bóng; rê
    chuột viền + nền xanh rất nhạt. Ô tỉnh: tên trái, số DN phải (xám); ô ngành: tên giữa. */
@@ -926,13 +910,18 @@ a.browse-tile:hover {
 }
 
 /* ===== BeePro (29/11/2026) ===== */
-/* Tiêu đề khối trang chủ: căn trái, vạch vàng 5px trước chữ (cùng dấu với tiêu đề khung — SectionHeader). */
+/* Tiêu đề khối trang chủ: căn trái, vạch vàng 5px trước chữ (cùng dấu với tiêu đề khung — SectionHeader). Cùng cỡ mọi
+   H2 trên site (--text-h2: 20px, điện thoại 18px) — trước có 3 cỡ 22 / 20 / 19px. Định nghĩa duy nhất của .block-title. */
 .block-title {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 1.1875rem;
-  line-height: 1.625rem;
+  margin-bottom: 14px;
+  font-size: var(--text-h2-m);
+  line-height: var(--text-h2-m--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-title);
 }
 .block-title::before {
   content: '';
@@ -944,8 +933,9 @@ a.browse-tile:hover {
 }
 @media (min-width: 768px) {
   .block-title {
-    font-size: 1.375rem;
-    line-height: 1.875rem;
+    margin-bottom: 18px;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
   }
   .block-title::before {
     height: 24px;
@@ -991,20 +981,24 @@ a.browse-tile:hover .browse-count {
   -webkit-box-decoration-break: clone;
   transition: background-color 0.15s ease-out;
 }
-.lnk:hover,
-a:hover > .lnk {
-  background-color: var(--color-sun-soft);
-}
-/* Hàng danh sách (cả hàng là link — lớp phủ ::after): tô nền cả hàng, chữ tên không tô riêng. */
-article.card-row:hover,
-li.related-row:hover {
-  /* Rê chuột: nền vàng nhạt + vạch vàng 3px mép trái — thấy rõ đang trỏ hàng nào (trước #fffbee gần như trắng). */
-  background-color: var(--color-sun-soft);
-  box-shadow: inset 3px 0 0 var(--color-sun);
-}
-article.card-row:hover .lnk,
-li.related-row:hover .lnk {
-  background-color: transparent;
+/* Chỉ máy có chuột (hover: hover): màn cảm ứng giữ trạng thái :hover sau khi chạm — bấm vào DN rồi Back thì hàng vẫn
+   vàng, trông như lỗi. Điện thoại vẫn có phản hồi khi nhấn (:active, phần base). */
+@media (hover: hover) {
+  .lnk:hover,
+  a:hover > .lnk {
+    background-color: var(--color-sun-soft);
+  }
+  /* Hàng danh sách (cả hàng là link — lớp phủ ::after): tô nền cả hàng, chữ tên không tô riêng. */
+  article.card-row:hover,
+  li.related-row:hover {
+    /* Rê chuột: nền vàng nhạt + vạch vàng 3px mép trái — thấy rõ đang trỏ hàng nào (trước #fffbee gần như trắng). */
+    background-color: var(--color-sun-soft);
+    box-shadow: inset 3px 0 0 var(--color-sun);
+  }
+  article.card-row:hover .lnk,
+  li.related-row:hover .lnk {
+    background-color: transparent;
+  }
 }
 .lnk-hover {
   border-radius: 4px;

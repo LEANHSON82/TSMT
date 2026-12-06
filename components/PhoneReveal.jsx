@@ -228,12 +228,14 @@ function PhoneUnlocker({ mst, masked, indent }) {
         {/* Kiểu CafeF: máy tính — số che bên trái, nút «▶ Xem số điện thoại» gọn (viên tròn navy cao 34px) dạt mép phải
             dòng, thẳng hàng các hành động khác của bảng (Sao chép, Xem bản đồ), dòng chữ nhỏ ngay dưới nút.
             Điện thoại: số che, rồi nút rộng hết chiều ngang cao 44px (spec 7.3), chữ nhỏ dưới nút. */}
-        <div className="flex flex-col gap-2 md:-my-2.5 md:flex-row md:items-center md:gap-5">
-          <span className="block text-[1.0625rem] leading-6 font-semibold tracking-[0.06em] whitespace-nowrap text-ink tabular-nums">
+        <div className="flex flex-col gap-2 md:-my-2.5 md:flex-row md:items-start md:gap-5 lg:items-center">
+          {/* 768–1023px (chữ nhỏ nằm dưới nút): số che cao bằng nút 44px để cùng hàng với nút. */}
+          <span className="block text-[1.0625rem] leading-6 font-semibold md:leading-11 lg:leading-6 tracking-[0.06em] whitespace-nowrap text-ink tabular-nums">
             <span aria-hidden="true">{masked}</span>
             <span className="sr-only">{M.phone.maskedLabel(masked)}</span>
           </span>
-          <div className="flex flex-col items-stretch gap-1 md:flex-row md:items-center md:gap-4">
+          {/* 768–1023px: dòng chữ nhỏ nằm dưới nút (cạnh nút chỉ còn ~78px, bị ép 3 dòng); cạnh nút từ 1024px. */}
+          <div className="flex flex-col items-stretch gap-1 md:items-start lg:flex-row lg:items-center lg:gap-4">
             <button
               type="button"
               // Đang bận: aria-disabled (vẫn nhận focus — hộp thoại đóng trả focus về đây được) và giữ màu
@@ -251,7 +253,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
             <span
               id={`phone-note-${mst}`}
               aria-live="polite"
-              className={`min-w-0 text-[0.8125rem] leading-[1.125rem] md:max-w-[320px] ${noteTone}`}
+              className={`min-w-0 text-meta leading-5 md:max-w-[320px] ${noteTone}`}
             >
               {note}
             </span>

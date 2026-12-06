@@ -1,4 +1,4 @@
-import { TABLE_COLS } from './CompanyCard';
+import { ADDRESS_COL, TABLE_COLS } from './CompanyCard';
 import { M, STATUS_LABELS } from '@/lib/messages';
 
 // Nền mờ sau khung mở danh sách (app/mo-khoa): CÙNG bố cục, cỡ chữ và độ cao hàng với bảng danh sách thật
@@ -16,7 +16,7 @@ const ROWS = [
 ];
 
 export default function GateBackdrop() {
-  const th = 'text-[0.8125rem] font-medium whitespace-nowrap text-muted';
+  const th = 'text-meta font-semibold whitespace-nowrap text-ink-2';
   const pair = 'inline-flex items-baseline gap-x-1.5 lg:block';
   const lbl = 'text-muted lg:hidden';
   return (
@@ -33,7 +33,7 @@ export default function GateBackdrop() {
           <span className={th}>{M.list.colCompany}</span>
           <span className={th}>{M.company.mst}</span>
           <span className={th}>{M.company.representative}</span>
-          <span className={th}>{M.company.address}</span>
+          <span className={`${th} ${ADDRESS_COL}`}>{M.company.address}</span>
           <span className={th}>{M.company.foundedDate}</span>
           <span className={`${th} text-right`}>{M.company.status}</span>
         </div>
@@ -53,7 +53,7 @@ export default function GateBackdrop() {
               <span className={lbl}>{M.company.repShort}</span>
               <span className="text-ink">{rep}</span>
             </span>
-            <span className="text-ink-2">{province}</span>
+            <span className={`text-ink-2 ${ADDRESS_COL}`}>{province}</span>
             <span className={pair}>
               <span className={lbl}>{M.list.activeSince}</span>
               <span className="text-ink-2">{`${String(15 - i).padStart(2, '0')}/11/2026`}</span>

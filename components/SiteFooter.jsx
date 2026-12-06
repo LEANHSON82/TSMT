@@ -32,16 +32,15 @@ export default function SiteFooter() {
   return (
     <footer>
       <section aria-label={M.brand.ctaButton} className="bg-sun text-ink">
-        <div className="site-wrap flex flex-col items-start gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-6 md:py-7">
-          <p className="text-[1.1875rem] leading-[1.625rem] font-semibold text-pretty md:text-[1.375rem] md:leading-[1.875rem]">
-            {M.brand.ctaTitle}
-          </p>
+        <div className="site-wrap flex flex-col items-start gap-4 py-6 md:py-7 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          {/* Cỡ chữ dải mời tư vấn không vượt tiêu đề trang (H1 24px): câu hỏi = H2, hotline 22px. */}
+          <p className="text-h2-m font-semibold text-pretty md:text-h2">{M.brand.ctaTitle}</p>
           <div className="flex w-full flex-none flex-col items-start gap-3 md:w-auto md:flex-row md:items-center md:gap-5">
             <a
               href={BEEPRO.hotlineHref}
-              className="inline-flex min-h-11 items-center gap-2.5 text-[1.625rem] leading-8 font-semibold text-ink no-underline tabular-nums hover:text-chrome-2"
+              className="inline-flex min-h-11 items-center gap-2.5 text-[1.375rem] leading-[1.875rem] font-semibold text-ink no-underline tabular-nums hover:text-chrome-2"
             >
-              <IconPhone size={24} />
+              <IconPhone size={22} />
               {BEEPRO.hotline}
             </a>
             <a
@@ -57,7 +56,7 @@ export default function SiteFooter() {
       </section>
 
       <div className="border-t border-line bg-white">
-        <div className="site-wrap grid grid-cols-2 gap-x-4 gap-y-6 pt-7 pb-6 md:grid-cols-[170px_minmax(0,1fr)_220px_210px] md:gap-x-12 md:pt-9 md:pb-8">
+        <div className="site-wrap grid grid-cols-2 gap-x-4 gap-y-6 pt-7 pb-6 md:gap-x-8 md:pt-9 md:pb-8 lg:grid-cols-[170px_minmax(0,1fr)_220px_210px] lg:gap-x-12">
           <a
             href={BEEPRO.url}
             target="_blank"
@@ -67,7 +66,9 @@ export default function SiteFooter() {
           >
             <Logo variant="slogan" title={BEEPRO.name} className="h-[88px] w-auto md:h-[120px]" />
           </a>
-          <div className="col-span-2 text-sm leading-[1.4375rem] text-ink-2 md:col-span-1">
+          {/* 768–1023px: 2 cột đều (logo | pháp nhân, rồi 2 cột link); 4 cột chỉ từ 1024px — trước đó cột pháp nhân
+              còn 0px, mỗi chữ một dòng. */}
+          <div className="col-span-2 text-sm leading-[1.375rem] text-ink-2 md:col-span-1">
             <p className="font-semibold text-ink">{BEEPRO.legalName}</p>
             <p>
               {M.brand.headOffice}: {BEEPRO.address}
@@ -118,7 +119,7 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      <div className="bg-chrome text-[0.8125rem] leading-5 text-[#b9b4aa]">
+      <div className="bg-chrome text-[0.8125rem] leading-5 text-on-dark-muted">
         <p className="site-wrap py-3">
           © {new Date().getFullYear()} {BEEPRO.name} · {M.footer.dataSource}
         </p>

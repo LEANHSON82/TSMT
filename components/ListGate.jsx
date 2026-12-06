@@ -277,7 +277,7 @@ export default function ListGate({ mode = 'ad', minutes, pages, used = false }) 
             <button
               type="button"
               onClick={() => setPrompt(false)}
-              className="h-11 rounded-md bg-page px-4 text-body font-semibold text-brand hover:bg-line-soft"
+              className="h-11 rounded-md border border-brand bg-white px-4 text-body font-semibold text-brand hover:bg-line-soft"
             >
               {M.gate.confirmCancel}
             </button>

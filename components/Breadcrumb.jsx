@@ -38,7 +38,7 @@ export default function Breadcrumb({ items }) {
                   <Link
                     href={it.href}
                     prefetch={false}
-                    className="-my-3 inline-flex min-h-11 min-w-0 items-center no-underline"
+                    className="hit-44 inline-flex min-w-0 items-center no-underline"
                   >
                     <span className="lnk truncate">{it.name}</span>
                   </Link>

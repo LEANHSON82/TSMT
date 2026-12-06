@@ -36,8 +36,13 @@ describe('parseMstSlug', () => {
     expect(parseMstSlug('0101234567-001-chi-nhanh-ha-noi')).toEqual({
       mst: '0101234567-001',
       slug: 'chi-nhanh-ha-noi',
+      alt: { mst: '0101234567', slug: '001-chi-nhanh-ha-noi' },
     });
-    expect(parseMstSlug('0101234567-001')).toEqual({ mst: '0101234567-001', slug: '' });
+    expect(parseMstSlug('0101234567-001')).toEqual({
+      mst: '0101234567-001',
+      slug: '',
+      alt: { mst: '0101234567', slug: '001' },
+    });
   });
   it('trả null khi sai định dạng', () => {
     expect(parseMstSlug('123-abc')).toBeNull();

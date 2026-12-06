@@ -10,14 +10,15 @@ import QuerySync from '@/components/QuerySync';
 import SearchFieldTabs, { FIELD_TABS } from '@/components/SearchFieldTabs';
 import TrackOnMount from '@/components/TrackOnMount';
 import { SEARCH_PENDING_KEY } from '@/lib/storage';
-import { searchCompanies } from '@/lib/api';
+import { getCompany, searchCompanies } from '@/lib/api';
 import { FOUNDED_WITHIN, MAX_MULTI, foundedFrom, foundedOption, listParam } from '@/lib/filters';
 import { formatNumber } from '@/lib/format';
 import { industryOptions } from '@/lib/industry';
 import { M, STATUS_FILTER_OPTIONS } from '@/lib/messages';
 import { provinceOptions } from '@/lib/provinces';
 import { findProvinceInQuery } from '@/lib/search-intent';
-import { searchQueryType } from '@/lib/mst';
+import { companyPath, isValidMst, normalizeMst, searchQueryType } from '@/lib/mst';
+import { redirect } from 'next/navigation';
 import { buildHref, firstParam, pageNumber } from '@/lib/url';
 import { toSlug } from '@/lib/slug';
 
@@ -132,6 +133,12 @@ export default async function SearchPage({ searchParams }) {
   const sp = await searchParams;
   const q = firstParam(sp.q).trim();
   const page = pageNumber(sp.page);
+  // Từ khoá là MST của một DN có thật → sang thẳng trang DN (spec 3.1). Không có DN → tìm tiếp (có thể là SĐT di động
+  // 10 số, cùng dạng với MST). Lỗi API → tìm như thường.
+  if (isValidMst(q) && page === 1) {
+    const c = await getCompany(normalizeMst(q)).catch(() => null);
+    if (c) redirect(companyPath(c));
+  }
   const f = await readFilters(sp, q);
   const { params, tab } = f;
   const filterKey = Object.values(params).join('|');

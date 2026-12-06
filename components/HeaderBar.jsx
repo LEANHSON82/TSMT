@@ -434,6 +434,8 @@ export default function HeaderBar({ provinces, industries }) {
           <div className="site-wrap flex h-[54px] items-stretch md:h-[60px]">
             <Link
               href="/"
+              // Không tải trước trang chủ (~13 KB RSC) trên mọi trang chỉ vì logo luôn trong màn hình (spec 7.2).
+              prefetch={false}
               aria-label={`${SITE_NAME} – ${M.nav.home}`}
               aria-current={pathname === '/' ? 'page' : undefined}
               className="mr-4 flex flex-none items-center no-underline"

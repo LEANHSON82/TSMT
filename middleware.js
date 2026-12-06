@@ -130,7 +130,17 @@ async function company(request, segment) {
     (v) => v === null || (v && (v.slug || '') !== parsed.slug),
   );
   if (c === undefined) return NextResponse.next();
-  if (c === null) return notFound(request);
+  if (c === null) {
+    // Không có chi nhánh này → có thể là DN có slug bắt đầu bằng 3 chữ số (lib/mst.js), chỉ nhận khi slug khớp đúng.
+    if (parsed.alt) {
+      const a = await apiGet(
+        `/v1/companies/${encodeURIComponent(parsed.alt.mst)}`,
+        request.nextUrl.origin,
+      );
+      if (a.value && (a.value.slug || '') === parsed.alt.slug) return NextResponse.next();
+    }
+    return notFound(request);
+  }
   const slug = c.slug || '';
   if (parsed.slug !== slug)
     return redirect301(request, slug ? `/${parsed.mst}-${slug}` : `/${parsed.mst}`);
@@ -147,6 +157,32 @@ async function provinceList(origin, slug) {
 function pageParam(request) {
   const n = Number.parseInt(request.nextUrl.searchParams.get('page'), 10);
   return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+/**
+ * Tham số lặp hoặc sai dạng (?page=1&page=2, ?page=02, ?page=abc) → 301 về URL chuẩn. middleware đọc giá trị đầu,
+ * rewrites() trong next.config.mjs đọc giá trị cuối: không chuẩn hoá thì ?page=1&page=2 qua kiểm vé như trang 1
+ * nhưng hiện dữ liệu trang 2 (lách cổng quảng cáo, giới hạn 25 trang, 404 vượt số trang).
+ */
+function canonicalListQuery(request) {
+  const sp = request.nextUrl.searchParams;
+  const url = request.nextUrl.clone();
+  let changed = false;
+  for (const key of new Set(sp.keys())) {
+    const all = sp.getAll(key);
+    if (all.length > 1) {
+      url.searchParams.set(key, all[0]);
+      changed = true;
+    }
+  }
+  const page = url.searchParams.get('page');
+  if (page !== null && !/^[1-9]\d{0,5}$/.test(page)) {
+    const n = Number.parseInt(page, 10);
+    if (Number.isFinite(n) && n > 1 && n < 1e6) url.searchParams.set('page', String(n));
+    else url.searchParams.delete('page');
+    changed = true;
+  }
+  return changed ? NextResponse.redirect(url, 301) : null;
 }
 
 /** ?tinh= có nhưng không hợp lệ → 301 về URL bỏ tham số đó. */
@@ -200,11 +236,18 @@ function gateScreen(request, loai, extra = {}, status) {
   return res;
 }
 
-/** Vé loại kind trong cookie còn hạn và còn lượt → true (đã trừ một lượt). */
-function spend(request, kind) {
+/** Vé loại kind trong cookie còn hạn và còn lượt → true (đã trừ một lượt; repeat: tải lại URL vừa xem, không trừ). */
+function spend(request, kind, repeat = false) {
   const pass = verifyPass(request.cookies.get(PASS_KINDS[kind].cookie)?.value, kind);
   if (!pass) return { ok: false, had: false };
-  return { ok: spendPassPage(pass), had: true };
+  return { ok: repeat || spendPassPage(pass), had: true };
+}
+
+/** Khoá URL để nhận ra lượt tải lại cùng trang (bỏ tham số nội bộ _rsc của Next). */
+function viewKey(request) {
+  const sp = new URLSearchParams(request.nextUrl.search);
+  sp.delete('_rsc');
+  return `${request.nextUrl.pathname}?${sp}`;
 }
 
 /**
@@ -221,7 +264,8 @@ async function listGuard(request) {
   // Bot tìm kiếm đã xác minh (Googlebot…): không đếm, không chặn — trang tỉnh / ngành phải được lập chỉ mục (spec 7.1).
   const ua = request.headers.get('user-agent') || '';
   if (claimsSearchBot(ua) && (await isVerifiedSearchBot(ip, ua))) return null;
-  const { count, retryAfter } = countListView(ip);
+  const { count, retryAfter, repeat } = countListView(ip, Date.now(), viewKey(request));
+  request.listRepeat = repeat;
   if (count > THROTTLE_HARD) {
     const res = gateScreen(request, 'cham', { phut: Math.ceil(retryAfter / 60) }, 429);
     res.headers.set('Retry-After', String(retryAfter));
@@ -231,7 +275,7 @@ async function listGuard(request) {
   // Trang 1 xem miễn phí như mọi danh sách khác (đếm lượt + Turnstile bên dưới).
   if (isGatedPath(request.nextUrl.pathname) && pageParam(request) > 1) return null;
   if (count > THROTTLE_SOFT) {
-    const r = spend(request, 'human');
+    const r = spend(request, 'human', repeat);
     return r.ok ? null : gateScreen(request, 'human', r.had ? { het: 1 } : {});
   }
   return null;
@@ -239,7 +283,7 @@ async function listGuard(request) {
 
 /** Trang sau cổng quảng cáo: có vé quảng cáo còn lượt → cho qua (không cache ở proxy); không → màn hình cổng. */
 function adGate(request) {
-  const r = spend(request, 'ad');
+  const r = spend(request, 'ad', Boolean(request.listRepeat));
   if (!r.ok) return gateScreen(request, 'ad', r.had ? { het: 1 } : {});
   const res = NextResponse.next();
   res.headers.set('Cache-Control', 'private, no-store');
@@ -328,6 +372,8 @@ export async function middleware(request) {
   }
 
   if (isListPath(path)) {
+    const fixed = canonicalListQuery(request);
+    if (fixed) return fixed;
     const blocked = await listGuard(request);
     if (blocked) return blocked;
   }

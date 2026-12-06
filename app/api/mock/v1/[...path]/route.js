@@ -8,7 +8,7 @@
 //     Middleware (301/404) gọi được mọi GET nhờ header nội bộ (lib/mock-internal.js), không tính giới hạn;
 //   - giới hạn số lần gọi theo IP (cửa sổ cố định, bộ nhớ trong tiến trình);
 //   - giới hạn dung lượng body;
-//   - mở SĐT: kiểm token Turnstile với Cloudflare trước khi trả số (có TURNSTILE_SECRET_KEY).
+//   - mở SĐT, form ẩn/sửa: kiểm token Turnstile với Cloudflare (có TURNSTILE_SECRET_KEY); form kiểm loại file.
 import { mockFetch } from '@/mocks/server-fetch';
 import { clientIp } from '@/lib/list-gate';
 import { turnstileOk } from '@/lib/turnstile-verify';
@@ -18,6 +18,8 @@ import { timingSafeEqual } from 'node:crypto';
 export const dynamic = 'force-dynamic';
 
 const KB = 1024;
+// Loại tệp đính kèm form ẩn/sửa (spec 3.6: PDF/ảnh) — cùng danh sách với components/UpdateRequestForm.jsx.
+const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 // [mẫu đường dẫn, phương thức, nhóm giới hạn, body tối đa]
 const ROUTES = [
   [/^suggest$/, 'GET', 'read', 0],
@@ -107,6 +109,23 @@ async function forward(request, { params }) {
       }
       if (!(await turnstileOk(token, ip))) {
         return fail(403, 'turnstile_invalid', 'Token xác minh không hợp lệ');
+      }
+    }
+    if (rel === 'update-requests') {
+      const form = await new Request(request.url, {
+        method: 'POST',
+        headers: request.headers,
+        body: buf,
+      })
+        .formData()
+        .catch(() => null);
+      if (!form) return fail(400, 'bad_request', 'Dữ liệu không hợp lệ');
+      if (!(await turnstileOk(form.get('turnstile_token'), ip))) {
+        return fail(403, 'turnstile_invalid', 'Token xác minh không hợp lệ');
+      }
+      const file = form.get('attachment');
+      if (file && typeof file === 'object' && !FILE_TYPES.includes(file.type)) {
+        return fail(422, 'invalid_file', 'Tệp đính kèm phải là PDF hoặc ảnh');
       }
     }
     init.body = buf;

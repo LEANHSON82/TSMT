@@ -14,6 +14,26 @@ const PAGE_SIZE = 20;
 const UNLOCK_TTL_MS = 10 * 60 * 1000;
 const MAX_UNLOCKS = 5000;
 
+// Dữ liệu giả sinh với mốc 15/11/2026 (scripts/gen-mock-data.mjs). Để «DN mới thành lập», nhãn «Mới», lọc «thành lập
+// trong 30 ngày» không trống dần theo thời gian (và test e2e không hỏng theo ngày), dời mọi ngày theo số ngày đã trôi
+// qua kể từ mốc, tính lúc tiến trình khởi động. Đánh dấu trên chính mảng để không dời hai lần khi module nạp lại.
+const MOCK_BASE_MS = Date.UTC(2026, 10, 15);
+const DAY_MS = 86400000;
+if (!companiesData.__shifted) {
+  companiesData.__shifted = true;
+  const days = Math.max(0, Math.floor((Date.now() + 7 * 3600000 - MOCK_BASE_MS) / DAY_MS));
+  if (days) {
+    const vnIso = (ms) => `${new Date(ms + 7 * 3600000).toISOString().slice(0, 19)}+07:00`;
+    for (const c of companiesData) {
+      if (c.founded_date)
+        c.founded_date = new Date(Date.parse(c.founded_date) + days * DAY_MS)
+          .toISOString()
+          .slice(0, 10);
+      if (c.updated_at) c.updated_at = vnIso(Date.parse(c.updated_at) + days * DAY_MS);
+    }
+  }
+}
+
 const byMst = new Map(companiesData.map((c) => [c.mst, c]));
 
 // Trạng thái phiên mở SĐT, giữ trong bộ nhớ tiến trình.

@@ -17,14 +17,14 @@ import { M } from '@/lib/messages';
 // chữ số rộng; Inter là font spec lấy làm ví dụ. Logo BeePro là SVG nên không phụ thuộc font trang.
 // Tự lưu file font trong repo (next/font/local) thay cho next/font/google: lúc build, Google Fonts thỉnh thoảng trả
 // đường dẫn file không có đuôi .woff2 → next/font báo lỗi và build trên Railway hỏng (2026-11-19). File lấy từ
-// @fontsource-variable/inter 5.3.0 (bản biến thiên độ đậm), chia 3 phần theo bảng mã như Google: trình duyệt chỉ tải
+// @fontsource-variable/inter 5.3.0 (bản biến thiên, cắt còn độ đậm 400–600 bằng fontTools varLib.instancer), chia 3 phần theo bảng mã như Google: trình duyệt chỉ tải
 // phần có ký tự trên trang. Mỗi phần là một họ font riêng (next/font/local không cho unicode-range theo từng file),
 // xếp nối nhau trong --font-sans (globals.css): tiếng Việt → latin-ext → latin. Chỉ phần latin (đứng cuối) có font
 // dự phòng chỉnh cỡ (giảm xô chữ khi font tải xong); hai phần kia không có, nếu không chữ có dấu sẽ rơi vào font
 // dự phòng đó trước khi tới phần Inter chứa nó.
 const interVi = localFont({
   src: './fonts/inter-vietnamese.woff2',
-  weight: '100 900',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-inter-vi',
   adjustFontFallback: false,
@@ -38,7 +38,7 @@ const interVi = localFont({
 });
 const interLatinExt = localFont({
   src: './fonts/inter-latin-ext.woff2',
-  weight: '100 900',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-inter-latin-ext',
   adjustFontFallback: false,
@@ -53,7 +53,7 @@ const interLatinExt = localFont({
 });
 const interLatin = localFont({
   src: './fonts/inter-latin.woff2',
-  weight: '100 900',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-inter-latin',
   declarations: [
@@ -110,7 +110,8 @@ const CONSENT_BOOTSTRAP =
 export default async function RootLayout({ children }) {
   // Lỗi API thì ném lỗi (không nuốt thành danh mục rỗng): trang ISR đang có bản cũ được giữ nguyên thay vì bị cache
   // lại thành bản thiếu menu tỉnh/thành.
-  const provinces = await getProvinces();
+  // 24 giờ như trang DN: layout chỉ cần tên/slug tỉnh cho menu; số DN mỗi tỉnh ở trang chủ lấy riêng (1 giờ).
+  const provinces = await getProvinces({ revalidate: 86400 });
   return (
     // suppressHydrationWarning: thuộc tính data-consent do script trên gắn trước khi React hydrate.
     <html lang="vi" className={fontVars} suppressHydrationWarning>

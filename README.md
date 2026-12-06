@@ -132,6 +132,15 @@ Yêu cầu với API Go (xem `scripts/mock-api-server.mjs`):
 
 - Bật CORS cho domain web (trình duyệt gọi thẳng `/v1/suggest`, `/v1/phone-unlocks*`, `/v1/update-requests`), cho phép header `Content-Type`, expose `Retry-After`.
 - Bản staging nên hỗ trợ header `X-Mock-Scenario: 429|410|500` để QA ép nhánh lỗi; web gửi header này khi build với `NEXT_PUBLIC_MOCK_SCENARIOS=1`. Production **không** đặt biến này.
+- **Bảo mật phía API** (rà soát 06/12/2026, `.design/review-1206/security.md`; mock trong app chỉ làm được một phần):
+  - `POST /v1/phone-unlocks/{id}/complete`: máy chủ phải tự xác minh quảng cáo đã xem xong (vd. Google Ad Manager
+    server-side verification); hiện chỉ cần token Turnstile + `ad_result` do trình duyệt tự khai là lấy được số.
+  - Kiểm token Turnstile ở máy chủ cho mở SĐT và `POST /v1/update-requests` (kiểm cả `hostname`), kiểm loại và dung lượng
+    tệp đính kèm (PDF/ảnh ≤ 5 MB) theo nội dung tệp, không chỉ theo `Content-Type`.
+  - Giới hạn tần suất `/v1/suggest` theo IP: tìm theo SĐT đủ số cho biết số đó của DN nào (tra ngược).
+  - Giới hạn kích thước body mọi endpoint POST.
+  - Trả `409` khi DN không có / đã ẩn SĐT, `404` khi DN không còn: giao diện hiện «Doanh nghiệp đã yêu cầu ẩn» /
+    «Chưa có thông tin» thay vì nút «Thử lại».
 
 ### Đề xuất API tìm kiếm (gửi team Go)
 
@@ -159,8 +168,10 @@ number}` (tính sau bộ lọc tỉnh/tình trạng/ngành, trước `field`).
   cùng một trường; khớp tên DN xếp trên khớp người đại diện khi điểm bằng nhau; bỏ qua cụm chữ chung
   («công ty», «TNHH», «cổ phần»…). Gợi ý (đang gõ) cho khớp phần đầu từ cuối; trang kết quả có kết quả
   khớp nguyên chữ thì bỏ kết quả chỉ khớp phần đầu.
-- **Bắt buộc:** không tìm theo SĐT của DN đã ẩn hoặc không công khai SĐT; cần tối thiểu 6 số mới tìm
-  theo SĐT; không bao giờ trả SĐT trong kết quả tìm.
+- **Bắt buộc:** không tìm theo SĐT của DN đã ẩn hoặc không công khai SĐT; chỉ tìm theo SĐT khi gõ đủ số (không khớp
+  một phần, chống dò số); không bao giờ trả SĐT trong kết quả tìm.
+- Từ khoá 10 số có thể là MST hoặc SĐT di động: ô tìm vào thẳng trang DN khi gợi ý có đúng MST đó, còn lại sang
+  `/tim-kiem?q=`; trang này tra `GET /v1/companies/{mst}` trước, có DN thì chuyển sang trang DN, không thì tìm như SĐT.
 - Gợi ý < 150 ms trên ~1 triệu DN, có bỏ dấu tiếng Việt và chịu gõ sai → nên dùng Meilisearch / Typesense,
   hoặc Postgres `unaccent` + `pg_trgm`.
 
@@ -213,6 +224,11 @@ Nội dung hỗ trợ `## ` / `### ` tiêu đề mục, đoạn văn, danh sách
 là đường dẫn bài; file bắt đầu bằng `_` là bản nháp. Trang có JSON-LD Article, canonical, mục lục (≥ 3 mục), có trong
 `/sitemaps/pages.xml`; trang chủ hiện 3 bài mới nhất. Mã: `lib/articles.js`, `components/ArticleBody.jsx`, `app/tin-tuc/`.
 
+**Đăng đều đặn:** viết trước nhiều bài, đặt `date` là ngày muốn đăng (bài ẩn tới đúng ngày, giờ Việt Nam, rồi tự hiện
+trong vòng một giờ; trang chủ, `/tin-tuc`, sitemap tự cập nhật). Nhịp hiện tại: **2 bài/tuần, thứ Hai và thứ Năm**.
+`npm run articles` in lịch: bài đã đăng, bài hẹn giờ, nháp, và cảnh báo khi 7 ngày tới chưa có bài nào. Bài viết về thuế,
+pháp lý nên được kế toán BeePro duyệt trước khi đẩy lên.
+
 ## Google Search Console, Bing
 
 Xác minh bằng thẻ HTML: đặt `GOOGLE_SITE_VERIFICATION` (mã trong `content="…"` Google đưa) và/hoặc `BING_SITE_VERIFICATION`
@@ -221,13 +237,13 @@ Search Console.
 
 ## Đã làm theo spec
 
-- **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (máy tính trùng khít ô nhập của ô tìm lớn trang chủ; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
+- **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (gọn hơn ô tìm lớn trang chủ từ khi thu thấp header 01/12/2026; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
 - **Thương hiệu BeePro** (chủ dự án chốt 29/11/2026: trang là một sản phẩm của BeePro). Logo là ảnh cắt từ file gốc của bộ
   nhận diện (`components/brand/`, `components/Logo.jsx`) — không vẽ lại, chỉ đặt trên nền trắng/kem. Thông tin pháp nhân,
   hotline: `BEEPRO` trong `lib/site.js`. Tên site mặc định `BeePro` (`NEXT_PUBLIC_SITE_NAME`). Favicon `app/icon.svg`.
-- **Giao diện «BeePro»** (spec không quy định bảng màu; nghiên cứu + bản mẫu: `.design/beepro/`): vàng `#FEBA0F` cho mảng lớn
+- **Giao diện «BeePro»** (spec không quy định bảng màu; theo BrandGuidelines.pdf của BeePro): vàng `#FEBA0F` cho mảng lớn
   (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
-  `#2B2B2B`, nền kem ấm, một font Montserrat với 2 độ đậm 500/700 (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
+  `#2B2B2B`, nền kem ấm, một font Inter với 2 độ đậm 400/600 (đổi từ Montserrat 03/12/2026, spec 7.2) (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
   là than (trắng trên vàng chỉ 1,7:1); link chữ than, không gạch chân, rê chuột nền vàng nhạt (`.lnk`; chủ dự án 29/11/2026 — không còn xanh dương), vàng không bao giờ là màu chữ; bảng và danh sách luôn trên nền trắng.
   - Header: hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn); bỏ thanh than trên cùng 01/12/2026. Trang chủ:
     dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
@@ -262,7 +278,10 @@ Search Console.
   - JSON-LD Organization (không có telephone) và BreadcrumbList.
   - Sitemap index (50.000 URL mỗi file), robots.txt.
 - **Bảo mật:** CSP, `nosniff`, `Referrer-Policy`. `dangerouslySetInnerHTML` chỉ dùng cho JSON-LD và một đoạn script hằng số trong `app/layout.js` (đọc lựa chọn cookie để ẩn banner trước lần vẽ đầu), không bao giờ với dữ liệu từ API.
-- **Analytics:** GA4 chỉ nạp khi có `NEXT_PUBLIC_GA_ID` **và** người dùng đồng ý cookie thống kê, tải sau khi trang hiển thị; rút lại đồng ý thì tắt gửi. Đủ 11 sự kiện mục 8.1, có test e2e kiểm tham số và không chứa SĐT/email.
+- **Analytics:** GA4 chỉ nạp khi có `NEXT_PUBLIC_GA_ID` **và** người dùng đồng ý cookie thống kê, tải sau khi trang hiển thị; rút lại đồng ý thì tắt gửi.
+  `page_view` gửi tay mỗi lần đổi trang (`components/Analytics.jsx`) với URL đã che tham số giống SĐT/email (`?q=redacted`).
+  Trong GA4 nên tắt «Đo lường nâng cao → Lượt xem trang → Thay đổi trang dựa trên sự kiện lịch sử trình duyệt» để không
+  đếm trùng và không có `page_view` mang URL chưa che. Đủ 11 sự kiện mục 8.1, có test e2e kiểm tham số và không chứa SĐT/email.
 - **Trợ năng:**
   - Ô tìm kiếm theo mẫu combobox; modal giữ focus, đóng bằng Esc, có `aria-modal`.
   - Vùng bấm ≥ 44px, viền focus rõ. Không có thanh cuộn ngang ở 360px.
@@ -271,7 +290,8 @@ Search Console.
 
 - [ ] Nối API Go thật
 - [ ] Google Ad Manager: code xong và đã chạy thử với ad unit thử nghiệm (video có thưởng, banner, `/ads.txt`, CSP). Cần owner mở tài khoản, tạo ad unit, đưa `NEXT_PUBLIC_GPT_AD_UNIT_PATH`, `NEXT_PUBLIC_GPT_BANNER_PATH`, `GOOGLE_AD_PUBLISHER_ID`.
-- [ ] Cloudflare Turnstile: `lib/turnstile.js` đang trả token giả
+- [x] Cloudflare Turnstile: chạy thật trên Railway (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`), máy chủ kiểm
+      token ở `lib/turnstile-verify.js`. Không đặt cả hai (dev) → token giả; có site key mà thiếu secret → từ chối mọi token.
 - [x] GA4: đang chạy (03/12/2026) — thuộc tính «BeePro tra cứu doanh nghiệp», luồng «Website BeePro», `NEXT_PUBLIC_GA_ID=G-BSE1T0GSX3` trên Railway; chỉ gửi sau khi người dùng đồng ý cookie thống kê.
 - [ ] Google Search Console: tệp xác minh `public/googlee1c78c3042645cf0.html` đã lên web (03/12/2026). Còn: bấm «Xác minh» trong Search Console, rồi gửi `sitemap.xml`.
 - [ ] Nội dung chính thức của các trang tĩnh (owner gửi, luật sư duyệt)
@@ -311,7 +331,9 @@ Các lệch trước đây (308 thay 301, trang danh sách không ISR, `?page=99
    cầu chủ dự án để chống crawl. Trang bị `noindex`, bỏ khỏi sitemap, chặn trong robots.txt; không còn ISR dùng chung
    cho mọi người (mỗi lượt xem đi qua kiểm vé).
 6. **Giới hạn 25 trang mỗi danh sách, đếm lượt xem theo IP** (spec chỉ nói phân trang số): chống crawl theo yêu cầu chủ dự án.
-7. **Quy trình:** spec yêu cầu pull request < 400 dòng kèm ảnh chụp; mockup này đang là các commit trên `main`.
+7. **Quy trình:** spec yêu cầu pull request < 400 dòng kèm ảnh chụp; mockup này đang là các commit trên nhánh làm việc,
+   đẩy thẳng lên repo deploy.
+8. **Khối «DN cùng ngành» hiện 5 dòng** (spec 3.4: 10) kèm link xem thêm sang trang ngành × tỉnh: theo chủ dự án.
 
 ## Câu hỏi mở cho owner (spec mục 9.4, cộng thêm)
 

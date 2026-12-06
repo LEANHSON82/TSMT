@@ -60,7 +60,7 @@ export default function PhoneReveal({ mst, hasPhone, phoneHidden, masked, indent
 }
 
 function PhoneUnlocker({ mst, masked, indent }) {
-  const { state, phone, retryAt, start, confirm, cancel, retry } = usePhoneUnlock(mst);
+  const { state, phone, error, retryAt, start, confirm, cancel, retry } = usePhoneUnlock(mst);
   const minutesLeft = useMinutesLeft(state === 'rate_limited' ? retryAt : null);
   const confirmBtnRef = useRef(null);
   // Đã bấm «Xem số điện thoại» ít nhất một lần → giữ lớp quảng cáo trong trang.
@@ -73,7 +73,8 @@ function PhoneUnlocker({ mst, masked, indent }) {
   // không chạy khi số được khôi phục từ sessionStorage.
   const playedRef = useRef(false);
   useEffect(() => {
-    if (['confirm', 'loading', 'ad', 'fetching', 'error'].includes(state)) playedRef.current = true;
+    if (['confirm', 'loading', 'ad', 'fetching', 'verify', 'error'].includes(state))
+      playedRef.current = true;
   }, [state]);
 
   useEffect(() => {
@@ -171,7 +172,16 @@ function PhoneUnlocker({ mst, masked, indent }) {
     );
   }
 
-  const busy = ['loading', 'ad', 'fetching'].includes(state);
+  // API báo không có / đã ẩn số (DN vừa đổi sau khi trang được cache) → hiện như trang mới, không còn nút.
+  if (state === 'unavailable') {
+    return (
+      <span className={`block text-ink-2 ${indent}`} role="status">
+        {error?.code === 'no_phone' ? M.phone.hidden : M.phone.noPhone}
+      </span>
+    );
+  }
+
+  const busy = ['loading', 'ad', 'fetching', 'verify'].includes(state);
   const locked = state === 'rate_limited';
 
   // Một nút + một dòng chữ nhỏ đổi theo trạng thái (spec mục 4.2), không hiện khung thông báo riêng:
@@ -185,6 +195,10 @@ function PhoneUnlocker({ mst, masked, indent }) {
   if (busy) {
     label = M.phone.loading;
     icon = <Spinner />;
+    if (state === 'verify') {
+      note = M.phone.tick;
+      noteTone = 'text-warn';
+    }
   } else if (state === 'closed') {
     label = M.phone.watchAgain;
     onClick = retry;
@@ -269,7 +283,7 @@ function PhoneUnlocker({ mst, masked, indent }) {
               <button
                 type="button"
                 onClick={cancel}
-                className="h-11 rounded-md bg-page px-4 text-body font-semibold text-brand hover:bg-line-soft"
+                className="h-11 rounded-md border border-brand bg-white px-4 text-body font-semibold text-brand hover:bg-line-soft"
               >
                 {M.phone.confirmCancel}
               </button>

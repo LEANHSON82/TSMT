@@ -103,6 +103,19 @@ test('nhập MST hợp lệ vào ô tìm → vào thẳng trang DN', async ({ pa
   );
 });
 
+test('SĐT di động 10 số (cùng dạng MST) → trang kết quả tìm, không 404; MST gõ thẳng URL kết quả → trang DN', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const box = page.getByRole('combobox', { name: 'Tìm doanh nghiệp' });
+  await box.fill('0901616218');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/tim-kiem\?q=0901616218/);
+  await expect(page.getByRole('link', { name: /PHẦN MỀM SÔNG HỒNG/i }).first()).toBeVisible();
+  await page.goto('/tim-kiem?q=0319786701');
+  await expect(page).toHaveURL(new RegExp(`${DETAIL}$`));
+});
+
 test('gợi ý khi gõ (tối đa 8), dùng phím ↓ Enter', async ({ page }) => {
   await page.goto('/');
   const box = page.getByRole('combobox', { name: 'Tìm doanh nghiệp' });

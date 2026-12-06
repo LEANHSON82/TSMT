@@ -19,6 +19,12 @@ describe('articles', () => {
     expect(getArticle('khong-co-bai-nay')).toBeNull();
   });
 
+  it('bài hẹn giờ (date tương lai) chưa hiện', async () => {
+    const { todayVN } = await import('../../lib/filters.js');
+    const today = todayVN();
+    for (const a of getArticles()) expect(a.date <= today).toBe(true);
+  });
+
   it('tách khối: tiêu đề, đoạn, danh sách', () => {
     const blocks = parseBlocks('## Mục 1\n\nDòng một\ndòng hai\n\n- a\n- b\n\n1. x\n2. y\n### Nhỏ');
     expect(blocks).toEqual([

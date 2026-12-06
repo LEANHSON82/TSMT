@@ -77,6 +77,17 @@ describe('đếm lượt xem danh sách theo IP', () => {
     expect(countListView('', now).count).toBe(0);
   });
 
+  it('tải lại đúng URL vừa xem trong 60 giây không tính thêm lượt', () => {
+    const now = Date.now() + 10 * THROTTLE_WINDOW_MS;
+    const ip = '3.3.3.3';
+    expect(countListView(ip, now, '/tim-kiem?q=a').count).toBe(1);
+    const again = countListView(ip, now + 1000, '/tim-kiem?q=a');
+    expect(again).toMatchObject({ count: 1, repeat: true });
+    expect(countListView(ip, now + 2000, '/tim-kiem?q=b').count).toBe(2);
+    expect(countListView(ip, now + 3000, '/tim-kiem?q=a').count).toBe(3);
+    expect(countListView(ip, now + 3000 + 61000, '/tim-kiem?q=a').count).toBe(4);
+  });
+
   it('trang danh sách và trang có cổng quảng cáo', () => {
     expect(isGatedPath('/doanh-nghiep-moi-thanh-lap')).toBe(true);
     expect(isGatedPath('/tinh/ha-noi')).toBe(false);

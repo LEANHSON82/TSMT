@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeParams } from '@/lib/analytics';
+import { cleanLocation, sanitizeParams } from '@/lib/analytics';
 
 describe('sanitizeParams', () => {
   it('bỏ giá trị giống SĐT hoặc email', () => {
@@ -13,5 +13,19 @@ describe('sanitizeParams', () => {
       mst: '0319786701',
       ad_type: 'mock',
     });
+  });
+});
+
+describe('cleanLocation', () => {
+  it('che SĐT/email trong tham số, giữ đường dẫn MST', () => {
+    expect(cleanLocation('https://x.vn/tim-kiem?q=0912+345+678&tinh=ha-noi#a')).toBe(
+      'https://x.vn/tim-kiem?q=redacted&tinh=ha-noi',
+    );
+    expect(cleanLocation('https://x.vn/tim-kiem?q=a%40b.vn')).toBe(
+      'https://x.vn/tim-kiem?q=redacted',
+    );
+    expect(cleanLocation('https://x.vn/0319786701-cong-ty')).toBe(
+      'https://x.vn/0319786701-cong-ty',
+    );
   });
 });

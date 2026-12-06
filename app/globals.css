@@ -1081,10 +1081,26 @@ li.related-row:hover .lnk {
 }
 .article-body h2 {
   margin-top: 2.25rem;
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  /* Theo thang chữ (--text-h2-m / --text-h2): nhỏ hơn H1 của bài (20 / 24px), điện thoại không còn bằng H1. */
+  font-size: var(--text-h2-m);
+  line-height: var(--text-h2-m--line-height);
   font-weight: 600;
   scroll-margin-top: 96px;
+}
+@media (min-width: 768px) {
+  .article-body h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+}
+/* Link trong bài: chữ đậm thôi thì lẫn với **chữ nhấn** (cũng đậm, cùng màu) → thêm nền vàng nhạt cố định,
+   vẫn không gạch chân (quy tắc link BeePro); rê chuột đậm hơn. */
+.article-body a:not([class]) {
+  background-color: var(--color-sun-soft);
+  padding: 0 2px;
+}
+.article-body a:not([class]):hover {
+  background-color: var(--color-sun-line);
 }
 .article-body h3 {
   margin-top: 1.75rem;

@@ -293,13 +293,17 @@ export default function SearchBox({
     }
     leave();
     rememberQuery(q);
+    // MST hợp lệ có trong gợi ý → vào thẳng trang DN (spec 3.1). Không có (gợi ý chưa về, hoặc là SĐT di động 10 số
+    // cùng dạng MST) → trang kết quả: MST có DN thì trang đó chuyển thẳng sang trang DN, không thì tìm như SĐT.
     if (isValidMst(q)) {
       const mst = normalizeMst(q);
       const match = items.find((i) => i.mst === mst);
-      track('search', { query_type: 'mst', result_count: match ? 1 : undefined });
-      startNavigation();
-      router.push(match ? companyPath(match) : `/${mst}`);
-      return;
+      if (match) {
+        track('search', { query_type: 'mst', result_count: 1 });
+        startNavigation();
+        router.push(companyPath(match));
+        return;
+      }
     }
     // Trang kết quả gửi sự kiện search (kèm số kết quả) khi thấy dấu này — chỉ lượt bấm Tìm thật mới tính.
     safeSession.set(SEARCH_PENDING_KEY, q);

@@ -33,8 +33,11 @@ async function resolve(params) {
   const parsed = parseMstSlug(mstSlug);
   if (!parsed) notFound();
   const company = await loadCompany(parsed.mst);
-  if (!company) notFound();
-  return { parsed, company };
+  if (company) return { parsed, company };
+  // Không có chi nhánh này → thử đọc là DN có slug bắt đầu bằng 3 chữ số (lib/mst.js).
+  const alt = parsed.alt && (await loadCompany(parsed.alt.mst));
+  if (alt && (alt.slug || '') === parsed.alt.slug) return { parsed: parsed.alt, company: alt };
+  notFound();
 }
 
 /** <title>: «{Tên DN} - MST {mst} | [TênSite]», tối đa 65 ký tự (spec 7.1). */
@@ -74,7 +77,7 @@ export async function generateMetadata({ params }) {
 export default async function CompanyPage({ params }) {
   const { parsed, company: c } = await resolve(params);
   const canonical = companyPath(c);
-  if (parsed.slug !== c.slug) permanentRedirect(canonical);
+  if (parsed.slug !== (c.slug || '')) permanentRedirect(canonical);
 
   const [related, parent] = await Promise.all([
     getRelatedCompanies(c.mst, 10),

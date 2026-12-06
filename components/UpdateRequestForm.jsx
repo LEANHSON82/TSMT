@@ -8,7 +8,6 @@ import { submitUpdateRequest } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { isValidMst, normalizeMst } from '@/lib/mst';
 import { M } from '@/lib/messages';
-import { getTurnstileToken } from '@/lib/turnstile';
 import { IconAlert, IconCheckCircle, IconFile, IconUpload } from './Icons';
 import CopyButton from './CopyButton';
 
@@ -97,6 +96,8 @@ export default function UpdateRequestForm({ initialMst = '', initialCompany = nu
   // Gửi xong: focus vào màn cảm ơn (form đã biến mất, không để focus rơi về <body>).
   const doneRef = useRef(null);
   const [serverError, setServerError] = useState('');
+  // Cloudflare hiện ô «Xác minh bạn là con người» → nhắc bấm (không để nút «Đang gửi…» im lặng tới 2 phút).
+  const [needTick, setNeedTick] = useState(false);
   const [done, setDone] = useState(null);
   useEffect(() => {
     if (done) doneRef.current?.focus();
@@ -159,7 +160,13 @@ export default function UpdateRequestForm({ initialMst = '', initialCompany = nu
       fd.set('email', values.email.trim());
       fd.set('content', values.content.trim());
       if (file) fd.set('attachment', file);
-      fd.set('turnstile_token', await getTurnstileToken());
+      const { getTurnstileToken } = await import('@/lib/turnstile');
+      fd.set(
+        'turnstile_token',
+        await getTurnstileToken({ onInteractive: () => setNeedTick(true) }).finally(() =>
+          setNeedTick(false),
+        ),
+      );
       const res = await submitUpdateRequest(fd);
       track('update_request_submit', { request_type: values.request_type });
       setDone(res.request_code);
@@ -431,6 +438,11 @@ export default function UpdateRequestForm({ initialMst = '', initialCompany = nu
         )}
         {submitting ? M.updateRequest.submitting : M.updateRequest.submit}
       </button>
+      {needTick && (
+        <p role="status" className="text-sm text-warn">
+          {M.updateRequest.tick}
+        </p>
+      )}
     </form>
   );
 }

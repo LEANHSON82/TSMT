@@ -7,7 +7,6 @@
 //       'rail' → 300×600 (hoặc 300×250); 'fallback' → 336×280 hoặc 300×250 (modal quảng cáo dự phòng).
 import { useEffect, useRef } from 'react';
 import { AD_PROVIDER, renderBanner } from '@/lib/ads';
-import { bannerGate } from '@/lib/ads/gpt-loader';
 
 function pickSizes(size, el) {
   // Cột phải: ưu tiên 300×600, nhận thêm 300×250 để luôn có quảng cáo (tăng tỉ lệ lấp đầy). Cùng rộng 300px nên
@@ -64,7 +63,8 @@ export default function AdUnit({ slotId, size = 'inline', className = '', ...res
       );
       io.observe(el);
     };
-    bannerGate().then(observe);
+    // Nạp gpt-loader lúc cần: chỉ khi dùng GPT (không nằm trong JS tải lần đầu khi chạy mock / dự phòng).
+    import('@/lib/ads/gpt-loader').then((m) => m.bannerGate()).then(observe);
     return () => {
       cancelled = true;
       io?.disconnect();

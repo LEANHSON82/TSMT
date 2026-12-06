@@ -40,6 +40,23 @@ test('chưa có vé: từ trang 2 HTML chỉ có màn hình cổng, không có d
   expect(await forged.text()).toContain(BUTTON);
 });
 
+test('tham số lặp / sai dạng → 301 về URL chuẩn, không lách được cổng (?page=1&page=2)', async ({
+  request,
+}) => {
+  const cases = [
+    [`${PAGE}?page=1&page=2`, `${PAGE}?page=1`],
+    [`${PAGE}?page=02`, `${PAGE}?page=2`],
+    [`${PAGE}?page=abc`, PAGE],
+    ['/tinh/ha-noi?page=2&page=3', '/tinh/ha-noi?page=2'],
+  ];
+  for (const [from, to] of cases) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(301);
+    const loc = new URL(res.headers().location, 'http://x');
+    expect(loc.pathname + loc.search, from).toBe(to);
+  }
+});
+
 test('API cấp vé: thiếu kết quả quảng cáo 400, thiếu token Turnstile 403', async ({ request }) => {
   const bad = await request.post('/api/list-pass', { data: { turnstile_token: 'x' } });
   expect(bad.status()).toBe(400);
@@ -52,8 +69,9 @@ test('có vé: thấy danh sách; mỗi vé xem tối đa 40 trang rồi quay l�
   const first = await request.get(GATED);
   expect(first.headers()['cache-control']).toContain('private');
   expect(await first.text()).toContain('<article');
-  for (let i = 1; i < 40; i++) expect((await request.get(GATED)).status()).toBe(200);
-  const over = await (await request.get(GATED)).text();
+  // Mỗi lượt một URL khác (tải lại đúng URL vừa xem trong 60 giây không trừ vé — lib/list-gate.js).
+  for (let i = 1; i < 40; i++) expect((await request.get(`${GATED}&r=${i}`)).status()).toBe(200);
+  const over = await (await request.get(`${GATED}&r=over`)).text();
   expect(over).not.toContain('<article');
   expect(over).toContain('Bạn đã xem hết 40 trang');
 });
@@ -126,7 +144,7 @@ test('xem quá 20 trang danh sách trong 10 phút → phải xác minh; xác min
 
 test('trình duyệt: bấm «Xác minh để xem tiếp» → thấy lại danh sách', async ({ page, request }) => {
   await acceptCookies(page);
-  for (let i = 0; i < 20; i++) await request.get('/tinh/ha-noi');
+  for (let i = 0; i < 20; i++) await request.get(`/tinh/ha-noi?r=${i}`);
   await page.goto('/tinh/ha-noi');
   await expect(page.locator('article')).toHaveCount(0);
   await page.getByRole('button', { name: 'Xác minh để xem tiếp' }).click();
@@ -168,12 +186,21 @@ test('xem trang DN, trang chủ, rê chuột gợi ý không bị đếm lượt
   }
 });
 
+test('tải lại đúng trang vừa xem (F5, Back/Forward) không bị tính thêm lượt', async ({
+  request,
+}) => {
+  for (let i = 0; i < 30; i++) {
+    const html = await (await request.get('/tinh/ha-noi')).text();
+    expect(isList(html), `lượt ${i + 1}`).toBe(true);
+  }
+});
+
 test('quá 150 trang trong 10 phút → 429 «Tạm dừng xem danh sách», có vé cũng vậy', async ({
   request,
 }) => {
   await request.post('/api/list-pass', { data: { mode: 'human', turnstile_token: 'e2e' } });
   let res;
-  for (let i = 0; i < 151; i++) res = await request.get('/tinh/ha-noi');
+  for (let i = 0; i < 151; i++) res = await request.get(`/tinh/ha-noi?r=${i}`);
   expect(res.status()).toBe(429);
   expect(Number(res.headers()['retry-after'])).toBeGreaterThan(0);
   const html = await res.text();

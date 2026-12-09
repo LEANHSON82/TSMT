@@ -15,7 +15,7 @@ import StatusBadge from '@/components/StatusBadge';
 import TrackOnMount from '@/components/TrackOnMount';
 import { IconAlert } from '@/components/Icons';
 import { getCompany, getRelatedCompanies } from '@/lib/api';
-import { areaAddress, formatDate, formatDateTime, truncate } from '@/lib/format';
+import { areaAddress, formatDate, formatDateTime, invoiceText, truncate } from '@/lib/format';
 import { M } from '@/lib/messages';
 import { companyPath, parseMstSlug } from '@/lib/mst';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
@@ -196,6 +196,13 @@ export default async function CompanyPage({ params }) {
                 </span>
               )}
             </p>
+            {/* Tên + MST + địa chỉ một lần bấm, dán thẳng vào phần mềm hoá đơn (việc kế toán tra MST hay làm nhất). */}
+            <CopyButton
+              text={invoiceText(c)}
+              label={M.company.copyInvoice}
+              variant="outline"
+              className="mt-3"
+            />
           </div>
           <h2 id="info-title" className="sr-only">
             {M.company.info}

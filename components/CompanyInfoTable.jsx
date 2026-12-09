@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatDate, formatMoney, formatMoneyWords } from '@/lib/format';
+import { formatDate, formatMoney, formatMoneyWords, isPostMergerAddress } from '@/lib/format';
 import { M } from '@/lib/messages';
 import CopyButton from './CopyButton';
 import PhoneReveal from './PhoneReveal';
@@ -86,7 +86,6 @@ export default function CompanyInfoTable({ company: c, parent }) {
         <Row
           icon={IconMapPin}
           label={M.company.address}
-
           action={
             // Sao chép nhanh địa chỉ (dán vào hoá đơn, hợp đồng) + mở bản đồ.
             <>
@@ -104,6 +103,10 @@ export default function CompanyInfoTable({ company: c, parent }) {
           }
         >
           {c.address}
+          {/* Địa chỉ đã theo phường/xã, tỉnh mới (01/07/2025) → ghi rõ, người đọc khỏi đối chiếu địa chỉ cũ. */}
+          {isPostMergerAddress(c.address, c.province?.name) && (
+            <span className="text-sm whitespace-nowrap text-muted"> ({M.company.afterMerger})</span>
+          )}
         </Row>
       )}
 

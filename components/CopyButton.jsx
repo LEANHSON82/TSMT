@@ -33,7 +33,8 @@ const TEXT_CLS =
 
 /** Nút sao chép; báo «Đã sao chép» qua aria-live.
  *  variant="icon" (mặc định): nút vuông 44px chỉ có icon.
- *  variant="text": icon + chữ «Sao chép» → «Đã sao chép» (bảng thông tin DN, kiểu A). */
+ *  variant="text": icon + chữ «Sao chép» → «Đã sao chép» (bảng thông tin DN, kiểu A).
+ *  variant="outline": nút viền, chữ = label → «Đã sao chép». */
 export default function CopyButton({ text, label, onCopied, variant = 'icon', className = '' }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -48,6 +49,27 @@ export default function CopyButton({ text, label, onCopied, variant = 'icon', cl
       onCopied?.();
     }
   };
+
+  if (variant === 'outline') {
+    // Nút viền có chữ riêng (label hiện ra luôn), ví dụ «Sao chép thông tin xuất hoá đơn» trên trang DN.
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand hover:border-brand ${className}`}
+      >
+        {copied ? (
+          <IconCheck size={18} className="motion-pop flex-none text-ok" />
+        ) : (
+          <IconCopy size={18} className="flex-none" />
+        )}
+        <span>{copied ? M.company.copied : label}</span>
+        <span aria-live="polite" className="sr-only">
+          {copied ? M.company.copied : ''}
+        </span>
+      </button>
+    );
+  }
 
   if (variant === 'text') {
     return (

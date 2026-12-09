@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDate,
+  invoiceText,
+  isPostMergerAddress,
   formatDateTime,
   formatMoney,
   formatMoneyWords,
@@ -52,5 +54,43 @@ describe('format', () => {
   it('truncate', () => {
     expect(truncate('abcdef', 4)).toBe('abc…');
     expect(truncate('abc', 4)).toBe('abc');
+  });
+});
+
+describe('isPostMergerAddress', () => {
+  it('phường/xã ngay trước tỉnh mới, không còn cấp huyện → true', () => {
+    expect(
+      isPostMergerAddress(
+        'Số 261 Đường Hai Bà Trưng, Phường Tân An, Tỉnh Khánh Hòa, Việt Nam',
+        'Khánh Hoà',
+      ),
+    ).toBe(true);
+    expect(
+      isPostMergerAddress(
+        '12 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh, Việt Nam',
+        'TP Hồ Chí Minh',
+      ),
+    ).toBe(true);
+  });
+  it('còn quận/huyện, tỉnh cũ, thiếu tỉnh danh mục → false', () => {
+    expect(
+      isPostMergerAddress('Số 5, Phường Bến Nghé, Quận 1, TP Hồ Chí Minh', 'TP Hồ Chí Minh'),
+    ).toBe(false);
+    expect(isPostMergerAddress('Số 5, Phường Phú Cường, Tỉnh Bình Dương', 'TP Hồ Chí Minh')).toBe(
+      false,
+    );
+    expect(isPostMergerAddress('Số 5, Phường Tân An, Tỉnh Khánh Hòa', undefined)).toBe(false);
+    expect(isPostMergerAddress('', 'Hà Nội')).toBe(false);
+  });
+});
+
+describe('invoiceText', () => {
+  it('tên, MST, địa chỉ mỗi thứ một dòng; không có địa chỉ thì bỏ dòng', () => {
+    expect(invoiceText({ name: 'CÔNG TY A', mst: '0101234567', address: 'Số 1, Hà Nội' })).toBe(
+      'Tên đơn vị: CÔNG TY A\nMã số thuế: 0101234567\nĐịa chỉ: Số 1, Hà Nội',
+    );
+    expect(invoiceText({ name: 'CÔNG TY A', mst: '0101234567' })).toBe(
+      'Tên đơn vị: CÔNG TY A\nMã số thuế: 0101234567',
+    );
   });
 });

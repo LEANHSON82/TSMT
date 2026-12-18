@@ -19,13 +19,18 @@
     "test:e2e": "playwright test",
     "test:e2e:api": "E2E_API=1 playwright test",
     "mock:api": "node scripts/mock-api-server.mjs",
-    "articles": "node scripts/articles-status.mjs"
+    "articles": "node scripts/articles-status.mjs",
+    "token": "node scripts/luu-token.mjs"
   },
   "dependencies": {
     "next": "^15.5.29",
+    "pngjs": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "read-excel-file": "^9.3.27",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "write-excel-file": "^4.1.13"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -39,6 +44,17 @@
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "archiver-node": {
+      "minimatch": "^11.0.8"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
+    }
   },
   "imports": {
     "#mock-fetch": {

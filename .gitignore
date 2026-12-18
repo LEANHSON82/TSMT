@@ -5,8 +5,10 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
-.env
-.env*.local
+.env*
+!.env.example
+.data/
+*.ket-qua.csv
 *.log
 .DS_Store
 next-env.d.ts

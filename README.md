@@ -44,6 +44,48 @@ khẩu.
 - `robots.txt` không `Disallow`: chặn crawl thì Google không thấy `noindex`, trang đã lập chỉ mục sẽ nằm lại lâu hơn.
 - **Khi deploy: đặt `SITE_PASSWORD` trên Railway trước khi đẩy code.**
 
+## Kiểm tra MST hàng loạt (/kiem-tra-mst)
+
+Dán danh sách hoặc tải file `.xlsx`, `.csv`, `.txt` (đọc ngay trên trình duyệt, file không gửi lên máy chủ) → kiểm số thứ
+10, bỏ trùng → `POST /api/kiem-tra-mst` → bảng kết quả, dòng có vấn đề lên đầu → xuất Excel.
+
+- **Nguồn dữ liệu** (`TAX_SOURCE`), API công khai trong bản giao việc đã trả 404 từ 13/12/2026:
+  - `tracuunnt`: cổng tra cứu của Cục Thuế, dữ liệu thật, tự đọc captcha. Chạy nền, kết quả hiện dần.
+    Bản 14/12: 10 mã 141 giây (~14 giây/mã). Bản tối ưu 16/12 (giãn cách lần gửi form 2 giây, chờ 1,5 giây sau
+    khi lấy hình captcha, nghỉ ngắn khi 429, gửi lại đúng phiên captcha): 6 mã có thật + 1 mã không tồn tại
+    89,8 giây (~12,8 giây/mã; mã có thật nhanh nhất 1,8–2,4 giây, mã không tồn tại 10–18 giây). Cổng giới hạn
+    theo IP, một lần gửi form
+    cách nhau ít nhất ~2 giây, không cho nhiều phiên song song; chạy liên tiếp còn hay trả «sai mã» với captcha
+    đọc đúng hoặc 429. Dù captcha đúng 100%, 200 mã mỗi mã một lần gửi cũng mất tối thiểu ~7 phút → **không đạt
+    mốc 200 mã trong 15 giây, cũng không phải cách nhanh hơn cổng hoá đơn điện tử**. Một luồng, không proxy.
+    Chạy thử: `TAX_SOURCE=tracuunnt npm run dev`. **Chưa được duyệt để mở cho khách.**
+  - `gdt`: API cần đăng nhập của cổng hoá đơn điện tử (`GDT_TOKEN`). Cổng chỉ cho khoảng 20 lệnh mỗi 10 giây, hơn là
+    429, nên tra theo lô 100 mã một lệnh. Token sống 24 giờ; đặt `GDT_USERNAME` + `GDT_PASSWORD` (chỉ ở máy chủ,
+    không commit) rồi chạy `node scripts/luu-token.mjs` để tự đăng nhập, đọc captcha SVG và lưu token vào
+    `.data/gdt-token` + `.env.local`. Máy chủ đọc lại tệp token mỗi lần gọi nên cron chạy hằng ngày là đủ, không cần
+    khởi động lại web; gặp 401 thì tự đăng nhập lại nếu có tài khoản. Không tự lấy được token thì mã chưa có trong
+    cache báo «Chưa kiểm tra được».
+  - `mock`: dữ liệu giả lập, dev tự bật. Production để trống thì mọi mã báo «Chưa kiểm tra được».
+- Cache 24 giờ và hàng đợi nằm trong bộ nhớ, khởi động lại là mất. Cổng lỗi không bao giờ thành «không tồn tại».
+- Token mới được đọc động từ `.data/gdt-token`, không cần khởi động lại như trước; cache vẫn mất khi khởi động lại.
+- Loại hình cổng trả về không phải tổ chức (mã `0100`, `0110`), kể cả loại lạ, thì chỉ hiện tình trạng, không hiện tên.
+- Giới hạn 5 lần/giờ mỗi IP (đổi bằng `MST_CHECKS_PER_HOUR`), đếm trong bộ nhớ: khởi động lại hoặc chạy nhiều máy chủ
+  thì đếm riêng. Chưa có trần chung cho cả web.
+- **Production phải có `TURNSTILE_SECRET_KEY`**, thiếu thì mọi lượt kiểm tra bị từ chối. Chạy thử không có Turnstile:
+  `TURNSTILE_OFF=1`, không đặt khi mở cho khách.
+- **Kết quả nghiệm thu tuần 1 (17/12/2026):** file 200 MST thật trả đủ 200 dòng `found` trong **0,87 giây**
+  khi chưa có cache; đối chiếu 30 MST đủ các tình trạng với `tracuunnt` khớp **30/30**; **168 test pass**.
+
+| Tệp                       | Việc                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `lib/mst-file.js`         | đọc file, chọn cột MST (bảng kê có bên mua và bên bán thì lấy bên bán)       |
+| `lib/mst-list.js`         | tách mã, kiểm mã, gợi ý sửa                                                  |
+| `lib/tax-status.js`       | mã tình trạng → chữ, mức rủi ro, thứ tự; bỏ tên và địa chỉ của hộ kinh doanh |
+| `lib/tracuunnt-client.js` | gọi tracuunnt, đọc bảng kết quả (`tracuunnt-captcha.js` đọc captcha)         |
+| `lib/mst-jobs.js`         | hàng đợi chạy nền, cache                                                     |
+| `lib/gdt-client.js`       | gọi cổng hoá đơn điện tử                                                     |
+| `lib/mst-export.js`       | xuất `.xlsx`, mọi ô là chữ                                                   |
+
 ## Cấu trúc
 
 ```

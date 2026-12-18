@@ -1,6 +1,6 @@
 # BeePro - Tax Code Checker
 
-Internal BeePro tool for bulk-checking Vietnamese supplier tax codes (Next.js). Since 18/12/2026 the site has a single page: the tool at `/` (`/kiem-tra-mst` redirects 308 to `/`). Legacy lookup pages and their mock API were removed; old code lives in commit `fc71d1a`.
+Internal BeePro tool for bulk-checking Vietnamese supplier tax codes (Next.js). Since 18/12/2026 the site has a single page: the tool at `/` (`/kiem-tra-mst` redirects 308 to `/`). Legacy lookup pages and their mock API were removed; old code lives in commit `4db2433`.
 
 > Current state: site is password-locked, `noindex`, no sitemap, and no company data.
 

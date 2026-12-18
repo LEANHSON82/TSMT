@@ -316,7 +316,6 @@ export default async function SearchPage({ searchParams }) {
         }
         emptyActions={emptyActions}
         showTotal={!q && !f.hasFilter}
-        slotPrefix="search"
       />
     </>
   );

@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import AdSlot from '@/components/AdSlot';
 import ArticleList from '@/components/ArticleList';
 import { getArticles } from '@/lib/articles';
 import CompanyList from '@/components/CompanyList';
@@ -8,7 +7,6 @@ import MobileMore from '@/components/MobileMore';
 import JsonLd from '@/components/JsonLd';
 import SearchBox from '@/components/SearchBox';
 import { AdvancedSearchLink } from '@/components/HeaderBar';
-import SectionHeader from '@/components/SectionHeader';
 import { USING_MOCK, getProvinces, listCompanies, searchCompanies } from '@/lib/api';
 import { POPULAR_INDUSTRIES } from '@/lib/popular-industries';
 import { sortProvinces } from '@/lib/province-order';
@@ -71,7 +69,7 @@ export default async function HomePage() {
           ],
         }}
       />
-      {/* Thứ tự đúng spec 3.1: ô tìm → DN mới thành lập (mục 4) → ô quảng cáo (mục 6) → tỉnh/thành (mục 5) → ngành
+      {/* Thứ tự đúng spec 3.1: ô tìm → DN mới thành lập (mục 4) → tỉnh/thành (mục 5) → ngành
           nghề. */}
       <main className="flex w-full flex-col">
         {/* Hero: mảng vàng thương hiệu nối liền dải vàng của header (ô tìm của header ẩn cho tới khi ô tìm lớn này
@@ -131,38 +129,28 @@ export default async function HomePage() {
         <div className="site-wrap flex flex-col gap-9 pt-7 pb-12 md:gap-10 md:pt-9 md:pb-16">
           {/* Khối DN mới (spec 3.1 mục 4: 20 DN mới nhất, thẻ DN mục 3.3; không phân trang, không link «Xem tất cả»):
               tiêu đề căn trái, dòng tóm tắt. */}
-          <section aria-labelledby="new-title">
-            <h2 id="new-title" className="block-title mb-1!">
-              {M.home.newTitle}
-            </h2>
-            {/* Dòng tóm tắt dưới tiêu đề. Không có link «Xem tất cả» sang danh sách phân trang (chủ dự án yêu cầu
+          {newest.length > 0 && (
+            <section aria-labelledby="new-title">
+              <h2 id="new-title" className="block-title mb-1!">
+                {M.home.newTitle}
+              </h2>
+              {/* Dòng tóm tắt dưới tiêu đề. Không có link «Xem tất cả» sang danh sách phân trang (chủ dự án yêu cầu
                 25/11/2026: trang chủ không dẫn vào phân trang; trang DN mới vẫn vào được từ menu header). */}
-            {newest.length > 0 && newTotal != null && (
-              <p className="mb-3 text-sm leading-11 text-ink-2 md:mb-4 md:text-[0.9375rem]">
-                <span className="font-semibold text-title tabular-nums">
-                  {formatNumber(newTotal)}
-                </span>{' '}
-                {M.home.newCount}
-              </p>
-            )}
-            {newest.length === 0 && <HomeEmpty text={M.home.emptyNew} />}
-            {/* Cùng kiểu danh sách với trang DN mới / tỉnh / ngành: máy tính mỗi DN một hàng ngang (bảng), điện thoại
-                mỗi DN một thẻ «Nhãn │ Giá trị». Không chèn quảng cáo (ô quảng cáo trang chủ nằm giữa các khối). */}
-            {newest.length > 0 && (
+              {newTotal != null && (
+                <p className="mb-3 text-sm leading-11 text-ink-2 md:mb-4 md:text-[0.9375rem]">
+                  <span className="font-semibold text-title tabular-nums">
+                    {formatNumber(newTotal)}
+                  </span>{' '}
+                  {M.home.newCount}
+                </p>
+              )}
+              {/* Cùng kiểu danh sách với trang DN mới / tỉnh / ngành: máy tính mỗi DN một hàng ngang (bảng), điện thoại
+                mỗi DN một thẻ «Nhãn │ Giá trị». */}
               <MobileMore moreLabel={M.home.moreNew(Math.max(0, newest.length - 8))}>
-                <CompanyList
-                  items={newest}
-                  ads={false}
-                  headingLevel={3}
-                  showNew={false}
-                  mobileLimit={8}
-                />
+                <CompanyList items={newest} headingLevel={3} showNew={false} mobileLimit={8} />
               </MobileMore>
-            )}
-          </section>
-
-          {/* Ô quảng cáo giữa khối DN mới và khối tỉnh/thành (spec 3.1 mục 6, 5.4). */}
-          <AdSlot slotId="home-mid" />
+            </section>
+          )}
 
           {/* Tỉnh/thành, ngành nghề nằm cuối trang (chủ dự án yêu cầu 24/11/2026): trên nền trang, tiêu đề và chữ
               trong ô căn giữa. */}
@@ -183,10 +171,12 @@ export default async function HomePage() {
                         className={`browse-tile is-row ${p.company_count ? '' : 'is-zero'}`}
                       >
                         <span className="browse-name">{p.name}</span>
-                        <span className="browse-count">
-                          {formatNumber(p.company_count || 0)}
-                          <span className="sr-only">{M.home.companiesSr}</span>
-                        </span>
+                        {p.company_count > 0 && (
+                          <span className="browse-count">
+                            {formatNumber(p.company_count || 0)}
+                            <span className="sr-only">{M.home.companiesSr}</span>
+                          </span>
+                        )}
                       </Link>
                     </li>
                   ))}

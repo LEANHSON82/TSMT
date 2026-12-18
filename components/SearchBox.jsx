@@ -238,7 +238,7 @@ export default function SearchBox({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   // Gợi ý đang chọn bằng phím mũi tên (rê chuột: onMouseEnter bên dưới): tải trước trang để bấm vào là hiện ngay.
-  // Trừ trang danh sách (tỉnh, ngành, tìm theo người đại diện): mỗi lần tải trước bị đếm một lượt (isListPath).
+  // Trừ trang danh sách (tỉnh, ngành, tìm theo người đại diện — isListPath): nặng, ít khi cần ngay.
   const prefetchEntry = (e) => {
     if (!e || e.kind === 'all') return;
     const href = hrefOf(e);

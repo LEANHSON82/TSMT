@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { formatDate, formatMoney, formatMoneyWords, isPostMergerAddress } from '@/lib/format';
 import { M } from '@/lib/messages';
 import CopyButton from './CopyButton';
-import PhoneReveal from './PhoneReveal';
 import { companyPath } from '@/lib/mst';
 import {
   IconBanknote,
@@ -14,7 +13,6 @@ import {
   IconMail,
   IconMap,
   IconMapPin,
-  IconPhone,
   IconUser,
 } from './Icons';
 
@@ -143,16 +141,6 @@ export default function CompanyInfoTable({ company: c, parent }) {
         </Row>
       )}
 
-      <Row icon={IconPhone} label={M.company.phone}>
-        <PhoneReveal
-          mst={c.mst}
-          hasPhone={c.has_phone}
-          phoneHidden={c.phone_hidden}
-          masked={c.phone_masked}
-        />
-      </Row>
-
-      {/* Email: chờ owner chốt có áp luồng quảng cáo giống SĐT hay không (spec mục 9.4). */}
       {c.email && (
         <Row
           icon={IconMail}

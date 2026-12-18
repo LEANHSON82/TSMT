@@ -5,7 +5,6 @@ import Pagination from './Pagination';
 import { EmptyState, LinkList } from './States';
 import { M } from '@/lib/messages';
 import { formatNumber } from '@/lib/format';
-import { MAX_LIST_PAGE } from '@/lib/list-gate';
 
 /**
  * Bố cục chung cho kết quả tìm kiếm và trang danh sách tỉnh / ngành / DN mới (spec mục 3.2, 3.5), hệ A:
@@ -14,7 +13,7 @@ import { MAX_LIST_PAGE } from '@/lib/list-gate';
  *   thanh công cụ: «29 doanh nghiệp · Hiển thị 1–20» bên trái, [filters] (ô chọn gọn) bên phải — cùng một khung cao
  *     44px ở mọi trang (trang tỉnh không có bộ lọc theo spec 3.5 → bên phải trống, bảng vẫn bắt đầu cùng y như
  *     trang ngành / DN mới; «Lọc nâng cao» đã có ở hàng ô tìm trên header nên không lặp lại ở đây)
- *   bảng 20 DN/trang (vạch 2px), banner sau dòng 5 và 15 · phân trang số
+ *   bảng 20 DN/trang (vạch 2px) · phân trang số
  * Mép trái mọi khối = mép logo (.site-wrap). Footer đã có khoảng cách trên → trang không cần đệm đáy.
  */
 export default function ListPageShell({
@@ -29,7 +28,6 @@ export default function ListPageShell({
   emptyTitle = M.list.emptyTitle,
   emptyHints,
   emptyActions, // [{ href, label }] — lối đi tiếp bấm được khi không có kết quả
-  slotPrefix,
   highlight,
   showNew = true,
   showProvince = true,
@@ -37,9 +35,7 @@ export default function ListPageShell({
 }) {
   const size = data.page_size || 20;
   const total = data.total || 0;
-  // Chống crawl (lib/list-gate.js): chỉ lật tới trang MAX_LIST_PAGE; sâu hơn phải lọc / tìm.
-  const allPages = Math.max(1, Math.ceil(total / size));
-  const totalPages = Math.min(allPages, MAX_LIST_PAGE);
+  const totalPages = Math.max(1, Math.ceil(total / size));
   const count = data.items?.length || 0;
   const from = (Math.max(1, data.page || 1) - 1) * size + 1;
   // Gợi ý khi rỗng: chỉ nhắc «bỏ bộ lọc» khi đang có bộ lọc bật; trang không bộ lọc (tỉnh) hoặc chưa lọc gì thì
@@ -111,7 +107,6 @@ export default function ListPageShell({
             <>
               <CompanyList
                 items={data.items}
-                slotPrefix={slotPrefix}
                 highlight={highlight}
                 showNew={showNew}
                 showProvince={showProvince}
@@ -121,12 +116,8 @@ export default function ListPageShell({
                 totalPages={totalPages}
                 basePath={basePath}
                 params={params}
-                // Không tải trước trang sau: mỗi lần tải trước bị tính là một lượt xem (đếm theo IP, lib/list-gate.js).
                 prefetch={false}
               />
-              {allPages > MAX_LIST_PAGE && (
-                <p className="mt-3 text-meta text-muted">{M.list.depthNote(MAX_LIST_PAGE)}</p>
-              )}
             </>
           ) : (
             <EmptyState title={emptyTitle} hints={hints}>

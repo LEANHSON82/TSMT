@@ -3,4 +3,8 @@ node_modules
 mocks/data
 package-lock.json
 playwright-report
+# Tệp xác minh Google Search Console: phải giữ nguyên từng ký tự.
+public/google*.html
+# Ghi chép, ảnh đối chiếu (không commit).
+.design
 test-results

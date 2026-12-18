@@ -7,6 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
 const API_MODE = process.env.E2E_API === '1';
 const PORT = Number(process.env.E2E_PORT || (API_MODE ? 3300 : 3200));
 const API_PORT = 4100;
+const E2E_PASSWORD = 'mat-khau-e2e';
 
 // GA ID giả để test việc nạp GA4 sau khi đồng ý cookie (request tới Google bị chặn trong tests/e2e/fixtures.js).
 const appEnv = {
@@ -14,18 +15,21 @@ const appEnv = {
   NEXT_PUBLIC_GA_ID: 'G-TEST000000',
   // Ghi sự kiện analytics vào window.__trackLog để test kiểm (lib/analytics.js).
   NEXT_PUBLIC_TRACK_LOG: '1',
-  // Mọi test cùng một IP (localhost): nới giới hạn số vé mở danh sách mỗi giờ (lib/list-gate.js).
-  LIST_GATE_PER_IP: '100000',
-  // Mỗi test gửi X-E2E-IP riêng (tests/e2e/fixtures.js) → đếm lượt xem danh sách theo IP không cộng dồn giữa các test.
+  // Web khoá bằng mật khẩu (lib/site-lock.js): mọi test mang sẵn mật khẩu này (use.httpCredentials).
+  SITE_PASSWORD: E2E_PASSWORD,
+  SITE_USER: 'beepro',
+  SITE_LOCK: '',
+  // Mỗi test gửi X-E2E-IP riêng (tests/e2e/fixtures.js) → giới hạn theo IP không cộng dồn giữa các test.
   E2E_TRUST_TEST_IP: '1',
   ...(API_MODE
-    ? { NEXT_PUBLIC_API_BASE: `http://localhost:${API_PORT}`, NEXT_PUBLIC_MOCK_SCENARIOS: '1' }
+    ? { NEXT_PUBLIC_API_BASE: `http://localhost:${API_PORT}` }
     : { NEXT_PUBLIC_API_BASE: '' }),
 };
 
 const appServer = {
   command: `npm run build && npm run start -- -p ${PORT}`,
-  url: `http://localhost:${PORT}`,
+  // Tệp xác minh Google nằm ngoài khoá → trả 200 khi máy chủ đã chạy (trang chủ trả 401).
+  url: `http://localhost:${PORT}/googlee1c78c3042645cf0.html`,
   env: appEnv,
   reuseExistingServer: !process.env.CI,
   timeout: 240_000,
@@ -42,12 +46,13 @@ const apiServer = {
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
-  workers: 1, // mock server giữ trạng thái phiên mở số trong bộ nhớ
+  workers: 1,
   retries: process.env.CI ? 1 : 0,
   timeout: 45_000,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
+    httpCredentials: { username: 'beepro', password: E2E_PASSWORD, send: 'always' },
     trace: 'retain-on-failure',
   },
   projects: [

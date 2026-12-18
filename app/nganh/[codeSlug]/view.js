@@ -103,7 +103,6 @@ export async function IndustryList({ params, searchParams }) {
       data={data}
       basePath={basePath}
       params={{ tinh: province?.slug }}
-      slotPrefix="industry"
     />
   );
 }

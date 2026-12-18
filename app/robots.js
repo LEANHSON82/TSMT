@@ -1,17 +1,5 @@
-import { GATED_PATHS } from '@/lib/list-gate';
-import { absoluteUrl } from '@/lib/site';
-
-// Chặn /tim-kiem và /api; khai báo sitemap (spec mục 7.1). Thêm: danh sách sau cổng quảng cáo (lib/list-gate.js) và
-// màn hình cổng — máy tìm kiếm chỉ thấy màn hình cổng, không có gì để lập chỉ mục.
+// Web đang khoá bằng mật khẩu (lib/site-lock.js) và không có sitemap. Không Disallow: chặn crawl thì Google không thấy
+// 401 / X-Robots-Tag: noindex, trang đã lỡ lập chỉ mục sẽ nằm lại lâu hơn.
 export default function robots() {
-  return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/tim-kiem', '/api/', '/mo-khoa', ...GATED_PATHS],
-      },
-    ],
-    sitemap: absoluteUrl('/sitemap.xml'),
-  };
+  return { rules: [{ userAgent: '*', allow: '/' }] };
 }

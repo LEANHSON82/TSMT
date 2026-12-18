@@ -22,16 +22,6 @@ export default function AboutPage() {
           ),
         },
         {
-          id: 'mien-phi',
-          title: 'Miễn phí nhờ quảng cáo',
-          body: (
-            <p>
-              Mọi thông tin đều xem miễn phí. Riêng số điện thoại hiện sau khi bạn xem một video
-              quảng cáo ngắn.
-            </p>
-          ),
-        },
-        {
           id: 'cap-nhat',
           title: 'Cập nhật và chỉnh sửa',
           body: (

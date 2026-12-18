@@ -2,45 +2,21 @@
 // Dùng ở 2 nơi (xem mocks/server-fetch.js):
 //   - Server component gọi thẳng qua getResponse() (không cần mạng).
 //   - Trình duyệt gọi /api/mock/v1/... (route handler chuyển tiếp vào đây).
-// Ép nhánh lỗi khi test bằng header "x-mock-scenario": 429 | 410 | 500 | 403.
+// Không còn dữ liệu công ty mẫu (xoá 14/12/2026): danh sách, tìm kiếm trả rỗng.
 import { http, HttpResponse } from 'msw';
 import companiesData from './data/companies.json' with { type: 'json' };
-import phonesData from './data/phones.json' with { type: 'json' };
 import provincesData from './data/provinces.json' with { type: 'json' };
 import industriesData from './data/industries.json' with { type: 'json' };
 import { buildIndex, countByField, FIELD_GROUPS, search } from './search.js';
 
 const PAGE_SIZE = 20;
-const UNLOCK_TTL_MS = 10 * 60 * 1000;
-const MAX_UNLOCKS = 5000;
-
-// Dữ liệu giả sinh với mốc 15/11/2026 (scripts/gen-mock-data.mjs). Để «DN mới thành lập», nhãn «Mới», lọc «thành lập
-// trong 30 ngày» không trống dần theo thời gian (và test e2e không hỏng theo ngày), dời mọi ngày theo số ngày đã trôi
-// qua kể từ mốc, tính lúc tiến trình khởi động. Đánh dấu trên chính mảng để không dời hai lần khi module nạp lại.
-const MOCK_BASE_MS = Date.UTC(2026, 10, 15);
-const DAY_MS = 86400000;
-if (!companiesData.__shifted) {
-  companiesData.__shifted = true;
-  const days = Math.max(0, Math.floor((Date.now() + 7 * 3600000 - MOCK_BASE_MS) / DAY_MS));
-  if (days) {
-    const vnIso = (ms) => `${new Date(ms + 7 * 3600000).toISOString().slice(0, 19)}+07:00`;
-    for (const c of companiesData) {
-      if (c.founded_date)
-        c.founded_date = new Date(Date.parse(c.founded_date) + days * DAY_MS)
-          .toISOString()
-          .slice(0, 10);
-      if (c.updated_at) c.updated_at = vnIso(Date.parse(c.updated_at) + days * DAY_MS);
-    }
-  }
-}
 
 const byMst = new Map(companiesData.map((c) => [c.mst, c]));
 
-// Trạng thái phiên mở SĐT, giữ trong bộ nhớ tiến trình.
-const store = (globalThis.__mockUnlockStore ||= { unlocks: new Map(), seq: 0, requestSeq: 1200 });
+const store = (globalThis.__mockRequestStore ||= { requestSeq: 1200 });
 
-// Bộ tìm mẫu (mocks/search.js): xếp hạng, matched, không tìm theo SĐT đã ẩn.
-const searchIndex = buildIndex(companiesData, phonesData);
+// Bộ tìm mẫu (mocks/search.js): xếp hạng, matched. Không có dữ liệu SĐT.
+const searchIndex = buildIndex(companiesData, {});
 
 // Người đại diện: gộp theo tên (chữ hoa, gọn khoảng trắng). Không có mã định danh cá nhân công khai nên «cùng tên»
 // không chắc là cùng một người — giao diện phải ghi rõ điều này.
@@ -83,7 +59,7 @@ function paginate(items, pageParam) {
 
 /** Bản ghi gửi ra ngoài: KHÔNG BAO GIỜ có trường phone. */
 function publicCompany(c) {
-  return c; // dữ liệu mock đã tách SĐT sang phones.json
+  return c;
 }
 
 function summary(c) {
@@ -116,8 +92,6 @@ function applyFilters(items, url) {
       (!from || (c.founded_date || '') >= from),
   );
 }
-
-const scenario = (request) => request.headers.get('x-mock-scenario') || '';
 
 export const handlers = [
   http.get('*/v1/provinces', () => HttpResponse.json({ items: provincesData })),
@@ -232,55 +206,6 @@ export const handlers = [
       : error(404, 'not_found', 'Không tìm thấy doanh nghiệp');
   }),
 
-  http.post('*/v1/phone-unlocks', async ({ request }) => {
-    const body = await request.json().catch(() => ({}));
-    const c = byMst.get(body?.mst);
-    if (!c) return error(404, 'not_found', 'Không tìm thấy doanh nghiệp');
-    if (!c.has_phone || c.phone_hidden)
-      return error(409, 'no_phone', 'Doanh nghiệp không có hoặc đã ẩn SĐT');
-    if (scenario(request) === '429') {
-      return error(429, 'rate_limited', 'Vượt giới hạn', { retry_after: 300 });
-    }
-    const id = `ul_${Date.now().toString(36)}_${++store.seq}`;
-    const expiresAt = new Date(Date.now() + UNLOCK_TTL_MS);
-    // Dọn phiên hết hạn và giới hạn số phiên giữ trong bộ nhớ (bị spam tạo phiên thì không phình RAM).
-    const now = Date.now();
-    for (const [k, u] of store.unlocks) {
-      if (u.expiresAt < now || store.unlocks.size >= MAX_UNLOCKS) store.unlocks.delete(k);
-      else break;
-    }
-    store.unlocks.set(id, { mst: c.mst, expiresAt: expiresAt.getTime(), attempts: 0 });
-    return HttpResponse.json({ unlock_id: id, expires_at: expiresAt.toISOString() });
-  }),
-
-  http.post('*/v1/phone-unlocks/:id/complete', async ({ params, request }) => {
-    const body = await request.json().catch(() => ({}));
-    const sc = scenario(request);
-    const unlock = store.unlocks.get(params.id);
-    if (!unlock || unlock.expiresAt < Date.now())
-      return error(410, 'expired', 'Phiên mở số đã hết hạn');
-    if (unlock.mst !== body?.mst) return error(400, 'bad_request', 'MST không khớp');
-    if (!body?.ad_result?.type) return error(400, 'bad_request', 'Thiếu ad_result');
-    if (!body?.turnstile_token)
-      return error(403, 'turnstile_invalid', 'Token xác minh không hợp lệ');
-    unlock.attempts += 1;
-    // 410: lần complete đầu tiên của phiên → hết hạn; FE phải tự tạo phiên mới, không bắt xem lại.
-    if (sc === '410' && !store.expiredOnce?.has(unlock.mst)) {
-      (store.expiredOnce ||= new Set()).add(unlock.mst);
-      store.unlocks.delete(params.id);
-      return error(410, 'expired', 'Phiên mở số đã hết hạn');
-    }
-    // 500: 3 lần đầu lỗi (1 lần gọi + 2 lần FE tự thử lại), lần bấm «Thử lại» thì thành công.
-    if (sc === '500' && unlock.attempts <= 3) return error(500, 'server_error', 'Lỗi máy chủ');
-    if (sc === '403' && unlock.attempts <= 1)
-      return error(403, 'turnstile_invalid', 'Token xác minh không hợp lệ');
-    store.unlocks.delete(params.id);
-    store.expiredOnce?.delete(unlock.mst);
-    const raw = phonesData[unlock.mst];
-    const phone = raw ? `${raw.slice(0, 4)} ${raw.slice(4, 7)} ${raw.slice(7)}` : null;
-    return HttpResponse.json({ phone });
-  }),
-
   http.post('*/v1/update-requests', async ({ request }) => {
     const form = await request.formData().catch(() => null);
     if (!form) return error(400, 'bad_request', 'Dữ liệu không hợp lệ');
@@ -290,14 +215,5 @@ export const handlers = [
       return error(422, 'invalid', 'Thiếu thông tin bắt buộc');
     const code = `YC-2026-${String(++store.requestSeq).padStart(6, '0')}`;
     return HttpResponse.json({ request_code: code }, { status: 201 });
-  }),
-
-  http.get('*/v1/sitemap/companies', ({ request }) => {
-    const page = Math.max(1, Number(new URL(request.url).searchParams.get('page')) || 1);
-    const size = 50000;
-    const items = companiesData
-      .slice((page - 1) * size, page * size)
-      .map((c) => ({ mst: c.mst, slug: c.slug, updated_at: c.updated_at }));
-    return HttpResponse.json({ items, page, page_size: size, total: companiesData.length });
   }),
 ];

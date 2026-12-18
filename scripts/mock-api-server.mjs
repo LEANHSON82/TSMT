@@ -5,19 +5,18 @@
 //   npm run mock:api                       # http://localhost:4000
 //   NEXT_PUBLIC_API_BASE=http://localhost:4000 npm run build && npm start
 //
-// Dùng chung mocks/handlers.js với chế độ mock trong app nên dữ liệu và kịch bản lỗi giống hệt.
-// Ép nhánh lỗi bằng header "X-Mock-Scenario" (app gửi khi NEXT_PUBLIC_MOCK_SCENARIOS=1).
+// Dùng chung mocks/handlers.js với chế độ mock trong app nên dữ liệu giống hệt.
 import { createServer } from 'node:http';
 import { getResponse } from 'msw';
 import { handlers } from '../mocks/handlers.js';
 
 const PORT = Number(process.env.MOCK_API_PORT || 4000);
 
-// API Go thật cũng cần CORS tương tự: trình duyệt gọi thẳng các endpoint mở SĐT, gợi ý, form.
+// API Go thật cũng cần CORS tương tự: trình duyệt gọi thẳng các endpoint gợi ý, form.
 const CORS = {
   'Access-Control-Allow-Origin': process.env.MOCK_API_CORS_ORIGIN || '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, X-Mock-Scenario',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept',
   'Access-Control-Expose-Headers': 'Retry-After',
   'Access-Control-Max-Age': '600',
 };

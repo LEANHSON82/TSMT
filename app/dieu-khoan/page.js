@@ -30,16 +30,6 @@ export default function TermsPage() {
           ),
         },
         {
-          id: 'quang-cao',
-          title: 'Quảng cáo',
-          body: (
-            <p>
-              Trang hiển thị quảng cáo của bên thứ ba. Số điện thoại chỉ hiện sau khi xem một video
-              quảng cáo ngắn.
-            </p>
-          ),
-        },
-        {
           id: 'trach-nhiem',
           title: 'Giới hạn trách nhiệm',
           body: (

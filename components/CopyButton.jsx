@@ -85,7 +85,7 @@ export default function CopyButton({ text, label, onCopied, variant = 'icon', cl
         ) : (
           <IconCopy size={18} className="flex-none" />
         )}
-        <span>{copied ? M.company.copied : M.phone.copy}</span>
+        <span>{copied ? M.company.copied : M.company.copy}</span>
         <span aria-live="polite" className="sr-only">
           {copied ? M.company.copied : ''}
         </span>

@@ -4,7 +4,6 @@
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
-import AdSlot from '@/components/AdSlot';
 import CompanyInfoTable from '@/components/CompanyInfoTable';
 import IndustryTable from '@/components/IndustryTable';
 import JsonLd from '@/components/JsonLd';
@@ -117,9 +116,7 @@ export default async function CompanyPage({ params }) {
       <TrackOnMount name="view_company" params={{ mst: c.mst, province: c.province?.slug }} />
 
       {/* Spec 3.4, đúng thứ tự: tên DN (H1 + tên quốc tế / viết tắt + tình trạng) → khung «Thông tin doanh
-          nghiệp» (bảng thông tin) rộng hết khung → quảng cáo dưới bảng → cột chính (ngành nghề + dòng cập
-          nhật, DN cùng ngành) cạnh cột phải 300×600. Cột phải bắt đầu dưới bảng thông tin để ô quảng cáo không nằm
-          sát nút «Xem số điện thoại». */}
+          nghiệp» (bảng thông tin) → ngành nghề + dòng cập nhật → DN cùng ngành. */}
       {/* Đầu trang: breadcrumb. Tên DN, MST, tình trạng nằm ở đầu khung «Thông tin doanh nghiệp» bên dưới. */}
       <PageHero
         className="pb-0! md:pb-0!"
@@ -210,59 +207,49 @@ export default async function CompanyPage({ params }) {
           <CompanyInfoTable company={c} parent={parent} />
         </section>
 
-        <AdSlot slotId="detail-below-info" className="mt-5 md:mt-6" />
-
         {/* Khối sau: tiêu đề đặt ngoài khung (như «Officers» của BizLookup), khung trắng bên dưới. */}
-        <div className="rail-grid-lg mt-6 md:mt-8">
-          <div className="flex min-w-0 flex-col gap-6 md:gap-8">
-            {c.industries?.length > 0 ? (
-              <section aria-labelledby="ind-title">
-                <div className="panel">
-                  <SectionHeader
-                    id="ind-title"
-                    title={M.company.industries}
-                    meta={M.company.industryCount(c.industries.length)}
-                  />
-                  <IndustryTable industries={c.industries} />
-                  <UpdatedLine c={c} />
-                </div>
-              </section>
-            ) : (
-              <div className="card">
-                <UpdatedLine c={c} first />
+        <div className="mt-6 flex min-w-0 flex-col gap-6 md:mt-8 md:gap-8">
+          {c.industries?.length > 0 ? (
+            <section aria-labelledby="ind-title">
+              <div className="panel">
+                <SectionHeader
+                  id="ind-title"
+                  title={M.company.industries}
+                  meta={M.company.industryCount(c.industries.length)}
+                />
+                <IndustryTable industries={c.industries} />
+                <UpdatedLine c={c} />
               </div>
-            )}
-            {/* Nằm trong cột chính, dưới ngành nghề (trước đây rộng hết khung bên dưới → cột chính ngắn hơn cột quảng cáo,
-                    để trống ~600px bên trái ô 300×600 — đánh giá 30/11/2026). */}
-            {related.length > 0 && (
-              <section aria-labelledby="rel-title">
-                {/* Mỗi DN một hàng ngang (không nhãn, xem RelatedRow). Chỉ hiện RELATED_SHOWN DN; còn nữa thì nút sang trang tỉnh. */}
-                <div className="panel">
-                  <SectionHeader id="rel-title" title={M.company.related(c.province?.name || '')} />
-                  <ul>
-                    {related.slice(0, RELATED_SHOWN).map((r) => (
-                      <RelatedRow key={r.mst} r={r} />
-                    ))}
-                  </ul>
-                </div>
-                {related.length > RELATED_SHOWN && c.province?.slug && (
-                  <p className="mt-3">
-                    <Link
-                      href={`/tinh/${c.province.slug}`}
-                      prefetch={false}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand no-underline hover:border-brand"
-                    >
-                      {M.company.relatedMore(c.province.name)} <span aria-hidden="true">→</span>
-                    </Link>
-                  </p>
-                )}
-              </section>
-            )}
-          </div>
-
-          {/* Cột phải (từ 1024px): ô quảng cáo 300×600 dính khi cuộn (chưa có quảng cáo ngoài thì là ô giới thiệu BeePro).
-              Bỏ khối «Dịch vụ BeePro» (01/12/2026): một trang mời tư vấn 3 lần trông như trang bán dịch vụ. */}
-          <AdSlot slotId="detail-rail" variant="rail" className="self-stretch" />
+            </section>
+          ) : (
+            <div className="card">
+              <UpdatedLine c={c} first />
+            </div>
+          )}
+          {related.length > 0 && (
+            <section aria-labelledby="rel-title">
+              {/* Mỗi DN một hàng ngang (không nhãn, xem RelatedRow). Chỉ hiện RELATED_SHOWN DN; còn nữa thì nút sang trang tỉnh. */}
+              <div className="panel">
+                <SectionHeader id="rel-title" title={M.company.related(c.province?.name || '')} />
+                <ul>
+                  {related.slice(0, RELATED_SHOWN).map((r) => (
+                    <RelatedRow key={r.mst} r={r} />
+                  ))}
+                </ul>
+              </div>
+              {related.length > RELATED_SHOWN && c.province?.slug && (
+                <p className="mt-3">
+                  <Link
+                    href={`/tinh/${c.province.slug}`}
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-brand no-underline hover:border-brand"
+                  >
+                    {M.company.relatedMore(c.province.name)} <span aria-hidden="true">→</span>
+                  </Link>
+                </p>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </main>

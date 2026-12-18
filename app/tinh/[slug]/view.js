@@ -66,7 +66,6 @@ export async function ProvinceList({ params, searchParams }) {
       data={data}
       basePath={`/tinh/${province.slug}`}
       params={{}}
-      slotPrefix="province"
       // Cả trang cùng một tỉnh → địa chỉ rút gọn chỉ ghi phường/xã.
       showProvince={false}
     />

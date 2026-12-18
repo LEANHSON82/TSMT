@@ -2,15 +2,15 @@
 // Chỉ dùng khi NEXT_PUBLIC_API_BASE để trống. Khi có API Go thật, route này không được gọi.
 //
 // Máy chủ Next gọi thẳng MSW (lib/api.js), không qua route này; trình duyệt chỉ cần vài endpoint (gợi ý khi gõ, danh
-// mục ngành, mở SĐT, form ẩn/sửa). Route nằm ngoài middleware (không qua bộ đếm chống crawl), nên (rà soát bảo mật
+// mục ngành, form ẩn/sửa), nên (rà soát bảo mật
 // 03/12/2026):
 //   - chỉ mở các endpoint trình duyệt dùng; danh sách / tìm kiếm / chi tiết DN → 404 (không crawl vòng qua API).
 //     Middleware (301/404) gọi được mọi GET nhờ header nội bộ (lib/mock-internal.js), không tính giới hạn;
 //   - giới hạn số lần gọi theo IP (cửa sổ cố định, bộ nhớ trong tiến trình);
 //   - giới hạn dung lượng body;
-//   - mở SĐT, form ẩn/sửa: kiểm token Turnstile với Cloudflare (có TURNSTILE_SECRET_KEY); form kiểm loại file.
+//   - form ẩn/sửa: kiểm token Turnstile với Cloudflare (có TURNSTILE_SECRET_KEY); form kiểm loại file.
 import { mockFetch } from '@/mocks/server-fetch';
-import { clientIp } from '@/lib/list-gate';
+import { clientIp } from '@/lib/client-ip';
 import { turnstileOk } from '@/lib/turnstile-verify';
 import { MOCK_INTERNAL_HEADER, mockInternalToken } from '@/lib/mock-internal';
 import { timingSafeEqual } from 'node:crypto';
@@ -25,14 +25,11 @@ const ROUTES = [
   [/^suggest$/, 'GET', 'read', 0],
   [/^industries$/, 'GET', 'read', 0],
   [/^provinces$/, 'GET', 'read', 0],
-  [/^phone-unlocks$/, 'POST', 'unlock', 2 * KB],
-  [/^phone-unlocks\/[^/]+\/complete$/, 'POST', 'read', 8 * KB],
   [/^update-requests$/, 'POST', 'form', 6 * KB * KB], // file đính kèm tối đa 5 MB (spec 3.6)
 ];
 // Nhóm giới hạn: số lần tối đa trong một cửa sổ (giây) mỗi IP.
 const LIMITS = {
   read: { max: 120, windowS: 60 },
-  unlock: { max: 20, windowS: 600 },
   form: { max: 10, windowS: 3600 },
 };
 const MAX_KEYS = 20000;
@@ -100,17 +97,6 @@ async function forward(request, { params }) {
     }
     const buf = await request.arrayBuffer();
     if (buf.byteLength > maxBody) return fail(413, 'too_large', 'Dữ liệu gửi lên quá lớn');
-    if (rel.endsWith('/complete')) {
-      let token;
-      try {
-        token = JSON.parse(new TextDecoder().decode(buf))?.turnstile_token;
-      } catch {
-        return fail(400, 'bad_request', 'Body không hợp lệ');
-      }
-      if (!(await turnstileOk(token, ip))) {
-        return fail(403, 'turnstile_invalid', 'Token xác minh không hợp lệ');
-      }
-    }
     if (rel === 'update-requests') {
       const form = await new Request(request.url, {
         method: 'POST',

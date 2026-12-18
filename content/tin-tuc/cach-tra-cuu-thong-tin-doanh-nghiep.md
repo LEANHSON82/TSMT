@@ -33,8 +33,4 @@ Trên trang kết quả, dùng **Bộ lọc** để thu hẹp danh sách:
 
 Bộ lọc được lưu trên đường dẫn, nên bạn có thể gửi link cho đồng nghiệp để họ xem đúng danh sách đó.
 
-## Xem số điện thoại doanh nghiệp
-
-Mọi thông tin đều xem miễn phí. Riêng số điện thoại hiện sau khi bạn xem một video quảng cáo ngắn. Số đã mở được giữ lại trong lần truy cập đó, tải lại trang không phải xem lại.
-
 [Bắt đầu tra cứu ngay](/)

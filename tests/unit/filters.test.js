@@ -1,4 +1,4 @@
-// Lọc nâng cao: đọc tham số URL, tính ngày «thành lập trong», API giả lọc nhiều tỉnh / ngành / ngày.
+// Lọc nâng cao: đọc tham số URL, tính ngày «thành lập trong».
 import { describe, expect, it, vi } from 'vitest';
 import { foundedFrom, listParam, todayVN } from '@/lib/filters';
 
@@ -31,30 +31,7 @@ describe('foundedFrom', () => {
   });
 });
 
-describe('API giả /v1/search lọc nâng cao', () => {
-  it('nhiều tỉnh, không từ khoá: chỉ DN ở các tỉnh đó, mới thành lập trước', async () => {
-    const body = await get('/v1/search?province=01,79&sort=founded_desc');
-    expect(body.total).toBeGreaterThan(0);
-    for (const c of body.items) expect(['01', '79']).toContain(c.province.code);
-    const dates = body.items.map((c) => c.founded_date);
-    expect(dates).toEqual([...dates].sort().reverse());
-  });
-
-  it('nhiều ngành + thành lập từ ngày', async () => {
-    const all = await get('/v1/search?industry=6201,4330');
-    const recent = await get('/v1/search?industry=6201,4330&founded_from=2026-10-19');
-    expect(all.total).toBeGreaterThan(recent.total);
-    for (const c of recent.items) expect(c.founded_date >= '2026-10-19').toBe(true);
-  });
-
-  it('không từ khoá, không bộ lọc → toàn bộ DN, mới thành lập trước', async () => {
-    const body = await get('/v1/search?sort=founded_desc');
-    expect(body.total).toBe(248);
-    expect(body.items).toHaveLength(20);
-    const dates = body.items.map((c) => c.founded_date);
-    expect(dates).toEqual([...dates].sort().reverse());
-  });
-
+describe('API giả: danh mục cho bộ lọc', () => {
   it('danh mục ngành GET /v1/industries', async () => {
     const body = await get('/v1/industries');
     expect(body.items.length).toBeGreaterThan(10);

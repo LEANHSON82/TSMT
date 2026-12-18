@@ -263,19 +263,6 @@
     }
   }
 
-  /* Trang chi tiết DN: cột phải quảng cáo 300×600 (spec 5.4 «máy tính») từ 1024px — laptop 1024–1279 cũng thấy ô
-     này. Cột chính còn ~670px, đủ cho bảng ngành nghề và danh sách DN cùng ngành (bảng thông tin nằm trên, rộng hết). */
-  .rail-grid-lg {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  @media (min-width: 1024px) {
-    .rail-grid-lg {
-      grid-template-columns: minmax(0, 1fr) var(--width-rail);
-      column-gap: var(--spacing-rail-gap);
-    }
-  }
   /* Khung trắng viền mảnh (CafeF). .card-hero: cùng kiểu (giữ tên cho các trang dùng chung). */
   .card {
     background: var(--color-card);
@@ -698,20 +685,6 @@ html[data-navigating] [data-list-content] {
 .motion-shake {
   animation: motion-shake 0.32s ease-in-out;
 }
-/* Số điện thoại «chạy số» sau khi xem quảng cáo (components/RollingNumber.jsx): mỗi chữ số là một cột
-   10 số cuộn dọc rồi dừng ở số thật; --to do JS đặt theo độ dài cột. */
-@keyframes motion-roll {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(var(--to));
-  }
-}
-.motion-roll {
-  animation: motion-roll 0.9s cubic-bezier(0.2, 0.7, 0.15, 1) both;
-}
-
 /* Nội dung mục thu gọn (<details>) hiện ra mượt khi mở. */
 details[open] > :not(summary) {
   animation: motion-drop 0.16s ease-out both;

@@ -1,6 +1,6 @@
 'use client';
 
-// Banner đồng ý cookie (spec mục 8.3): phải có trước khi tải script quảng cáo và analytics.
+// Banner đồng ý cookie (spec mục 8.3): phải có trước khi tải script analytics.
 // Lưu lựa chọn ở localStorage (tiện ích theo từng trình duyệt). Footer có nút «Tuỳ chỉnh cookie».
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -64,14 +64,12 @@ export default function CookieConsent() {
   const [showBanner, setShowBanner] = useState(true);
   const [showPrefs, setShowPrefs] = useState(false);
   const [analytics, setAnalytics] = useState(true);
-  const [ads, setAds] = useState(true);
 
   useEffect(() => {
     const c = readConsent();
     if (c) {
       setShowBanner(false);
       setAnalytics(Boolean(c.analytics));
-      setAds(Boolean(c.ads));
     }
     const open = () => setShowPrefs(true);
     window.addEventListener(OPEN_COOKIE_PREFS, open);
@@ -79,12 +77,12 @@ export default function CookieConsent() {
   }, []);
 
   const acceptAll = () => {
-    saveConsent({ analytics: true, ads: true });
+    saveConsent({ analytics: true });
     setShowBanner(false);
     setShowPrefs(false);
   };
   const savePrefs = () => {
-    saveConsent({ analytics, ads });
+    saveConsent({ analytics });
     setShowBanner(false);
     setShowPrefs(false);
   };
@@ -167,13 +165,6 @@ export default function CookieConsent() {
           onChange={setAnalytics}
           label={M.cookie.analytics}
           desc={M.cookie.analyticsDesc}
-        />
-        <Switch
-          id="ck-ads"
-          checked={ads}
-          onChange={setAds}
-          label={M.cookie.ads}
-          desc={M.cookie.adsDesc}
         />
       </Modal>
     </>

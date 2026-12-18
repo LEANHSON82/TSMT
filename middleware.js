@@ -10,44 +10,16 @@
 import { NextResponse } from 'next/server';
 import { parseMstSlug } from './lib/mst.js';
 import { toSlug } from './lib/slug.js';
+import { isListPath } from './lib/url.js';
 import { NEW_WINDOW_DAYS, daysAgoVN } from './lib/filters.js';
-import {
-  MAX_LIST_PAGE,
-  PASS_KINDS,
-  THROTTLE_HARD,
-  THROTTLE_SOFT,
-  clientIp,
-  countListView,
-  isGatedPath,
-  isListPath,
-  spendPassPage,
-  verifyPass,
-} from './lib/list-gate.js';
 import { MOCK_INTERNAL_HEADER, mockInternalToken } from './lib/mock-internal.js';
-import { claimsSearchBot, isVerifiedSearchBot } from './lib/verified-bot.js';
+import { ROBOTS_LOCKED, lockState } from './lib/site-lock.js';
 
 export const config = {
   runtime: 'nodejs',
-  matcher: [
-    // Đường dẫn MỘT đoạn (chi tiết DN), trừ các trang/tệp có sẵn (ảnh do Next sinh: icon, opengraph-image…). Đoạn có
-    // dấu chấm (/wp-login.php, /{mst}-{slug}.html) cũng vào đây để trả 404 / 301 thật — không rơi vào
-    // trang [mstSlug] (có loading.js nên đã gửi 200 trước khi biết là 404). Trừ tệp xác minh Google Search Console
-    // (public/google….html) — phải trả đúng nội dung tệp.
-    '/((?!_next|api|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|khong-tim-thay|mo-khoa|sitemap|sitemaps|robots|icon|favicon|opengraph-image|twitter-image|apple-icon|ads.txt|google[0-9a-f]+\\.html)[^/]+)',
-    // Đường dẫn có chữ hoa (link ngoài viết hoa) → 301 về chữ thường.
-    '/((?!_next|api)(?:.*[A-Z].*))',
-    // Truy cập thẳng trang 404 → trả đúng mã 404.
-    '/khong-tim-thay',
-    '/tinh/:slug',
-    '/nganh/:codeSlug',
-    '/doanh-nghiep-moi-thanh-lap',
-    // Kết quả tìm: chỉ để đếm lượt xem theo IP / giới hạn độ sâu (lib/list-gate.js).
-    '/tim-kiem',
-    // Route nội bộ (q/…): truy cập thẳng thì 301 về URL công khai.
-    '/tinh/:slug/q/:page',
-    '/nganh/:codeSlug/q/:tinh/:page',
-    '/doanh-nghiep-moi-thanh-lap/q/:tinh/:page',
-  ],
+  // Mọi đường dẫn (khoá mật khẩu phải phủ cả ảnh, JS, API), trừ tệp xác minh Google Search Console
+  // (public/google….html): Google phải đọc được thì mới giữ quyền yêu cầu gỡ trang khỏi kết quả tìm.
+  matcher: ['/((?!google[0-9a-f]+\\.html$).*)'],
 };
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || '').replace(/\/$/, '');
@@ -161,8 +133,8 @@ function pageParam(request) {
 
 /**
  * Tham số lặp hoặc sai dạng (?page=1&page=2, ?page=02, ?page=abc) → 301 về URL chuẩn. middleware đọc giá trị đầu,
- * rewrites() trong next.config.mjs đọc giá trị cuối: không chuẩn hoá thì ?page=1&page=2 qua kiểm vé như trang 1
- * nhưng hiện dữ liệu trang 2 (lách cổng quảng cáo, giới hạn 25 trang, 404 vượt số trang).
+ * rewrites() trong next.config.mjs đọc giá trị cuối: không chuẩn hoá thì ?page=1&page=2 được kiểm như trang 1
+ * nhưng hiện dữ liệu trang 2 (lách 404 vượt số trang).
  */
 function canonicalListQuery(request) {
   const sp = request.nextUrl.searchParams;
@@ -219,75 +191,7 @@ async function province(request, slug) {
   const p = items.find((x) => x.slug === slug);
   if (!p) return notFound(request);
   if (await pageOutOfRange(request, { province: p.code })) return notFound(request);
-  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
   return NextResponse.next();
-}
-
-/** Màn hình /mo-khoa thay cho danh sách (URL giữ nguyên). loai: ad | human | sau | cham (xem app/mo-khoa). */
-function gateScreen(request, loai, extra = {}, status) {
-  const url = new URL('/mo-khoa', request.url);
-  url.searchParams.set('p', request.nextUrl.pathname);
-  url.searchParams.set('loai', loai);
-  for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, String(v));
-  const res = NextResponse.rewrite(url, status ? { status } : undefined);
-  // Cùng URL trả nội dung khác nhau theo cookie / IP → không cho proxy, CDN cache.
-  res.headers.set('Cache-Control', 'private, no-store');
-  res.headers.set('X-Robots-Tag', 'noindex');
-  return res;
-}
-
-/** Vé loại kind trong cookie còn hạn và còn lượt → true (đã trừ một lượt; repeat: tải lại URL vừa xem, không trừ). */
-function spend(request, kind, repeat = false) {
-  const pass = verifyPass(request.cookies.get(PASS_KINDS[kind].cookie)?.value, kind);
-  if (!pass) return { ok: false, had: false };
-  return { ok: repeat || spendPassPage(pass), had: true };
-}
-
-/** Khoá URL để nhận ra lượt tải lại cùng trang (bỏ tham số nội bộ _rsc của Next). */
-function viewKey(request) {
-  const sp = new URLSearchParams(request.nextUrl.search);
-  sp.delete('_rsc');
-  return `${request.nextUrl.pathname}?${sp}`;
-}
-
-/**
- * Chống crawl trang danh sách (lib/list-gate.js). null = cho qua.
- *   trang > MAX_LIST_PAGE → màn hình «dùng bộ lọc» · IP quá THROTTLE_HARD lượt / 10 phút → 429 «thử lại sau»
- *   IP quá THROTTLE_SOFT lượt → cần vé «đã xác minh» (Turnstile). Trang DN mới dùng vé quảng cáo (adGate).
- */
-async function listGuard(request) {
-  // Trang vượt độ sâu: tỉnh / ngành / DN mới kiểm sau bước «trang có tồn tại không» (trang không tồn tại → 404 thật,
-  // không phải màn hình «dùng bộ lọc» kèm 200 — tránh soft-404); /tim-kiem không có bước đó nên kiểm ngay ở đây.
-  if (request.nextUrl.pathname === '/tim-kiem' && pageParam(request) > MAX_LIST_PAGE)
-    return gateScreen(request, 'sau');
-  const ip = clientIp(request.headers);
-  // Bot tìm kiếm đã xác minh (Googlebot…): không đếm, không chặn — trang tỉnh / ngành phải được lập chỉ mục (spec 7.1).
-  const ua = request.headers.get('user-agent') || '';
-  if (claimsSearchBot(ua) && (await isVerifiedSearchBot(ip, ua))) return null;
-  const { count, retryAfter, repeat } = countListView(ip, Date.now(), viewKey(request));
-  request.listRepeat = repeat;
-  if (count > THROTTLE_HARD) {
-    const res = gateScreen(request, 'cham', { phut: Math.ceil(retryAfter / 60) }, 429);
-    res.headers.set('Retry-After', String(retryAfter));
-    return res;
-  }
-  // Trang DN mới từ trang 2: cần vé quảng cáo — kiểm sau khi chuẩn hoá URL (301 / 404 trước), xem newCompanies().
-  // Trang 1 xem miễn phí như mọi danh sách khác (đếm lượt + Turnstile bên dưới).
-  if (isGatedPath(request.nextUrl.pathname) && pageParam(request) > 1) return null;
-  if (count > THROTTLE_SOFT) {
-    const r = spend(request, 'human', repeat);
-    return r.ok ? null : gateScreen(request, 'human', r.had ? { het: 1 } : {});
-  }
-  return null;
-}
-
-/** Trang sau cổng quảng cáo: có vé quảng cáo còn lượt → cho qua (không cache ở proxy); không → màn hình cổng. */
-function adGate(request) {
-  const r = spend(request, 'ad', Boolean(request.listRepeat));
-  if (!r.ok) return gateScreen(request, 'ad', r.had ? { het: 1 } : {});
-  const res = NextResponse.next();
-  res.headers.set('Cache-Control', 'private, no-store');
-  return res;
 }
 
 async function newCompanies(request) {
@@ -303,11 +207,7 @@ async function newCompanies(request) {
     )
   )
     return notFound(request);
-  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
-  // Trang 1 (mọi ?tinh=) xem miễn phí — cùng dữ liệu vốn đã xem được ở trang chủ và bộ lọc «30 ngày qua» (3 bài đánh
-  // giá 29/11/2026 cùng chê cổng ở mục menu chính). Chỉ lật sang trang 2 trở đi mới phải xem quảng cáo.
-  if (pageParam(request) <= 1) return NextResponse.next();
-  return adGate(request);
+  return NextResponse.next();
 }
 
 async function industry(request, codeSlug) {
@@ -328,11 +228,45 @@ async function industry(request, codeSlug) {
   if (await pageOutOfRange(request, { industry: m[1], province: prov?.code })) {
     return notFound(request);
   }
-  if (pageParam(request) > MAX_LIST_PAGE) return gateScreen(request, 'sau');
   return NextResponse.next();
 }
 
+/** Trang / tệp có sẵn một đoạn, không phải đường dẫn trang DN. */
+const FIXED_SEGMENT =
+  /^(_next|api|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|robots\.txt|icon|favicon|opengraph-image|twitter-image|apple-icon)/;
+
 export async function middleware(request) {
+  const { pathname } = request.nextUrl;
+  // middleware gọi mock trong chính app (apiGet): lượt gọi nội bộ, không có mật khẩu của người dùng.
+  const internal =
+    pathname.startsWith('/api/mock/') &&
+    request.headers.get(MOCK_INTERNAL_HEADER) === mockInternalToken();
+  const lock = internal ? 'off' : lockState(request.headers.get('authorization'));
+  if (lock === 'denied' || lock === 'unset') return lockedResponse(lock);
+
+  const res = /^\/(_next|api)\//.test(pathname) ? NextResponse.next() : await route(request);
+  if (lock === 'ok') {
+    res.headers.set('X-Robots-Tag', ROBOTS_LOCKED);
+    // Trang đã mở khoá không được nằm lại ở proxy / CDN. Tệp tĩnh /_next có tên theo nội dung: giữ cache trình duyệt.
+    if (!pathname.startsWith('/_next/')) res.headers.set('Cache-Control', 'private, no-store');
+  }
+  return res;
+}
+
+function lockedResponse(lock) {
+  const headers = {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': ROBOTS_LOCKED,
+  };
+  if (lock === 'unset') return new NextResponse('Web đang tạm đóng.', { status: 503, headers });
+  return new NextResponse('Web đang khoá. Cần mật khẩu để xem.', {
+    status: 401,
+    headers: { ...headers, 'WWW-Authenticate': 'Basic realm="BeePro", charset="UTF-8"' },
+  });
+}
+
+async function route(request) {
   let path;
   try {
     path = decodeURIComponent(request.nextUrl.pathname);
@@ -350,7 +284,7 @@ export async function middleware(request) {
   if (parts.length === 1 && parts[0] === 'khong-tim-thay') return notFound(request);
 
   // Một đoạn có dấu chấm: /{mst}-{slug}.html → 301 bỏ đuôi (rồi chuẩn hoá tiếp); còn lại → 404.
-  if (parts.length === 1 && parts[0].includes('.')) {
+  if (parts.length === 1 && parts[0].includes('.') && !FIXED_SEGMENT.test(parts[0])) {
     const stem = parts[0].replace(/\.(html?|php|aspx?)$/, '');
     if (stem !== parts[0] && parseMstSlug(stem)) return redirect301(request, `/${stem}`);
     return notFound(request);
@@ -374,13 +308,11 @@ export async function middleware(request) {
   if (isListPath(path)) {
     const fixed = canonicalListQuery(request);
     if (fixed) return fixed;
-    const blocked = await listGuard(request);
-    if (blocked) return blocked;
   }
   if (parts.length === 1 && parts[0] === 'tim-kiem') return NextResponse.next();
   if (parts.length === 2 && parts[0] === 'tinh') return province(request, parts[1]);
   if (parts.length === 2 && parts[0] === 'nganh') return industry(request, parts[1]);
   if (parts.length === 1 && parts[0] === 'doanh-nghiep-moi-thanh-lap') return newCompanies(request);
-  if (parts.length === 1) return company(request, parts[0]);
+  if (parts.length === 1 && !FIXED_SEGMENT.test(parts[0])) return company(request, parts[0]);
   return NextResponse.next();
 }

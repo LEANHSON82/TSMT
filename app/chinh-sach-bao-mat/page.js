@@ -8,7 +8,7 @@ export const metadata = {
   alternates: { canonical: '/chinh-sach-bao-mat' },
 };
 
-// Theo spec mục 8.3: nêu nguồn dữ liệu công khai, mục đích, cách yêu cầu ẩn/xoá, việc dùng cookie quảng cáo.
+// Theo spec mục 8.3: nêu nguồn dữ liệu công khai, mục đích, cách yêu cầu ẩn/xoá, việc dùng cookie.
 // Cần owner xem cùng luật sư (Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân).
 export default function PrivacyPage() {
   return (
@@ -38,9 +38,8 @@ export default function PrivacyPage() {
           title: 'Dữ liệu cá nhân của chủ doanh nghiệp',
           body: (
             <p>
-              Số điện thoại, email, tên người đại diện có thể là dữ liệu cá nhân theo Nghị định
-              13/2023/NĐ-CP. Số điện thoại không hiển thị sẵn trên trang và chỉ hiện sau thao tác
-              của người xem.
+              Email, tên người đại diện có thể là dữ liệu cá nhân. Trang không hiển thị số điện
+              thoại của doanh nghiệp.
             </p>
           ),
         },
@@ -56,12 +55,11 @@ export default function PrivacyPage() {
         },
         {
           id: 'cookie',
-          title: 'Cookie và quảng cáo',
+          title: 'Cookie',
           body: (
             <p>
-              Chúng tôi dùng cookie cho thống kê (Google Analytics) và quảng cáo (Google Ad
-              Manager). Bạn có thể thay đổi lựa chọn bất cứ lúc nào qua nút «Tuỳ chỉnh cookie» ở
-              cuối trang.
+              Chúng tôi dùng cookie cho thống kê (Google Analytics). Bạn có thể thay đổi lựa chọn
+              bất cứ lúc nào qua nút «Tuỳ chỉnh cookie» ở cuối trang.
             </p>
           ),
         },

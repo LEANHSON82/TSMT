@@ -1,7 +1,6 @@
 // Bài viết /tin-tuc/{slug}: tiêu đề, chuyên mục, ngày đăng / cập nhật, nội dung, mục lục (cột phải từ 1280px),
-// ô quảng cáo sau nội dung, «Bài khác». JSON-LD Article + BreadcrumbList (spec 7.1). Dựng sẵn lúc build.
+// «Bài khác». JSON-LD Article + BreadcrumbList (spec 7.1). Dựng sẵn lúc build.
 import { notFound } from 'next/navigation';
-import AdSlot from '@/components/AdSlot';
 import ArticleBody, { articleToc } from '@/components/ArticleBody';
 import ArticleList from '@/components/ArticleList';
 import JsonLd from '@/components/JsonLd';
@@ -123,7 +122,6 @@ export default async function ArticlePage({ params }) {
       </div>
 
       <div className="site-wrap">
-        <AdSlot slotId="article-below" className="mt-6 md:mt-8" />
         {others.length > 0 && (
           <section aria-labelledby="more-news" className="mt-6 md:mt-8">
             <SectionHeader

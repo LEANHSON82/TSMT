@@ -21,6 +21,7 @@ import SearchBox from './SearchBox';
 import {
   IconBriefcase,
   IconCalendarPlus,
+  IconCheckCircle,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
@@ -305,6 +306,17 @@ function MobileMenu({ provinces, industries, pathname, onClose }) {
               </button>
             </div>
             <nav aria-label={M.nav.mainMenu} className="flex flex-1 flex-col py-2">
+              <Link
+                href="/kiem-tra-mst"
+                prefetch={false}
+                onClick={onClose}
+                aria-current={pathname === '/kiem-tra-mst' ? 'page' : undefined}
+                className={`${itemCls} ${cur(pathname === '/kiem-tra-mst')}`}
+              >
+                <IconCheckCircle size={22} className="flex-none text-brand" />
+                <span className="flex-1">{M.checker.nav}</span>
+                <IconChevronRight size={18} className="text-muted" />
+              </Link>
               <button
                 type="button"
                 className={`${itemCls} w-full text-left ${cur(pathname.startsWith('/tinh/'))}`}
@@ -406,6 +418,8 @@ export default function HeaderBar({ provinces, industries }) {
     return () => io.disconnect();
   }, [isHome]);
 
+  // Công cụ kiểm tra MST có ô nhập riêng: bỏ dải tìm doanh nghiệp để không dán nhầm danh sách vào đó.
+  const hasFindBar = pathname !== '/kiem-tra-mst';
   const showHeaderSearch = !isHome || !heroSearchVisible;
   const sortedProvinces = sortProvinces(provinces);
   const closeDropdown = () => setDropdown(null);
@@ -443,6 +457,14 @@ export default function HeaderBar({ provinces, industries }) {
               <Logo title={BEEPRO.name} priority className="h-[34px] w-auto md:h-[40px]" />
             </Link>
             <nav aria-label={M.nav.mainMenu} className="ml-auto hidden items-stretch md:flex">
+              <Link
+                href="/kiem-tra-mst"
+                prefetch={false}
+                aria-current={pathname === '/kiem-tra-mst' ? 'page' : undefined}
+                className={`${NAV_ITEM} ${pathname === '/kiem-tra-mst' ? CURRENT_BAR : ''}`}
+              >
+                {M.checker.nav}
+              </Link>
               <DesktopDropdown
                 id="menu-provinces"
                 label={M.nav.provinces}
@@ -545,35 +567,37 @@ export default function HeaderBar({ provinces, industries }) {
             ngay dưới hàng logo) và ẩn hẳn; chỉ hiện (trượt xuống, có bóng) khi ô tìm lớn đã cuộn khuất. Trước đây dải vàng
             trống luôn chiếm chỗ và dính lại đầu màn hình khi cuộn → che tiêu đề hero, cắt hình con ong (lỗi bác báo
             29/11/2026). */}
-        <div
-          ref={findRef}
-          className={
-            isHome
-              ? `absolute inset-x-0 top-full bg-sun shadow-[0_4px_16px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-150 ${
-                  showHeaderSearch
-                    ? 'translate-y-0 opacity-100'
-                    : 'pointer-events-none invisible -translate-y-2 opacity-0'
-                }`
-              : 'bg-sun'
-          }
-        >
-          <div className="site-wrap py-2 md:py-3">
-            <div
-              data-header-search
-              inert={!showHeaderSearch}
-              className={`flex items-center gap-5 ${showHeaderSearch ? '' : 'invisible'}`}
-            >
-              <div className="min-w-0 flex-1 md:max-w-[760px]">{search}</div>
-              {/* Trang kết quả đã có bộ lọc ngay trong trang → không cần link «Bộ lọc» về chính nó. */}
-              <span className={pathname === '/tim-kiem' ? 'hidden' : 'hidden md:inline-flex'}>
-                <AdvancedSearchLink
-                  href={filterHref}
-                  className="nav-item text-[0.9375rem] text-ink hover:text-chrome-2"
-                />
-              </span>
+        {hasFindBar && (
+          <div
+            ref={findRef}
+            className={
+              isHome
+                ? `absolute inset-x-0 top-full bg-sun shadow-[0_4px_16px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-150 ${
+                    showHeaderSearch
+                      ? 'translate-y-0 opacity-100'
+                      : 'pointer-events-none invisible -translate-y-2 opacity-0'
+                  }`
+                : 'bg-sun'
+            }
+          >
+            <div className="site-wrap py-2 md:py-3">
+              <div
+                data-header-search
+                inert={!showHeaderSearch}
+                className={`flex items-center gap-5 ${showHeaderSearch ? '' : 'invisible'}`}
+              >
+                <div className="min-w-0 flex-1 md:max-w-[760px]">{search}</div>
+                {/* Trang kết quả đã có bộ lọc ngay trong trang → không cần link «Bộ lọc» về chính nó. */}
+                <span className={pathname === '/tim-kiem' ? 'hidden' : 'hidden md:inline-flex'}>
+                  <AdvancedSearchLink
+                    href={filterHref}
+                    className="nav-item text-[0.9375rem] text-ink hover:text-chrome-2"
+                  />
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {mobileOpen && (
           <MobileMenu

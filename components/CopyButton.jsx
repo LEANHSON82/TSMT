@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { M } from '@/lib/messages';
 import { IconCheck, IconCopy } from './Icons';
 
-export async function copyText(text) {
+async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;

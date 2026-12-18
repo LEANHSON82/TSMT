@@ -6,7 +6,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-export const NAV_START = 'app:navigate-start';
+const NAV_START = 'app:navigate-start';
 const SAFETY_MS = 15000; // không bao giờ treo thanh tiến độ nếu điều hướng bị huỷ
 // Router của Next 15.5 thỉnh thoảng bỏ qua chuyển trang giữa hai URL cùng đường dẫn, chỉ khác tham số
 // (vd. /tim-kiem?q=a → /tim-kiem?q=a&theo=dai-dien): đã nhận đủ dữ liệu trang mới (200) nhưng không áp dụng,
@@ -26,7 +26,7 @@ function setNavigating(on) {
 // mới (startNavigation), bấm Back/Forward thì huỷ; chỉ tự tải lại khi người dùng vẫn ở đúng đường dẫn đó.
 let fallbackTimer;
 
-export function cancelNavFallback() {
+function cancelNavFallback() {
   clearTimeout(fallbackTimer);
 }
 

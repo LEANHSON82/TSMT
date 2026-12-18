@@ -119,6 +119,12 @@ export default async function HomePage() {
                   {p.name}
                 </Link>
               ))}
+              <Link
+                href="/kiem-tra-mst"
+                className="hit-44 ml-1 inline-flex min-h-8 items-center text-sm font-semibold text-ink underline hover:text-chrome-2"
+              >
+                {M.checker.title}
+              </Link>
               <AdvancedSearchLink className="ml-1 text-sm text-ink hover:text-chrome-2" />
             </div>
           </div>

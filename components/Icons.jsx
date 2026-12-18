@@ -142,31 +142,10 @@ export const IconMap = (p) => (
     <path d="M9 4v14M15 6v14" />
   </Svg>
 );
-export const IconPlay = (p) => (
-  <Svg {...p} fill="currentColor" stroke="none">
-    <path d="M8 5.5v13l11-6.5-11-6.5z" />
-  </Svg>
-);
-export const IconRefresh = (p) => (
-  <Svg {...p}>
-    <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
-  </Svg>
-);
-export const IconClock = (p) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </Svg>
-);
 export const IconAlert = (p) => (
   <Svg {...p}>
     <path d="M12 3l9.5 17h-19L12 3z" />
     <path d="M12 10v4M12 17.5v.01" />
-  </Svg>
-);
-export const IconShield = (p) => (
-  <Svg {...p}>
-    <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z" />
   </Svg>
 );
 export const IconUpload = (p) => (
@@ -178,12 +157,6 @@ export const IconFile = (p) => (
   <Svg {...p}>
     <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
     <path d="M14 3v5h5" />
-  </Svg>
-);
-export const IconZalo = (p) => (
-  <Svg {...p}>
-    <path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z" />
-    <path d="M8 9h4l-4 4h4M15 9v4" />
   </Svg>
 );
 export const IconBuilding = (p) => (

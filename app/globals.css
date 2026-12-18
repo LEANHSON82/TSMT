@@ -32,24 +32,20 @@
   --text-h1--letter-spacing: -0.01em;
   --text-h1-m: 1.25rem;
   --text-h1-m--line-height: 1.75rem;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.125rem;
 
   /* Mọi class transition-* của Tailwind dùng chung nhịp với luật chung bên dưới (0,15 s ease-out). */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: ease-out;
 
-  /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · amber = cam phụ · chrome = than (thanh trên
+  /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · chrome = than (thanh trên
      cùng, nút «Tìm», nút thường) · brand = màu chữ của link / hành động: THAN (chủ dự án chọn 29/11/2026 — bỏ xanh
      dương cho đúng tông BeePro); link không gạch chân, rê chuột nền vàng nhạt (.lnk). Chữ vàng trên trắng chỉ 1,7:1
      nên vàng không bao giờ là màu chữ · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
   --color-sun: #feba0f;
-  --color-sun-hover: #f0ab00;
   --color-sun-soft: #fff3d1;
   --color-sun-line: #f3d98a;
   /* Chữ phụ trên nền than (dải © chân trang): 8:1 trên #1E1E1E. */
   --color-on-dark-muted: #b9b4aa;
-  --color-amber: #fc7612;
   --color-amber-ink: #8a4b00;
   --color-chrome: #1e1e1e;
   --color-chrome-2: #000000;
@@ -59,17 +55,9 @@
   --color-brand-hover: #000000;
   --color-brand-50: #fff3d1;
   --color-title: #2b2b2b;
-  --color-title-50: #f4f1ea;
   --color-navy: #2b2b2b;
   --color-cta: #feba0f;
   --color-cta-hover: #f0ab00;
-  --color-cta-50: #fff3d1;
-  --color-accent: #2b2b2b;
-  --color-accent-on-dark: #feba0f;
-  /* Hàng tiêu đề cột của danh sách DN. */
-  --color-thead: #fcfbf7;
-  /* Nền tô sáng từ khoá trong kết quả. */
-  --color-mark: #ffe9a8;
 
   --color-page: #faf8f2;
   --color-surface: #faf8f2;
@@ -86,14 +74,11 @@
   --color-focus: #2b2b2b;
 
   --color-ok: #15803d;
-  --color-ok-bg: #e9f6ec;
   /* Nhãn tình trạng «Đang hoạt động» (danh sách + đầu trang DN, một tông): 7,1:1 trên trắng, 6,45:1 trên nền rê chuột. */
   --color-ok-strong: #166534;
   --color-ok-soft: #dcfce7;
-  --color-ok-line: #86efac;
   --color-off: #57524a;
   --color-off-bg: #f1ede4;
-  --color-off-line: #d5cec0;
   --color-danger: #b42318;
   --color-danger-bg: #fef3f2;
   --color-warn: #57524a;
@@ -101,8 +86,6 @@
   /* Nhãn «MỚI»: nền vàng nhạt chữ nâu cam (6,6:1). */
   --color-new: #8a4b00;
   --color-new-bg: #fff3d1;
-
-  --color-ad: #f1ede4;
 
   --container-site: 1200px;
   --width-rail: 300px;
@@ -147,10 +130,6 @@
   ):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
-  }
-
-  .on-dark :where(a, button):focus-visible {
-    outline-color: #ffffff;
   }
 
   /* Trên nền than chì (dải menu, hàng header điện thoại) viền focus than chì bị chìm (1:1) → viền trắng.
@@ -550,24 +529,6 @@ html[data-navigating] [data-list-content] {
     transform: scale(1.12);
   }
 }
-@keyframes motion-highlight {
-  from {
-    background-color: var(--color-brand-50);
-  }
-  to {
-    background-color: transparent;
-  }
-}
-@keyframes motion-progress {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes motion-ring {
-  to {
-    stroke-dashoffset: 100;
-  }
-}
 @keyframes motion-shimmer {
   from {
     background-position: 100% 0;
@@ -585,17 +546,11 @@ html[data-navigating] [data-list-content] {
 .motion-fade {
   animation: motion-fade 0.2s ease-out both;
 }
-.motion-scale-in {
-  animation: motion-scale-in 0.18s ease-out both;
-}
 .motion-slide-in {
   animation: motion-slide-in 0.2s ease-out both;
 }
 .motion-pop {
   animation: motion-pop 0.28s ease-out both;
-}
-.motion-highlight {
-  animation: motion-highlight 1.4s ease-out 0.15s both;
 }
 /* Điện thoại: hộp thoại trồi lên từ dưới; máy tính: phóng nhẹ ở giữa. */
 .motion-sheet {
@@ -798,10 +753,6 @@ a.browse-tile:hover {
 }
 a.browse-tile:hover .browse-count {
   color: var(--color-brand);
-}
-.browse-tile.is-empty {
-  color: var(--color-muted);
-  background: transparent;
 }
 
 /* ===== Gọn gàng (bản thử 25/11/2026, nhánh gon-gang) — giữ bố cục hiện tại, chỉnh cho sạch và dễ nhìn hơn =====

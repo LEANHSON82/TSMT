@@ -2,7 +2,7 @@
 
 // Nội dung trang 404 (spec mục 2, 3.4: trả đúng 404, CÓ Ô TÌM KIẾM). Ô tìm đặt ngay trong nội dung, dưới câu
 // giải thích — người dùng đang cần tìm lại thì ô phải ở chỗ mắt đang đọc, không chỉ ở hàng 2 header. Đường dẫn là
-// MST đúng định dạng mà chưa có dữ liệu → nói rõ «Không tìm thấy MST …» và điền sẵn MST đó vào ô (sửa từng chữ số
+// MST đúng định dạng mà chưa có dữ liệu → nói rõ trang này chưa có (không kết luận mã không tồn tại) và điền sẵn MST đó vào ô (sửa từng chữ số
 // rồi tìm lại). Ô tự focus trên máy tính (không trên điện thoại — bàn phím che màn hình), như trang chủ; chữ điền
 // sẵn không tự lấy gợi ý (suggestPrefilled={false}) nên không bung hộp «Không có gợi ý…» đè lên lối đi tiếp.
 // Hệ A: «Lỗi 404» nằm đúng chỗ breadcrumb ở các trang khác → H1 cùng vị trí dọc; ô tìm và danh sách lối đi tiếp
@@ -15,6 +15,7 @@ import { suggestCompanies } from '@/lib/api';
 import { M } from '@/lib/messages';
 import { companyPath, parseMstSlug } from '@/lib/mst';
 
+const CHECK_LINK = { href: '/kiem-tra-mst', label: M.search.tryCheck };
 const LINKS = [
   { href: '/', label: M.notFound.home },
   { href: '/doanh-nghiep-moi-thanh-lap', label: M.home.newTitle },
@@ -73,7 +74,7 @@ export default function NotFoundContent() {
               />
             </section>
           )}
-          <LinkList label={M.notFound.linksLabel} links={LINKS} />
+          <LinkList label={M.notFound.linksLabel} links={mst ? [CHECK_LINK, ...LINKS] : LINKS} />
         </div>
       </div>
     </main>

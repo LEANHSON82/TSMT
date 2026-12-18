@@ -27,4 +27,13 @@ describe('clientIp', () => {
     process.env.E2E_TRUST_TEST_IP = '1';
     expect(clientIp(h)).toBe('t1');
   });
+
+  it('IPv6: cùng một /64 là một người; IPv4 viết kiểu IPv6 thì về IPv4', () => {
+    const ip = (v) => clientIp(new Headers({ 'x-real-ip': v }));
+    expect(ip('2001:0DB8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');
+    expect(ip('2001:db8:1:2::ffff')).toBe(ip('2001:db8:1:2:3:4:5:6'));
+    expect(ip('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(ip('2001:db8:1:3::1')).not.toBe(ip('2001:db8:1:2::1'));
+    expect(ip('::ffff:7.7.7.7')).toBe('7.7.7.7');
+  });
 });

@@ -233,7 +233,7 @@ async function industry(request, codeSlug) {
 
 /** Trang / tệp có sẵn một đoạn, không phải đường dẫn trang DN. */
 const FIXED_SEGMENT =
-  /^(_next|api|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|robots\.txt|icon|favicon|opengraph-image|twitter-image|apple-icon)/;
+  /^(_next|api|kiem-tra-mst$|tinh|nganh|tim-kiem|doanh-nghiep-moi-thanh-lap|yeu-cau-cap-nhat|tin-tuc|gioi-thieu|lien-he|dieu-khoan|chinh-sach-bao-mat|robots\.txt|icon|favicon|opengraph-image|twitter-image|apple-icon)/;
 
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
@@ -273,6 +273,8 @@ async function route(request) {
   } catch {
     return notFound(request);
   }
+  // «/%5Cweb-la.com», «/%2F%2Fweb-la.com»: chuyển hướng theo đường dẫn này là đưa khách sang web khác.
+  if (/\\|\/\//.test(path)) return notFound(request);
   // URL có chữ hoa → 301 về chữ thường (slug, tỉnh, ngành đều là chữ thường).
   if (path !== path.toLowerCase()) {
     const url = request.nextUrl.clone();

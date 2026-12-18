@@ -19,6 +19,10 @@ const appEnv = {
   SITE_PASSWORD: E2E_PASSWORD,
   SITE_USER: 'beepro',
   SITE_LOCK: '',
+  // Công cụ kiểm tra MST chạy dữ liệu giả lập (lib/tax-source.js).
+  TAX_SOURCE: 'mock',
+  MST_CHECKS_PER_HOUR: '5',
+  TURNSTILE_OFF: '1',
   // Mỗi test gửi X-E2E-IP riêng (tests/e2e/fixtures.js) → giới hạn theo IP không cộng dồn giữa các test.
   E2E_TRUST_TEST_IP: '1',
   ...(API_MODE

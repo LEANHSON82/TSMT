@@ -9,7 +9,7 @@ import { M } from '@/lib/messages';
 import Modal from './Modal';
 
 const KEY = 'cookie_consent';
-export const OPEN_COOKIE_PREFS = 'open-cookie-prefs';
+const OPEN_COOKIE_PREFS = 'open-cookie-prefs';
 
 function readConsent() {
   try {

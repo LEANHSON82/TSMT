@@ -221,6 +221,9 @@ export default async function SearchPage({ searchParams }) {
                 },
               ]
             : []),
+          ...(q.replace(/\D/g, '').length >= 10
+            ? [{ href: '/kiem-tra-mst', label: M.search.tryCheck }]
+            : []),
           { href: '/doanh-nghiep-moi-thanh-lap', label: M.search.tryNew },
         ]
       : null;

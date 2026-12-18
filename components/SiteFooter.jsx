@@ -6,6 +6,7 @@ import { IconPhone } from './Icons';
 import { CookieSettingsButton } from './CookieConsent';
 
 const LOOKUP = [
+  ['/kiem-tra-mst', M.checker.title],
   ['/#prov-title', M.brand.byProvince],
   ['/#ind-title', M.brand.byIndustry],
   ['/doanh-nghiep-moi-thanh-lap', M.brand.newCompanies],

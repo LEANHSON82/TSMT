@@ -4,7 +4,7 @@ import 'server-only';
 import { getResponse } from 'msw';
 import { handlers } from './handlers.js';
 
-export const MOCK_ORIGIN = 'http://mock.local';
+const MOCK_ORIGIN = 'http://mock.local';
 
 export async function mockFetch(path, init = {}) {
   const request = new Request(`${MOCK_ORIGIN}${path}`, init);

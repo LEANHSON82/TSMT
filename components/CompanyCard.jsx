@@ -1,30 +1,43 @@
 import Link from 'next/link';
 import { companyPath } from '@/lib/mst';
-import { areaAddress, formatDate } from '@/lib/format';
+import { areaAddress, formatDate, shortAddress } from '@/lib/format';
 import { M } from '@/lib/messages';
 import StatusBadge from './StatusBadge';
 import Highlight from './Highlight';
-import { IconMapPin } from './Icons';
 
-// Thẻ doanh nghiệp dùng chung (spec mục 3.3). KHÔNG BAO GIỜ hiện SĐT.
-// Cả thẻ bấm được (link tên DN phủ cả thẻ bằng ::after); MST nằm trên lớp phủ để vẫn bôi đen/chép được.
-// variant="card": lưới (trang chủ, DN cùng ngành). variant="row": danh sách (dòng ngang trên máy tính).
-// highlight: từ khoá tìm kiếm để tô sáng trong tên DN và MST.
-// showNew: hiện nhãn «Mới» cho DN thành lập trong 7 ngày gần nhất (tắt ở khối/trang «DN mới thành lập»).
-// showProvince=false: trang theo tỉnh — địa chỉ chỉ ghi phường/xã (tỉnh đã có ở tiêu đề trang).
+// Doanh nghiệp trong danh sách (spec mục 3.3: tên · MST · địa chỉ rút gọn · người đại diện · ngày hoạt động · tình
+// trạng). KHÔNG BAO GIỜ hiện SĐT. Mỗi dạng chỉ đọc theo MỘT hướng:
+//
+//   Dạng bảng (variant="row" từ 1024px): MỘT hàng ngang, mỗi trường một cột thẳng hàng giữa các dòng (tiêu đề cột ở
+//   đầu danh sách — CompanyList). Mắt đọc trái → phải. 1024–1279px bỏ cột Địa chỉ (không thì tên DN chỉ còn ~138px).
+//     Tên DN │ Mã số thuế │ Người đại diện │ Địa chỉ │ Ngày hoạt động │ Tình trạng
+//
+//   Dạng thẻ (điện thoại, máy tính bảng): tên DN rồi 3 dòng CỐ ĐỊNH (gọn, ~3–4 DN mỗi màn hình; mọi thẻ cùng một
+//   khuôn, mắt quét dọc được — người đại diện dài thì cắt «…», không đẩy trường khác xuống dòng):
+//     CÔNG TY TNHH …
+//     MST 0321352228   Đại diện NGÔ MINH CƯỜNG
+//     Phường Hiệp Bình, TP Hồ Chí Minh
+//     Hoạt động 11/11/2026   ✓ Đang hoạt động
+//
+// Một bộ phần tử (dl), đổi bố cục bằng CSS grid. Không tải trước trang DN (prefetch={false}). MST nằm trên lớp phủ
+// link để vẫn bôi đen / chép được.
+// variant: 'row' (CompanyList: bảng ≥ 1024px, thẻ dưới đó) | 'card' (luôn dạng thẻ).
+// highlight: từ khoá tìm kiếm để tô sáng trong tên DN, MST, người đại diện.
+// showNew: nhãn «MỚI» cho DN thành lập trong 7 ngày (tắt ở khối/trang «DN mới thành lập»).
+// showProvince=false: địa chỉ rút gọn chỉ ghi phường/xã (trang theo tỉnh).
 const NEW_DAYS = 7;
 function isNew(foundedDate) {
   const t = Date.parse(foundedDate || '');
   return Number.isFinite(t) && Date.now() - t < NEW_DAYS * 86400000 && t <= Date.now() + 86400000;
 }
 
-function NewBadge() {
-  return (
-    <span className="relative z-10 inline-flex h-5 flex-none items-center rounded bg-cta-50 px-1.5 text-[11px] font-semibold tracking-wide text-cta uppercase">
-      {M.list.newBadge}
-    </span>
-  );
-}
+/** Cột của dạng bảng — CompanyList dùng cùng giá trị cho hàng tiêu đề cột. */
+// MST 120 (đủ MST chi nhánh 14 ký tự), tình trạng 124 (đủ «Ngừng hoạt động»), địa chỉ 226 (đủ «Phường …, TP Hồ Chí
+// Minh»). 1024–1279px không có cột Địa chỉ: tên DN ~350px thay vì 138px.
+export const TABLE_COLS =
+  'lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,150px)_96px_124px] xl:grid-cols-[minmax(0,1fr)_120px_minmax(0,150px)_minmax(0,226px)_96px_124px]';
+/** Ô địa chỉ ở hàng tiêu đề cột / nền mờ: ẩn ở 1024–1279px như hàng dữ liệu. */
+export const ADDRESS_COL = 'lg:hidden xl:block';
 
 export default function CompanyCard({
   company: c,
@@ -34,109 +47,109 @@ export default function CompanyCard({
   showNew = true,
   showProvince = true,
 }) {
-  // variant="cell": thẻ không viền riêng, nằm trong khung lưới có đường kẻ (trang chủ, DN cùng ngành).
-  const cell = variant === 'cell';
   const H = `h${headingLevel}`;
   const href = companyPath(c);
-  const addr = areaAddress(c.address, c.province?.name, { withProvince: showProvince });
+  // Địa chỉ rút gọn 1 dòng (spec 3.3) = phường/xã + tỉnh/thành; trang theo tỉnh: chỉ phường/xã (cả trang cùng tỉnh).
+  const area =
+    areaAddress(c.address, c.province?.name, { withProvince: showProvince }) ||
+    shortAddress(c.address);
   const date = formatDate(c.founded_date);
   const fresh = showNew && isNew(c.founded_date);
+  const phone = c.matched === 'phone';
+  // Chỉ tô sáng ở trường đã khớp (API trả matched). Không có matched (trang danh sách) → tô như trước.
+  const hl = (field) => (!c.matched || c.matched === field ? highlight : undefined);
+  const table = variant === 'row';
 
-  if (variant === 'row') {
-    return (
-      <article className="group relative grid gap-x-5 gap-y-1.5 bg-white px-4 py-3.5 md:grid-cols-[minmax(0,1fr)_128px_200px_168px] md:items-center md:gap-y-2.5 md:px-5">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <H className="line-clamp-2 text-base leading-6 font-semibold">
-              <Link
-                href={href}
-                title={c.name}
-                className="text-ink no-underline group-hover:text-brand after:absolute after:inset-0"
-              >
-                <Highlight text={c.name} query={highlight} />
-              </Link>
-            </H>
-            <span className="flex min-w-0 items-center gap-1.5 text-sm text-ink-2">
-              <IconMapPin size={16} className="flex-none text-muted" />
-              <span className="sr-only">{M.company.address}: </span>
-              <span className="truncate" title={c.address}>
-                {addr}
-              </span>
-            </span>
-          </div>
-          {fresh && <NewBadge />}
-        </div>
-        {/* Điện thoại: «MST … · Đại diện …» chung một dòng; máy tính (md:contents): 2 cột riêng. */}
-        <div className="flex min-w-0 items-baseline gap-x-3 text-sm md:contents">
-          <div className="flex flex-none items-baseline gap-1.5 md:flex-col md:gap-0.5">
-            <span className="text-muted md:text-xs">MST</span>
-            <span className="relative z-10 font-semibold tracking-[0.02em] tabular-nums md:text-[15px]">
-              <Highlight text={c.mst} query={highlight} />
-            </span>
-          </div>
-          <div className="flex min-w-0 items-baseline gap-1.5 md:flex-col md:gap-0.5">
-            <span className="flex-none text-muted md:text-xs">
-              <span className="md:hidden">· {M.company.repShort}</span>
-              <span className="hidden md:inline">{M.company.representative}</span>
-            </span>
-            <span className="truncate">{c.representative}</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 md:flex-col md:items-start md:gap-1">
-          <StatusBadge status={c.status} className="text-sm" />
-          {date && (
-            <span className="text-[13px] text-muted md:text-xs">
-              <span className="md:hidden">· {M.list.since(date)}</span>
-              <span className="hidden md:inline">
-                {M.list.activeFrom} {date}
-              </span>
-            </span>
-          )}
-        </div>
-      </article>
-    );
-  }
+  // Một trường. Thẻ: cặp «nhãn giá trị» trên một trong 3 dòng cố định (xem đầu file). Bảng (≥ 1024px): ô của cột, nhãn
+  // chỉ cho trình đọc màn hình. card: class riêng dạng thẻ; col: vị trí cột dạng bảng.
+  const field = (col, card = '', show = 'lg:block') =>
+    `inline-flex min-w-0 max-w-full items-baseline gap-x-1.5 ${card} ${
+      table ? `${show} lg:row-start-1 ${col}` : ''
+    }`;
+  const label = `flex-none text-sm leading-[1.375rem] text-muted ${table ? 'lg:sr-only' : ''}`;
+  const value = `min-w-0 text-sm leading-[1.375rem] text-ink ${table ? 'lg:truncate' : ''}`;
 
   return (
     <article
-      className={`group relative flex h-full flex-col gap-2.5 bg-white p-4 ${
-        cell
-          ? 'transition-colors duration-150 hover:bg-brand-50/50'
-          : 'rounded-xl border border-line transition-[border-color,box-shadow] duration-150 hover:border-brand hover:shadow-[0_4px_16px_rgba(10,42,94,0.08)]'
+      className={`group relative flex flex-wrap gap-x-4 gap-y-0.5 py-3 ${
+        table
+          ? `card-row px-4 transition-colors duration-150 md:px-5 lg:grid ${TABLE_COLS} lg:items-center lg:gap-x-4 lg:py-3`
+          : ''
       }`}
     >
-      <div className="flex items-start gap-3">
-        <H className="line-clamp-2 min-h-12 flex-1 text-base leading-6 font-semibold">
+      <H
+        className={`w-full min-w-0 text-base leading-6 font-semibold text-pretty ${
+          table
+            ? 'lg:col-start-1 lg:row-start-1 lg:flex lg:items-start lg:gap-2 lg:text-[0.9375rem] lg:leading-6'
+            : ''
+        }`}
+      >
+        {/* Bảng: tên tối đa 2 dòng, nhãn «Mới» bám cuối dòng 1 (flex) — không rơi xuống dòng riêng làm hàng cao thấp
+            khác nhau. */}
+        <span className={table ? 'lg:line-clamp-2 lg:min-w-0' : ''}>
           <Link
             href={href}
-            title={c.name}
-            className="text-ink no-underline group-hover:text-brand after:absolute after:inset-0"
+            prefetch={false}
+            className="lnk text-brand after:absolute after:inset-0"
           >
-            <Highlight text={c.name} query={highlight} />
+            <Highlight text={c.name} query={hl('name')} />
           </Link>
-        </H>
-        {fresh && <NewBadge />}
-      </div>
-      <dl className="flex min-w-0 flex-col gap-1 text-sm">
-        <div className="flex min-w-0 gap-2">
-          <dt className="w-16 flex-none text-muted">MST</dt>
-          <dd className="relative z-10 font-semibold tracking-[0.02em] tabular-nums">{c.mst}</dd>
-        </div>
-        <div className="flex min-w-0 gap-2">
-          <dt className="w-16 flex-none text-muted">{M.company.address}</dt>
-          <dd className="min-w-0 flex-1 truncate" title={c.address}>
-            {addr}
+        </span>
+        {fresh && (
+          <span
+            className={`tag tag-new ml-2 align-[2px] ${table ? 'lg:mt-0.5 lg:ml-0 lg:flex-none' : ''}`}
+          >
+            {M.list.newBadge}
+          </span>
+        )}
+        {phone && (
+          <span
+            className={`tag tag-brand ml-2 align-[1px] ${table ? 'lg:mt-0.5 lg:ml-0 lg:flex-none' : ''}`}
+          >
+            {M.search.matchedPhoneBadge}
+          </span>
+        )}
+      </H>
+
+      <dl className="contents">
+        <div className={field('lg:col-start-2')}>
+          <dt className={label}>{M.list.mstShort}</dt>
+          {/* MST không bao giờ cắt (MST chi nhánh 14 ký tự vừa cột 132px). */}
+          <dd className="relative z-10 min-w-0 text-sm leading-[1.375rem] font-semibold whitespace-nowrap text-ink tabular-nums">
+            <Highlight text={c.mst} query={hl('mst')} />
           </dd>
         </div>
-        <div className="flex min-w-0 gap-2">
-          <dt className="w-16 flex-none text-muted">{M.company.repShort}</dt>
-          <dd className="min-w-0 flex-1 truncate">{c.representative}</dd>
+        <div className={field('lg:col-start-3', 'flex-1')}>
+          <dt className={label}>{M.company.repShort}</dt>
+          <dd className={`${value} truncate`} title={c.representative || undefined}>
+            {c.representative ? (
+              <Highlight text={c.representative} query={hl('representative')} />
+            ) : (
+              <span className="text-muted">—</span>
+            )}
+          </dd>
+        </div>
+        {/* Địa chỉ rút gọn một dòng (spec 3.3): phường/xã, tỉnh/thành — phân biệt DN trùng tên (01/12/2026; trước chỉ ghi
+            tỉnh/thành). Địa chỉ đầy đủ ở tooltip. */}
+        <div className={field('xl:col-start-4', 'basis-full', 'lg:hidden xl:block')}>
+          <dt className="sr-only">{M.company.address}</dt>
+          <dd className={`${value} text-ink-2`} title={table ? c.address : undefined}>
+            {area || <span className="text-muted">—</span>}
+          </dd>
+        </div>
+        <div className={field('lg:col-start-4 xl:col-start-5')}>
+          <dt className={label}>{M.list.activeSince}</dt>
+          <dd className={`${value} text-ink-2 tabular-nums`}>{date || '—'}</dd>
+        </div>
+        <div
+          className={`${field('lg:col-start-5 xl:col-start-6')} ${table ? 'lg:justify-self-end' : ''}`}
+        >
+          <dt className="sr-only">{M.company.status}</dt>
+          <dd className="min-w-0">
+            <StatusBadge status={c.status} plain />
+          </dd>
         </div>
       </dl>
-      <p className="mt-auto flex flex-wrap items-baseline gap-x-1.5 border-t border-line-soft pt-2.5 text-sm">
-        <StatusBadge status={c.status} />
-        {date && <span className="text-[13px] text-muted">· {M.list.since(date)}</span>}
-      </p>
     </article>
   );
 }

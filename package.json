@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "test:e2e:api": "E2E_API=1 playwright test",
     "mock:gen": "node scripts/gen-mock-data.mjs",
-    "mock:api": "node scripts/mock-api-server.mjs"
+    "mock:api": "node scripts/mock-api-server.mjs",
+    "articles": "node scripts/articles-status.mjs"
   },
   "dependencies": {
     "next": "^15.5.29",

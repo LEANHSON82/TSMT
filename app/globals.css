@@ -1,41 +1,114 @@
 @import 'tailwindcss';
 
-/* Màu và font lấy từ canvas thiết kế «TraMST» (Claude Design). */
+/* Hệ thiết kế «BeePro» (29/11/2026; bản mẫu + nghiên cứu: .design/beepro). Trang là một sản phẩm của BeePro, theo bộ nhận
+   diện chính thức: vàng mật #FEBA0F (mảng lớn: dải tìm kiếm, nút chính), cam #FC7612 (điểm nhấn nhỏ), chữ than #2B2B2B,
+   font Inter (đổi từ Montserrat 03/12/2026, xem app/layout.js). Quy tắc dùng vàng: chữ trên vàng luôn là than (trắng trên vàng chỉ 1,7:1); vàng không làm màu chữ hay
+   link; bảng và danh sách luôn trên nền trắng; nền trang kem ấm, xám ấm (không dùng xám xanh cạnh vàng).
+   Khung 1200 = cột chính + khe 24 + cột phải 300. */
 @theme {
-  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:
+    var(--font-inter-vi), var(--font-inter-latin-ext), var(--font-inter-latin), system-ui,
+    -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Đúng 2 độ đậm (spec 7.2): chữ thường 400, chữ đậm 600. Mọi class font-normal / font-medium → 400,
+     font-semibold / font-bold → 600. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
 
-  --color-brand: #1446a0;
-  --color-brand-hover: #0f3680;
-  --color-brand-50: #eef3fc;
-  --color-navy: #0a2a5e;
-  --color-cta: #c2410c;
-  --color-cta-hover: #9a3412;
-  --color-cta-50: #fff4ed;
+  /* Thang chữ: meta 14 (nhãn, chú thích) · body 15 (nội dung) · h2 19 ·
+     h1 26 (điện thoại 21). Tránh dùng thêm xs/lg/2xl/3xl của Tailwind. */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.375rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  /* Cỡ thật đang dùng (rà soát 06/12/2026): H1 trang 24/20px (PAGE_H1), mọi tiêu đề khối / H2 20/18px. */
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h2-m: 1.125rem;
+  --text-h2-m--line-height: 1.625rem;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h1-m: 1.25rem;
+  --text-h1-m--line-height: 1.75rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
 
-  --color-page: #f5f7fa;
-  --color-ink: #111827;
-  --color-ink-2: #4b5563;
-  --color-muted: #5b6472;
-  --color-line: #d9dee7;
-  --color-line-soft: #eef0f3;
-  --color-field: #8a94a3;
+  /* Mọi class transition-* của Tailwind dùng chung nhịp với luật chung bên dưới (0,15 s ease-out). */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
 
-  --color-ok: #146c2e;
-  --color-ok-bg: #e7f6ec;
-  --color-ok-dot: #1f9d48;
-  --color-off: #4b5563;
-  --color-off-bg: #eef0f3;
-  --color-off-dot: #8a94a3;
+  /* sun = vàng thương hiệu (mảng nền, nút chính; chữ trên đó dùng ink) · amber = cam phụ · chrome = than (thanh trên
+     cùng, nút «Tìm», nút thường) · brand = màu chữ của link / hành động: THAN (chủ dự án chọn 29/11/2026 — bỏ xanh
+     dương cho đúng tông BeePro); link không gạch chân, rê chuột nền vàng nhạt (.lnk). Chữ vàng trên trắng chỉ 1,7:1
+     nên vàng không bao giờ là màu chữ · cta = nút chính «Xem số điện thoại» (vàng, chữ than 8,3:1). */
+  --color-sun: #feba0f;
+  --color-sun-hover: #f0ab00;
+  --color-sun-soft: #fff3d1;
+  --color-sun-line: #f3d98a;
+  /* Chữ phụ trên nền than (dải © chân trang): 8:1 trên #1E1E1E. */
+  --color-on-dark-muted: #b9b4aa;
+  --color-amber: #fc7612;
+  --color-amber-ink: #8a4b00;
+  --color-chrome: #1e1e1e;
+  --color-chrome-2: #000000;
+  --color-silver: #d5cec0;
+  --color-silver-2: #f4f1ea;
+  --color-brand: #2b2b2b;
+  --color-brand-hover: #000000;
+  --color-brand-50: #fff3d1;
+  --color-title: #2b2b2b;
+  --color-title-50: #f4f1ea;
+  --color-navy: #2b2b2b;
+  --color-cta: #feba0f;
+  --color-cta-hover: #f0ab00;
+  --color-cta-50: #fff3d1;
+  --color-accent: #2b2b2b;
+  --color-accent-on-dark: #feba0f;
+  /* Hàng tiêu đề cột của danh sách DN. */
+  --color-thead: #fcfbf7;
+  /* Nền tô sáng từ khoá trong kết quả. */
+  --color-mark: #ffe9a8;
+
+  --color-page: #faf8f2;
+  --color-surface: #faf8f2;
+  --color-card: #ffffff;
+  --color-ink: #2b2b2b;
+  --color-ink-2: #57524a;
+  --color-muted: #6f695f;
+  --color-line: #e7e2d8;
+  --color-line-strong: #d5cec0;
+  --color-line-soft: #f1ede4;
+  --color-field: #a69f91;
+  /* Chữ gợi ý trong ô nhập (placeholder): 5,3:1 trên trắng. */
+  --color-placeholder: #6f695f;
+  --color-focus: #2b2b2b;
+
+  --color-ok: #15803d;
+  --color-ok-bg: #e9f6ec;
+  /* Nhãn tình trạng «Đang hoạt động» (danh sách + đầu trang DN, một tông): 7,1:1 trên trắng, 6,45:1 trên nền rê chuột. */
+  --color-ok-strong: #166534;
+  --color-ok-soft: #dcfce7;
+  --color-ok-line: #86efac;
+  --color-off: #57524a;
+  --color-off-bg: #f1ede4;
+  --color-off-line: #d5cec0;
   --color-danger: #b42318;
   --color-danger-bg: #fef3f2;
-  --color-warn: #b45309;
-  --color-warn-bg: #fffaeb;
+  --color-warn: #57524a;
+  --color-warn-bg: #f4f1ea;
+  /* Nhãn «MỚI»: nền vàng nhạt chữ nâu cam (6,6:1). */
+  --color-new: #8a4b00;
+  --color-new-bg: #fff3d1;
 
-  --color-ad: #edf0f4;
-  --color-ad-line: #c4cbd6;
-  --color-footer: #0a2a5e;
-  --color-footer-text: #dce6f8;
-  --color-footer-line: #23447a;
+  --color-ad: #f1ede4;
+
+  --container-site: 1200px;
+  --width-rail: 300px;
+  --spacing-rail-gap: 24px;
+
+  --radius-card: 8px;
 }
 
 @layer base {
@@ -48,6 +121,11 @@
   body {
     background: var(--color-page);
     color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    font-weight: 400;
+    /* Chữ số đều cột cho MST, ngày, tiền. */
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   a {
@@ -67,12 +145,25 @@
     input[type='checkbox'],
     input[type='radio']
   ):focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
   .on-dark :where(a, button):focus-visible {
     outline-color: #ffffff;
+  }
+
+  /* Trên nền than chì (dải menu, hàng header điện thoại) viền focus than chì bị chìm (1:1) → viền trắng.
+     Bảng thả xuống nền trắng nằm trong dải thì trả lại viền than chì. Mục menu cao bằng cả dải: viền vẽ vào
+     trong (offset âm) để không bị cắt mép. */
+  .bg-chrome :where(a, button):focus-visible {
+    outline-color: #ffffff;
+  }
+  .bg-chrome .bg-white :where(a, button):focus-visible {
+    outline-color: var(--color-focus);
+  }
+  .nav-item:focus-visible {
+    outline-offset: -3px;
   }
 
   /* Header dính: phần tử trong nội dung trang được nhảy tới (#mục) hoặc focus bằng bàn phím không bị
@@ -101,8 +192,34 @@
   :where(summary, a):active {
     opacity: 0.75;
   }
+  /* Link có dáng nút (Gọi, Zalo, Xem tất cả, phân trang…): nhấn thu nhỏ như <button>, không mờ. */
+  a.press:active {
+    opacity: 1;
+    transform: scale(0.98);
+  }
+  /* Nhấn thẻ DN (link phủ cả thẻ): cả thẻ đổi nền thay vì chỉ tên mờ đi — rõ trên điện thoại. */
+  article.card-row:has(> * a:active, a:active) {
+    background-color: var(--color-brand-50);
+  }
   :where(select):active {
     filter: brightness(0.96);
+  }
+
+  /* Link nằm trong đoạn văn (không có class riêng): chữ đậm để khác chữ xung quanh không chỉ bằng màu (WCAG 1.4.1),
+     không gạch chân; rê chuột nền vàng nhạt như .lnk. Link đứng riêng (menu, thẻ, nút) không bị ảnh hưởng. */
+  :where(p, li) a:not([class]) {
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 3px;
+  }
+  :where(p, li) a:not([class]):hover {
+    background-color: var(--color-sun-soft);
+  }
+
+  /* Banner cookie cố định ở đáy: phần tử được focus bằng Tab không bị banner che (WCAG 2.4.11). Không
+     ảnh hưởng ô tìm trên header (khác scroll-padding-top). */
+  html:not([data-consent]):has([data-cookie-banner]) {
+    scroll-padding-bottom: 200px;
   }
 
   summary::-webkit-details-marker {
@@ -113,6 +230,230 @@
   html[data-consent] [data-cookie-banner] {
     display: none;
   }
+}
+
+/* ---- Khung & lưới dùng chung (hệ A) ----
+   Đặt trong @layer components để class Tailwind (utilities) vẫn ghi đè được khi cần. */
+@layer components {
+  /* Khung nội dung: rộng 1200 + lề 24 (điện thoại 16). Header, hero, nội dung, footer cùng một mép trái. */
+  .site-wrap {
+    width: 100%;
+    max-width: calc(var(--container-site) + 48px);
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+  @media (max-width: 767.98px) {
+    .site-wrap {
+      padding-inline: 16px;
+    }
+  }
+
+  /* Cột chính + cột phải 300 (khe 48). Cột chính ở 1440 = 852px. */
+  .rail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  /* Cột phải chỉ từ 1280: ở 1024 cột chính chỉ còn ~628 (so với 300 cột phải) — quá chật cho bảng thông tin
+     DN và bài viết. Dưới 1280 trang dùng một cột; nội dung cột phải tự ẩn (xl:block) hoặc chuyển lên trên. */
+  @media (min-width: 1280px) {
+    .rail-grid {
+      grid-template-columns: minmax(0, 1fr) var(--width-rail);
+      column-gap: var(--spacing-rail-gap);
+    }
+  }
+
+  /* Trang chi tiết DN: cột phải quảng cáo 300×600 (spec 5.4 «máy tính») từ 1024px — laptop 1024–1279 cũng thấy ô
+     này. Cột chính còn ~670px, đủ cho bảng ngành nghề và danh sách DN cùng ngành (bảng thông tin nằm trên, rộng hết). */
+  .rail-grid-lg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .rail-grid-lg {
+      grid-template-columns: minmax(0, 1fr) var(--width-rail);
+      column-gap: var(--spacing-rail-gap);
+    }
+  }
+  /* Khung trắng viền mảnh (CafeF). .card-hero: cùng kiểu (giữ tên cho các trang dùng chung). */
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  /* Khung có tiêu đề dạng tab: cắt góc nền navy của tab theo bo khung. */
+  .panel {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  /* Nhãn nhỏ bo 4px, không chấm («Ngành chính», «Mới», «Khớp SĐT»). */
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-title {
+    background: var(--color-silver-2);
+    color: var(--color-chrome);
+  }
+  .tag-new {
+    background: var(--color-new-bg);
+    color: var(--color-new);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.75rem;
+  }
+
+  .tag-off {
+    background: var(--color-off-bg);
+    color: var(--color-off);
+  }
+  .tag-brand {
+    background: var(--color-brand-50);
+    color: var(--color-brand);
+  }
+}
+
+/* Header 2 hàng (components/HeaderBar.jsx): dính với top âm = chiều cao hàng 1 trừ 8px → khi cuộn, hàng
+   logo/menu trôi đi, chỉ hàng ô tìm ở lại đầu màn hình (ô tìm luôn trong tầm tay, không chiếm 140px). */
+.site-header {
+  top: -55px; /* hàng 1 điện thoại: 54 + viền 1 */
+}
+@media (min-width: 768px) {
+  .site-header {
+    top: -61px; /* hàng 1: 60 + viền 1 */
+  }
+}
+/* Ô tìm trên dải vàng: viền than 2px (viền xám mảnh chìm trên vàng). */
+.site-header .search-box--nav,
+.hero-sun .search-box--lg {
+  border: 2px solid var(--color-ink);
+}
+.site-header .search-box--nav:hover,
+.hero-sun .search-box--lg:hover {
+  border-color: var(--color-chrome-2);
+}
+.site-header .search-box--nav:focus-within,
+.hero-sun .search-box--lg:focus-within {
+  border-color: var(--color-chrome-2);
+  /* Đang gõ: viền trắng 4px quanh ô trên nền vàng — thấy rõ ô nào đang nhận chữ (trước 3px trắng mờ, khó thấy). */
+  box-shadow: 0 0 0 4px #ffffff;
+}
+/* Nút xoá (×) của ô tìm: vẽ lại bằng màu chữ phụ (mặc định của Chrome là chấm xanh lạc bộ màu). Chỉ hiện khi đã
+   gõ (giữ chỗ khi ô trống làm chữ gợi ý 360px bị cắt). */
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  cursor: pointer;
+  background-color: var(--color-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.search-input::-webkit-search-cancel-button:hover {
+  background-color: var(--color-ink);
+}
+.search-input:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+/* Ô tìm: khung .search-box chứa ô nhập + nút «Tìm» xanh liền nhau,
+   khung nhận focus (ô nhập bên trong không tự vẽ viền).
+   --lg  (ô lớn trong trang: trang chủ, 404): nền trắng, viền mảnh bo 8px, đổ bóng nhẹ; nút than chì liền bên phải.
+   --nav (header trắng): cùng kiểu ô lớn nhưng gọn: viền xám bo 6px, nút «Tìm» xanh liền bên phải. */
+.search-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* Chữ hoa có hai dấu chồng (Ễ, Ể, Ỗ…) cao hơn dòng chữ thường: dòng 24px làm ô nhập cắt mất dấu ngã («NGUYỄN» hiện
+   như «NGUYÊN»). Dòng cao 2em (vẫn lọt trong ô 42–56px) để dấu không bị cắt. */
+.search-input {
+  line-height: 2;
+}
+.search-box {
+  overflow: hidden;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+.search-box .search-submit {
+  border-radius: 0;
+}
+.search-box .search-submit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -5px;
+}
+.search-box--lg {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
+}
+.search-box--lg:hover {
+  border-color: var(--color-ink-2);
+}
+.search-box--lg:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
+}
+.search-box--lg .search-input {
+  color: var(--color-ink);
+}
+.search-box--lg .search-input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.search-box--lg .search-submit,
+.search-box--nav:focus-within .search-submit {
+  background: var(--color-chrome);
+  color: #ffffff;
+  box-shadow: none;
+}
+.search-box--lg .search-submit:hover,
+.search-box--nav:focus-within .search-submit:hover {
+  background: var(--color-chrome-2);
+}
+.search-box--lg .search-submit:active,
+.search-box--nav:focus-within .search-submit:active {
+  background: var(--color-chrome-2);
+}
+.search-box--nav {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+}
+.search-box--nav:hover {
+  border-color: var(--color-field);
+}
+.search-box--nav:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
+}
+.search-box--nav .search-input {
+  color: var(--color-ink);
+}
+.search-box--nav .search-input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.search-box--nav .search-submit {
+  background: var(--color-chrome);
+  color: #ffffff;
+}
+.search-box--nav .search-submit:hover {
+  background: var(--color-chrome-2);
 }
 
 /* Thanh tiến độ khi chuyển trang (components/NavigationProgress.jsx). Hiện sau 150 ms để không nháy
@@ -230,9 +571,9 @@ html[data-navigating] [data-list-content] {
     background-color: transparent;
   }
 }
-@keyframes motion-draw {
-  to {
-    stroke-dashoffset: 0;
+@keyframes motion-progress {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes motion-ring {
@@ -278,12 +619,6 @@ html[data-navigating] [data-list-content] {
     animation-name: motion-scale-in;
   }
 }
-/* Icon tự vẽ nét (dấu ✓ khi gửi form thành công). */
-.motion-draw :is(path, circle, polyline, line) {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: motion-draw 0.6s ease-out 0.15s forwards;
-}
 /* Skeleton: ánh sáng lướt qua thay vì nhấp nháy. */
 .skeleton {
   background: linear-gradient(
@@ -307,12 +642,29 @@ html[data-navigating] [data-list-content] {
   animation: motion-page 0.22s ease-out;
 }
 
-/* Header dính: cuộn khỏi đầu trang thì viền dưới nhạt đi, hiện bóng đổ mềm (scroll-driven, không JS). */
+/* Header dính: cuộn khỏi đầu trang thì bóng đổ đậm hơn một chút (scroll-driven, không JS); viền dưới giữ nguyên. */
 @keyframes header-lift {
   to {
-    border-bottom-color: transparent;
-    box-shadow: 0 4px 16px rgba(10, 42, 94, 0.08);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
   }
+}
+
+/* Thu gọn trên điện thoại (components/MobileMore.jsx). */
+@media (max-width: 767.98px) {
+  [data-collapsed] .mobile-extra {
+    display: none;
+  }
+}
+
+/* Hero trang chủ: nền xanh xám nhạt chuyển dần xuống màu nền trang. */
+/* Dải đầu trang trong (DN mới / tỉnh / ngành / kết quả tìm / trang DN…): cùng cách với hero trang chủ, không vạch
+   kẻ đáy. Ô tìm / ô chọn trên dải: nền trắng, bóng nhẹ cho nổi lên. */
+.list-hero {
+  background: transparent;
+}
+.list-hero .search-box,
+.list-hero select {
+  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.25);
 }
 @supports (animation-timeline: scroll()) {
   .header-lift {
@@ -346,111 +698,6 @@ html[data-navigating] [data-list-content] {
 .motion-shake {
   animation: motion-shake 0.32s ease-in-out;
 }
-
-/* Chấm tỉnh trên bản đồ (components/VnDotMap.jsx). Đang chọn: cam, to hơn, có vòng sóng. */
-.map-dot {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--color-brand);
-  opacity: 0.5;
-  transform: translate(-50%, -50%);
-  transition:
-    transform 0.15s ease-out,
-    background-color 0.15s ease-out,
-    opacity 0.15s ease-out;
-}
-.map-dot.is-on {
-  z-index: 1;
-  background: var(--color-cta);
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1.6);
-}
-.map-dot.is-on::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 1.5px solid var(--color-cta);
-  border-radius: inherit;
-  animation: map-pulse 2.4s ease-out infinite;
-}
-@keyframes map-pulse {
-  from {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  to {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-/* Trang chủ: rê chuột / focus tên tỉnh trong danh sách → chấm tỉnh đó sáng lên. Mã tỉnh theo danh mục 34
-   tỉnh/thành (lib/vn-map-points.js, sinh bằng scripts/gen-vn-dots.py). */
-.prov-map-scope:has([data-prov='01']:is(:hover, :focus-visible)) [data-map-prov='01'],
-.prov-map-scope:has([data-prov='04']:is(:hover, :focus-visible)) [data-map-prov='04'],
-.prov-map-scope:has([data-prov='08']:is(:hover, :focus-visible)) [data-map-prov='08'],
-.prov-map-scope:has([data-prov='10']:is(:hover, :focus-visible)) [data-map-prov='10'],
-.prov-map-scope:has([data-prov='11']:is(:hover, :focus-visible)) [data-map-prov='11'],
-.prov-map-scope:has([data-prov='12']:is(:hover, :focus-visible)) [data-map-prov='12'],
-.prov-map-scope:has([data-prov='14']:is(:hover, :focus-visible)) [data-map-prov='14'],
-.prov-map-scope:has([data-prov='19']:is(:hover, :focus-visible)) [data-map-prov='19'],
-.prov-map-scope:has([data-prov='20']:is(:hover, :focus-visible)) [data-map-prov='20'],
-.prov-map-scope:has([data-prov='22']:is(:hover, :focus-visible)) [data-map-prov='22'],
-.prov-map-scope:has([data-prov='24']:is(:hover, :focus-visible)) [data-map-prov='24'],
-.prov-map-scope:has([data-prov='25']:is(:hover, :focus-visible)) [data-map-prov='25'],
-.prov-map-scope:has([data-prov='31']:is(:hover, :focus-visible)) [data-map-prov='31'],
-.prov-map-scope:has([data-prov='33']:is(:hover, :focus-visible)) [data-map-prov='33'],
-.prov-map-scope:has([data-prov='37']:is(:hover, :focus-visible)) [data-map-prov='37'],
-.prov-map-scope:has([data-prov='38']:is(:hover, :focus-visible)) [data-map-prov='38'],
-.prov-map-scope:has([data-prov='40']:is(:hover, :focus-visible)) [data-map-prov='40'],
-.prov-map-scope:has([data-prov='42']:is(:hover, :focus-visible)) [data-map-prov='42'],
-.prov-map-scope:has([data-prov='45']:is(:hover, :focus-visible)) [data-map-prov='45'],
-.prov-map-scope:has([data-prov='46']:is(:hover, :focus-visible)) [data-map-prov='46'],
-.prov-map-scope:has([data-prov='48']:is(:hover, :focus-visible)) [data-map-prov='48'],
-.prov-map-scope:has([data-prov='51']:is(:hover, :focus-visible)) [data-map-prov='51'],
-.prov-map-scope:has([data-prov='52']:is(:hover, :focus-visible)) [data-map-prov='52'],
-.prov-map-scope:has([data-prov='56']:is(:hover, :focus-visible)) [data-map-prov='56'],
-.prov-map-scope:has([data-prov='66']:is(:hover, :focus-visible)) [data-map-prov='66'],
-.prov-map-scope:has([data-prov='68']:is(:hover, :focus-visible)) [data-map-prov='68'],
-.prov-map-scope:has([data-prov='75']:is(:hover, :focus-visible)) [data-map-prov='75'],
-.prov-map-scope:has([data-prov='79']:is(:hover, :focus-visible)) [data-map-prov='79'],
-.prov-map-scope:has([data-prov='80']:is(:hover, :focus-visible)) [data-map-prov='80'],
-.prov-map-scope:has([data-prov='86']:is(:hover, :focus-visible)) [data-map-prov='86'],
-.prov-map-scope:has([data-prov='87']:is(:hover, :focus-visible)) [data-map-prov='87'],
-.prov-map-scope:has([data-prov='89']:is(:hover, :focus-visible)) [data-map-prov='89'],
-.prov-map-scope:has([data-prov='92']:is(:hover, :focus-visible)) [data-map-prov='92'],
-.prov-map-scope:has([data-prov='96']:is(:hover, :focus-visible)) [data-map-prov='96'] {
-  z-index: 1;
-  background: var(--color-cta);
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(2);
-}
-
-/* Trồi lên khi cuộn tới: khối nằm dưới màn hình đầu trượt lên nhẹ khi cuộn vào. Dùng CSS scroll-driven
-   animation (không JS). Khối đã nằm trong màn hình lúc tải đã ở trạng thái cuối → không chậm LCP.
-   Hiện rõ hẳn khi phần tử đã lộ 120px (tính theo px để khối cao như bảng ngành không bị mờ lâu).
-   Trình duyệt chưa hỗ trợ / người dùng chọn giảm chuyển động: hiện bình thường. Không gắn lên ô quảng cáo. */
-/* Chỉ trượt + thu nhỏ, KHÔNG làm mờ: khối nằm dở ở mép dưới màn hình sẽ đứng ở trạng thái giữa chừng cho
-   tới khi cuộn — nếu mờ thì chữ lúc đó không đủ tương phản (Lighthouse/axe báo lỗi color-contrast). */
-@keyframes motion-reveal {
-  from {
-    transform: translateY(32px) scale(0.98);
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* fill-mode backwards (không phải both): trượt xong thì animation thôi tác động, phần tử được vẽ lại
-       như thường. Giữ trạng thái cuối khiến phần tử thành lớp vẽ riêng mãi, ở toạ độ lẻ (màn hình phóng
-       125%…) các đường kẻ 1px bên trong bị làm tròn mất. */
-    .reveal {
-      animation: motion-reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 120px;
-    }
-  }
-}
-
 /* Số điện thoại «chạy số» sau khi xem quảng cáo (components/RollingNumber.jsx): mỗi chữ số là một cột
    10 số cuộn dọc rồi dừng ở số thật; --to do JS đặt theo độ dài cột. */
 @keyframes motion-roll {
@@ -485,4 +732,392 @@ details[open] > :not(summary) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Khối duyệt trang chủ (Tra cứu theo tỉnh/thành, ngành nghề) kiểu BizLookup: tiêu đề giữa, lưới ô trắng viền mảnh bo
+   10px, chữ giữa ô (tên đậm + dòng phụ xám). 2 cột điện thoại · 3 cột ≥ 640 · 4 cột ≥ 900 · 5 cột ≥ 1100. */
+.browse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .browse-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .browse-tile {
+    min-height: 62px;
+    padding: 10px 12px;
+  }
+}
+@media (min-width: 900px) {
+  .browse-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .browse-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* Lưới tỉnh: 6 cột, ô thấp (tên trái, số phải) — đủ 34 tỉnh trong 6 hàng. */
+  .browse-grid.is-dense {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.browse-tile {
+  display: flex;
+  height: 100%;
+  min-height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-ink);
+  transition:
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    color 0.15s ease-out;
+}
+a.browse-tile:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  box-shadow: none;
+}
+.browse-name {
+  font-size: 0.9375rem;
+  line-height: 1.3125rem;
+  font-weight: 600;
+}
+
+.browse-tile.is-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  text-align: left;
+}
+/* Điện thoại: «TP Hồ Chí Minh» + số DN xuống 2 dòng → mọi ô cùng cao 60px, hàng đầu không cao hơn các hàng khác. */
+@media (max-width: 479.98px) {
+  .browse-tile.is-row {
+    min-height: 60px;
+  }
+}
+.browse-tile.is-row .browse-name {
+  min-width: 0; /* tên dài + số lớn (TP Hồ Chí Minh 612.345) thì xuống dòng, không cắt */
+}
+.browse-count {
+  flex: none;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+a.browse-tile:hover .browse-count {
+  color: var(--color-brand);
+}
+.browse-tile.is-empty {
+  color: var(--color-muted);
+  background: transparent;
+}
+
+/* ===== Gọn gàng (bản thử 25/11/2026, nhánh gon-gang) — giữ bố cục hiện tại, chỉnh cho sạch và dễ nhìn hơn =====
+   - Nền trang một màu xám trung tính rất nhạt (không ánh xanh, không dải gradient) → không còn mép giữa các vùng.
+   - Tiêu đề (H1, H2, tiêu đề khối) dùng Be Vietnam Pro Bold: thứ bậc rõ bằng chữ, không cần thêm màu.
+   - Màu nhấn chỉ cho thứ bấm được (link, nút); số liệu và mã ngành để màu chữ. */
+:root {
+  --font-head: var(--font-sans);
+}
+.list-hero {
+  background: transparent;
+  border-bottom: 0;
+}
+.list-hero .search-box,
+.list-hero select {
+  box-shadow: none;
+}
+h1,
+h2,
+.block-title {
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Tên DN trong thẻ / bảng danh sách vẫn là chữ thường (Inter) — 20 dòng chữ đậm kiểu tiêu đề sẽ nặng mắt. */
+article h2,
+article h3,
+[role='dialog'] h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ===== Làm lại (bản thử 25/11/2026, nhánh lam-lai): sạch, dễ nhìn, dễ tra =====
+   Nền xám rất nhạt phẳng, nội dung nằm trong khung trắng bo 12px viền mảnh (không bóng), chữ gần đen, một màu xanh
+   cobalt cho thứ bấm được. Tiêu đề Be Vietnam Pro. Thông tin gom theo nhóm thay vì nhiều ô rời. */
+.search-box--lg {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+}
+.search-box--lg:hover {
+  border-color: var(--color-field);
+}
+.search-box--nav {
+  border-radius: 8px;
+}
+.search-box--lg:focus-within,
+.search-box--nav:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.5);
+}
+/* Tỉnh/thành, ngành nghề trang chủ: lưới ô trắng như cũ (tiêu đề giữa), làm gọn: viền mảnh bo 10px, không bóng; rê
+   chuột viền + nền xanh rất nhạt. Ô tỉnh: tên trái, số DN phải (xám); ô ngành: tên giữa. */
+.browse-tile {
+  border-color: var(--color-line);
+  border-radius: 10px;
+}
+a.browse-tile:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-50);
+  box-shadow: none;
+}
+.browse-name {
+  font-weight: 400;
+}
+.browse-tile.is-row {
+  justify-content: space-between;
+  padding: 8px 14px;
+}
+.browse-count {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* Tỉnh chưa có DN: vẫn là link (đủ 34 tỉnh, spec 3.1), chữ xám phụ (5,3:1 — trước 2,6:1, khó đọc). */
+.browse-tile.is-zero .browse-name,
+.browse-tile.is-zero .browse-count {
+  color: var(--color-muted);
+}
+
+/* ===== BeePro (29/11/2026) ===== */
+/* Tiêu đề khối trang chủ: căn trái, vạch vàng 5px trước chữ (cùng dấu với tiêu đề khung — SectionHeader). Cùng cỡ mọi
+   H2 trên site (--text-h2: 20px, điện thoại 18px) — trước có 3 cỡ 22 / 20 / 19px. Định nghĩa duy nhất của .block-title. */
+.block-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: var(--text-h2-m);
+  line-height: var(--text-h2-m--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-title);
+}
+.block-title::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--color-sun);
+}
+@media (min-width: 768px) {
+  .block-title {
+    margin-bottom: 18px;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+  .block-title::before {
+    height: 24px;
+  }
+}
+/* Ô tỉnh / ngành: tên là link nên mang màu link; rê chuột viền than + nền vàng nhạt (không tô vàng đậm). */
+.browse-tile {
+  border-radius: 8px;
+}
+.browse-name {
+  color: var(--color-brand);
+}
+a.browse-tile:hover {
+  border-color: var(--color-ink);
+  background: var(--color-sun-soft);
+  color: var(--color-ink);
+}
+a.browse-tile:hover .browse-name,
+a.browse-tile:hover .browse-count {
+  color: var(--color-ink);
+}
+/* Ô tìm lớn trên hero: bo 8px, bóng ngả nâu. */
+.hero-sun .search-box--lg {
+  border-radius: 8px;
+  box-shadow: 0 14px 30px -20px rgba(60, 35, 0, 0.55);
+}
+.search-box--nav {
+  border-radius: 8px;
+}
+
+.search-submit svg {
+  color: var(--color-sun);
+}
+
+/* Link: KHÔNG gạch chân (chủ dự án 29/11/2026: gạch chân vàng khắp nơi rối mắt). Link dữ liệu (tên DN, người đại diện,
+   email, breadcrumb, mã ngành) là chữ than đậm; nhận ra chỗ bấm nhờ vị trí (tên DN là tiêu đề hàng, cả hàng bấm được)
+   và phản hồi khi rê chuột: nền vàng nhạt như bút dạ quang (.lnk) — hàng danh sách thì tô cả hàng.
+   .lnk-hover: hành động có icon (Sao chép, Xem bản đồ, Xem thêm…) — rê chuột hiện nền vàng nhạt bo góc. */
+.lnk {
+  text-decoration: none;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s ease-out;
+}
+/* Chỉ máy có chuột (hover: hover): màn cảm ứng giữ trạng thái :hover sau khi chạm — bấm vào DN rồi Back thì hàng vẫn
+   vàng, trông như lỗi. Điện thoại vẫn có phản hồi khi nhấn (:active, phần base). */
+@media (hover: hover) {
+  .lnk:hover,
+  a:hover > .lnk {
+    background-color: var(--color-sun-soft);
+  }
+  /* Hàng danh sách (cả hàng là link — lớp phủ ::after): tô nền cả hàng, chữ tên không tô riêng. */
+  article.card-row:hover,
+  li.related-row:hover {
+    /* Rê chuột: nền vàng nhạt + vạch vàng 3px mép trái — thấy rõ đang trỏ hàng nào (trước #fffbee gần như trắng). */
+    background-color: var(--color-sun-soft);
+    box-shadow: inset 3px 0 0 var(--color-sun);
+  }
+  article.card-row:hover .lnk,
+  li.related-row:hover .lnk {
+    background-color: transparent;
+  }
+}
+.lnk-hover {
+  border-radius: 4px;
+}
+.lnk-hover:hover {
+  background-color: var(--color-sun-soft);
+  box-shadow: 0 0 0 4px var(--color-sun-soft);
+}
+.browse-name {
+  color: var(--color-ink);
+}
+
+/* Mọi ô tìm cùng một kiểu (đánh giá 30/11/2026: có 4 kiểu khác nhau): viền than 2px, bo 8px, không bóng — trên nền vàng
+   lẫn nền kem (trang 404, form). Cỡ khác nhau theo spec mục 3: ô lớn ở trang chủ / 404, ô «thu gọn» trên header.
+   Đang gõ: trên nền vàng viền trắng 4px (quy tắc .site-header / .hero-sun ở trên), trên nền kem quầng vàng 3px. */
+.search-box--lg,
+.search-box--nav {
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.search-box--lg:hover,
+.search-box--nav:hover {
+  border-color: var(--color-chrome-2);
+}
+.search-box--lg:focus-within,
+.search-box--nav:focus-within {
+  border-color: var(--color-chrome-2);
+  box-shadow: 0 0 0 3px rgba(254, 186, 15, 0.6);
+}
+.site-header .search-box--nav:focus-within,
+.hero-sun .search-box--lg:focus-within {
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
+/* Màn hình thấp (điện thoại xoay ngang, trình duyệt phóng to 200–400%): header không dính, banner cookie không chiếm quá
+   nửa màn hình — nếu không, hai phần cố định này che gần hết nội dung (WCAG 1.4.10, đánh giá kỹ thuật 30/11/2026). */
+@media (max-height: 500px) {
+  .site-header {
+    position: relative;
+    top: auto;
+  }
+  [data-cookie-banner] {
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+}
+
+/* Vùng bấm 44px (spec 7.3) cho link nhỏ (thanh trên cùng, «Tra nhanh», chân trang) mà không đổi kích thước nhìn thấy:
+   lớp phủ trong suốt cao 44px canh giữa theo chiều dọc. */
+.hit-44 {
+  position: relative;
+}
+.hit-44::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2.75rem;
+  transform: translateY(-50%);
+}
+
+/* Nội dung bài viết (/tin-tuc/{slug}, components/ArticleBody.jsx): dòng ~75 ký tự, chữ 16px dòng 28px cho dễ đọc. */
+.article-body {
+  max-width: 680px;
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  color: var(--color-ink);
+}
+.article-body > * + * {
+  margin-top: 1rem;
+}
+.article-body h2 {
+  margin-top: 2.25rem;
+  /* Theo thang chữ (--text-h2-m / --text-h2): nhỏ hơn H1 của bài (20 / 24px), điện thoại không còn bằng H1. */
+  font-size: var(--text-h2-m);
+  line-height: var(--text-h2-m--line-height);
+  font-weight: 600;
+  scroll-margin-top: 96px;
+}
+@media (min-width: 768px) {
+  .article-body h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+}
+/* Link trong bài: chữ đậm thôi thì lẫn với **chữ nhấn** (cũng đậm, cùng màu) → thêm nền vàng nhạt cố định,
+   vẫn không gạch chân (quy tắc link BeePro); rê chuột đậm hơn. */
+.article-body a:not([class]) {
+  background-color: var(--color-sun-soft);
+  padding: 0 2px;
+}
+.article-body a:not([class]):hover {
+  background-color: var(--color-sun-line);
+}
+.article-body h3 {
+  margin-top: 1.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.375rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.375rem;
+}
+.article-body li::marker {
+  color: var(--color-muted);
+}
+.article-body strong {
+  font-weight: 600;
 }

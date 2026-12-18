@@ -3,14 +3,13 @@
 // Form yêu cầu ẩn/sửa thông tin (spec mục 3.6). Kiểm tra dữ liệu ngay khi nhập (MST, email, file).
 // FE kiểm tra để báo lỗi sớm; BE vẫn phải kiểm lại (spec mục 8.2).
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { submitUpdateRequest } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { isValidMst, normalizeMst } from '@/lib/mst';
 import { M } from '@/lib/messages';
-import { getTurnstileToken, TURNSTILE_SITE_KEY } from '@/lib/turnstile';
-import { IconAlert, IconFile, IconShield, IconUpload } from './Icons';
-import { IllusSent } from './Illustrations';
+import { IconAlert, IconCheckCircle, IconFile, IconUpload } from './Icons';
+import CopyButton from './CopyButton';
 
 const REQUEST_TYPES = M.updateRequest.types;
 const E = M.updateRequest.errors;
@@ -37,29 +36,38 @@ function validate(values, file) {
   return e;
 }
 
+// Hệ A: nhãn đậm trên ô, ô cao 48 viền xám đậm (tương phản ≥ 3:1), bo 4px; lỗi = viền đỏ 2px + dòng chữ đỏ
+// 14px có icon ngay dưới ô. Form không đóng hộp — mở đầu bằng vạch 2px như mọi khối khác.
+
+// Ô bắt buộc — aria-required cho trình đọc màn hình (dấu * chỉ để nhìn).
+const REQUIRED = new Set(['mst', 'request_type', 'full_name', 'email', 'content']);
+
 function Field({ id, label, required, hint, error, children }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[15px] font-semibold text-ink">
+      <label htmlFor={id} className="text-body font-semibold text-ink">
         {label}
         {required ? (
-          <span className="text-danger"> *</span>
+          <span aria-hidden="true" className="text-danger">
+            {' '}
+            *
+          </span>
         ) : (
           <span className="font-normal text-muted"> {M.common.optional}</span>
         )}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-[13px] text-muted">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       )}
       {error && (
         <p
           id={`${id}-error`}
-          className="flex items-start gap-1.5 text-[13px] font-semibold text-danger"
+          className="flex items-start gap-1.5 text-sm font-semibold text-danger"
         >
-          <IconAlert size={16} className="mt-px flex-none" />
+          <IconAlert size={16} className="mt-0.5 flex-none" />
           {error}
         </p>
       )}
@@ -67,10 +75,13 @@ function Field({ id, label, required, hint, error, children }) {
   );
 }
 
+// Lỗi: viền đỏ dày 2px vẽ VÀO TRONG ô (inset) — cùng cách với viền focus (globals.css), ô không nhích.
 const inputCls = (err) =>
-  `h-12 w-full rounded-md border bg-white px-3 text-base text-ink ${err ? 'border-danger ring-1 ring-danger' : 'border-field hover:border-ink-2'}`;
+  `h-12 w-full rounded-lg border bg-white px-3 text-base text-ink ${err ? 'border-danger shadow-[inset_0_0_0_1px_var(--color-danger)]' : 'border-field hover:border-ink-2'}`;
 
-export default function UpdateRequestForm({ initialMst = '' }) {
+// initialCompany: { mst, name, path } khi mở từ trang DN — hiện tên DN dưới ô MST để chủ DN xác nhận đúng
+// công ty, và link quay lại trang DN ở màn cảm ơn.
+export default function UpdateRequestForm({ initialMst = '', initialCompany = null }) {
   const [values, setValues] = useState({
     mst: initialMst,
     request_type: '',
@@ -82,8 +93,15 @@ export default function UpdateRequestForm({ initialMst = '' }) {
   const [file, setFile] = useState(null);
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  // Gửi xong: focus vào màn cảm ơn (form đã biến mất, không để focus rơi về <body>).
+  const doneRef = useRef(null);
   const [serverError, setServerError] = useState('');
+  // Cloudflare hiện ô «Xác minh bạn là con người» → nhắc bấm (không để nút «Đang gửi…» im lặng tới 2 phút).
+  const [needTick, setNeedTick] = useState(false);
   const [done, setDone] = useState(null);
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef(null);
   const formRef = useRef(null);
@@ -93,6 +111,7 @@ export default function UpdateRequestForm({ initialMst = '' }) {
   const set = (name) => (e) => setValues((v) => ({ ...v, [name]: e.target.value }));
   const blur = (name) => () => setTouched((t) => ({ ...t, [name]: true }));
   const aria = (name, hasHint) => ({
+    'aria-required': REQUIRED.has(name) || undefined,
     'aria-invalid': Boolean(show(name)) || undefined,
     'aria-describedby': show(name) ? `f-${name}-error` : hasHint ? `f-${name}-hint` : undefined,
   });
@@ -141,11 +160,18 @@ export default function UpdateRequestForm({ initialMst = '' }) {
       fd.set('email', values.email.trim());
       fd.set('content', values.content.trim());
       if (file) fd.set('attachment', file);
-      fd.set('turnstile_token', await getTurnstileToken());
+      const { getTurnstileToken } = await import('@/lib/turnstile');
+      fd.set(
+        'turnstile_token',
+        await getTurnstileToken({ onInteractive: () => setNeedTick(true) }).finally(() =>
+          setNeedTick(false),
+        ),
+      );
       const res = await submitUpdateRequest(fd);
       track('update_request_submit', { request_type: values.request_type });
       setDone(res.request_code);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     } catch (err) {
       setServerError(err?.status === 422 ? E.invalid : E.network);
     } finally {
@@ -154,29 +180,48 @@ export default function UpdateRequestForm({ initialMst = '' }) {
   }
 
   if (done) {
+    // Đã gửi: thay form tại chỗ, cùng vạch 2px mở khối; mã yêu cầu là dòng nhãn–giá trị như bảng thông tin DN.
     return (
       <div
+        ref={doneRef}
+        tabIndex={-1}
         role="status"
-        className="motion-rise flex flex-col items-center gap-4 rounded-xl border border-line bg-white px-6 py-10 text-center"
+        className="card motion-rise flex flex-col items-start gap-3 px-5 py-6 outline-none md:px-8 md:py-8"
       >
-        <IllusSent className="w-[150px]" />
-        <h2 className="text-xl font-semibold text-navy">{M.updateRequest.doneTitle}</h2>
-        <p className="max-w-md text-[15px] leading-6 text-ink-2">
-          {M.updateRequest.doneBody} <strong>{values.email.trim()}</strong>.{' '}
+        <h2 className="flex items-center gap-2 text-h2-m font-semibold text-ink md:text-h2">
+          <IconCheckCircle size={24} strokeWidth={1.8} className="flex-none text-ok" />
+          {M.updateRequest.doneTitle}
+        </h2>
+        <p className="max-w-[640px] text-body leading-7 text-ink-2">
+          {M.updateRequest.doneBody}{' '}
+          <strong className="font-semibold text-ink">{values.email.trim()}</strong>.{' '}
           {M.updateRequest.doneKeepCode}
         </p>
-        <p className="rounded-lg bg-page px-5 py-3">
-          <span className="block text-[13px] text-muted">{M.updateRequest.requestCode}</span>
-          <span
-            className="text-2xl font-semibold tracking-wide text-navy tabular-nums"
-            data-testid="request-code"
-          >
-            {done}
+        <div className="mt-2 flex w-full items-center gap-4 border-y border-line py-2">
+          <span className="text-sm text-muted">{M.updateRequest.requestCode}</span>
+          <span className="flex items-center gap-1">
+            <span
+              className="text-h2 font-semibold text-ink tabular-nums"
+              data-testid="request-code"
+            >
+              {done}
+            </span>
+            <CopyButton text={done} label={M.updateRequest.copyCode} />
           </span>
-        </p>
-        <Link href="/" className="inline-flex min-h-11 items-center font-semibold">
-          {M.notFound.home}
-        </Link>
+        </div>
+        <div className="flex flex-wrap gap-x-6">
+          {initialCompany && (
+            <Link
+              href={initialCompany.path}
+              className="inline-flex min-h-11 items-center font-semibold"
+            >
+              {M.updateRequest.backToCompany}
+            </Link>
+          )}
+          <Link href="/" className="inline-flex min-h-11 items-center font-semibold">
+            {M.notFound.home}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -187,20 +232,30 @@ export default function UpdateRequestForm({ initialMst = '' }) {
       ref={formRef}
       noValidate
       onSubmit={onSubmit}
-      className="flex flex-col gap-5 rounded-xl border border-line bg-white p-4 md:p-8"
+      className="card flex flex-col gap-6 px-5 py-6 md:px-8 md:py-8"
     >
       {serverError && (
         <div
           role="alert"
-          className="flex gap-2.5 rounded-lg border border-[#F5C2BE] bg-danger-bg px-4 py-3 text-sm text-[#7A1A12]"
+          className="flex gap-2.5 rounded border border-danger bg-danger-bg px-4 py-3 text-body text-danger"
         >
-          <IconAlert size={20} className="flex-none" />
+          <IconAlert size={20} className="mt-0.5 flex-none" />
           {serverError}
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field id="f-mst" label={F.mst} required error={show('mst')} hint={F.mstHint}>
+      <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+        <Field
+          id="f-mst"
+          label={F.mst}
+          required
+          error={show('mst')}
+          hint={
+            initialCompany && normalizeMst(values.mst) === initialCompany.mst
+              ? initialCompany.name
+              : F.mstHint
+          }
+        >
           <input
             id="f-mst"
             inputMode="numeric"
@@ -279,16 +334,16 @@ export default function UpdateRequestForm({ initialMst = '' }) {
           className={`${inputCls(show('content'))} h-auto py-2.5 leading-6`}
           {...aria('content')}
         />
+        {/* order-last: dòng báo lỗi (nếu có) nằm sát ngay dưới ô, bộ đếm xuống dưới cùng bên phải. */}
         <p
-          className={`self-end text-[13px] tabular-nums ${values.content.length > MAX_CONTENT ? 'font-semibold text-danger' : 'text-muted'}`}
-          aria-live="polite"
+          className={`order-last self-end text-sm tabular-nums ${values.content.length > MAX_CONTENT ? 'font-semibold text-danger' : 'text-muted'}`}
         >
           {values.content.length}/{MAX_CONTENT}
         </p>
       </Field>
 
       <div className="flex flex-col gap-1.5">
-        <span id="f-file-label" className="text-[15px] font-semibold text-ink">
+        <span id="f-file-label" className="text-body font-semibold text-ink">
           {F.file} <span className="font-normal text-muted">{M.common.optional}</span>
         </span>
         <div
@@ -303,20 +358,20 @@ export default function UpdateRequestForm({ initialMst = '' }) {
             pickFile(e.dataTransfer.files?.[0]);
           }}
           data-field-error={fileError ? 'true' : undefined}
-          className={`flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center ${
+          className={`flex flex-col items-center gap-2 rounded border border-dashed px-4 py-5 text-center ${
             fileError
               ? 'border-danger bg-danger-bg'
               : dragOver
                 ? 'border-brand bg-brand-50'
-                : 'border-line bg-page'
+                : 'border-field bg-white'
           }`}
         >
           {file ? (
-            <div className="flex w-full max-w-md items-center gap-3 rounded-md bg-white px-3 py-2 text-left ring-1 ring-line">
+            <div className="flex w-full max-w-md items-center gap-3 rounded border border-line bg-white px-3 py-1 text-left">
               <IconFile size={22} className="flex-none text-brand" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{file.name}</span>
-                <span className="text-xs text-muted">
+                <span className="text-meta text-muted">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </span>
               </span>
@@ -333,18 +388,18 @@ export default function UpdateRequestForm({ initialMst = '' }) {
             </div>
           ) : (
             <>
-              <IconUpload size={26} className="text-brand" />
+              <IconUpload size={24} className="text-muted" />
               <p className="text-sm text-ink-2">{F.fileDrop}</p>
             </>
           )}
-          <label className="inline-flex h-11 cursor-pointer items-center rounded-md border-[1.5px] border-brand bg-white px-4 text-[15px] font-semibold text-brand focus-within:outline-3 focus-within:outline-brand">
-            {file ? F.fileChooseOther : F.fileChoose}
+          <label className="inline-flex h-11 cursor-pointer items-center rounded-lg border border-field bg-white px-4 text-body font-semibold text-brand hover:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
+            <span id="f-file-btn">{file ? F.fileChooseOther : F.fileChoose}</span>
             <input
               ref={fileRef}
               type="file"
               accept=".pdf,image/jpeg,image/png,image/webp"
               className="sr-only"
-              aria-labelledby="f-file-label"
+              aria-labelledby="f-file-label f-file-btn"
               aria-describedby={fileError ? 'f-file-error' : 'f-file-hint'}
               onChange={(e) => pickFile(e.target.files?.[0])}
             />
@@ -353,27 +408,19 @@ export default function UpdateRequestForm({ initialMst = '' }) {
         {fileError ? (
           <p
             id="f-file-error"
-            className="flex items-start gap-1.5 text-[13px] font-semibold text-danger"
+            className="flex items-start gap-1.5 text-sm font-semibold text-danger"
           >
-            <IconAlert size={16} className="mt-px flex-none" />
+            <IconAlert size={16} className="mt-0.5 flex-none" />
             {fileError}
           </p>
         ) : (
-          <p id="f-file-hint" className="text-[13px] text-muted">
+          <p id="f-file-hint" className="text-sm text-muted">
             {F.fileHint}
           </p>
         )}
       </div>
 
-      {/* Cloudflare Turnstile — đang giả lập; khi có site key sẽ render widget thật ở đây. */}
-      <div className="flex h-[65px] w-[300px] max-w-full items-center gap-3 rounded border border-line bg-page px-3 text-sm text-ink-2">
-        <IconShield size={22} className="flex-none text-ok" />
-        <span>
-          {TURNSTILE_SITE_KEY ? M.updateRequest.turnstileChecking : M.updateRequest.turnstileMock}
-        </span>
-      </div>
-
-      <p className="text-[13px] leading-5 text-muted">
+      <p className="text-sm text-muted">
         {M.updateRequest.privacyNote} <Link href="/chinh-sach-bao-mat">{M.footer.privacy}</Link>.
       </p>
 
@@ -381,7 +428,7 @@ export default function UpdateRequestForm({ initialMst = '' }) {
         type="submit"
         disabled={submitting}
         aria-busy={submitting}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-brand px-8 text-base font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-70 md:w-auto md:self-start"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-chrome px-8 text-base font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2 disabled:cursor-not-allowed disabled:opacity-70 md:w-auto md:self-start"
       >
         {submitting && (
           <span
@@ -391,6 +438,11 @@ export default function UpdateRequestForm({ initialMst = '' }) {
         )}
         {submitting ? M.updateRequest.submitting : M.updateRequest.submit}
       </button>
+      {needTick && (
+        <p role="status" className="text-sm text-warn">
+          {M.updateRequest.tick}
+        </p>
+      )}
     </form>
   );
 }

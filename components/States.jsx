@@ -1,15 +1,41 @@
 import Link from 'next/link';
 import { M } from '@/lib/messages';
-import { IconAlert } from './Icons';
-import { IllusEmptySearch } from './Illustrations';
+import { IconChevronRight } from './Icons';
 
+/** Danh sách lối đi tiếp (trang 404, trang 0 kết quả): mỗi dòng một link cao 48px, mũi tên bên phải. */
+export function LinkList({ label, links, className = '' }) {
+  if (!links?.length) return null;
+  return (
+    <nav aria-label={label} className={`border-t border-line ${className}`}>
+      <ul>
+        {links.map((l) => (
+          <li key={l.href} className="border-b border-line">
+            <Link
+              href={l.href}
+              prefetch={false}
+              rel={l.rel}
+              className="flex min-h-12 items-center justify-between gap-3 py-2 font-semibold no-underline hover:text-brand-hover"
+            >
+              <span className="min-w-0">
+                {l.label}
+                {l.note && <span className="ml-2 text-sm font-normal text-muted">{l.note}</span>}
+              </span>
+              <IconChevronRight size={18} className="flex-none text-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+// Trạng thái rỗng: một thẻ trắng như thẻ DN, tiêu đề + gợi ý (spec mục 3: câu thông báo + gợi ý).
 export function EmptyState({ title, hints = [], children }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-6 py-10 text-center">
-      <IllusEmptySearch className="w-[140px]" />
-      <h2 className="text-lg font-semibold text-navy">{title}</h2>
+    <div className="card flex flex-col gap-2 px-5 py-5 md:px-6 md:py-6">
+      <h2 className="text-[1.125rem] leading-7 font-semibold text-ink">{title}</h2>
       {hints.length > 0 && (
-        <ul className="max-w-md list-disc space-y-1 pl-5 text-left text-[15px] text-ink-2">
+        <ul className="flex max-w-[640px] list-disc flex-col gap-1 pl-5 text-body text-ink-2">
           {hints.map((h) => (
             <li key={h}>{h}</li>
           ))}
@@ -20,50 +46,25 @@ export function EmptyState({ title, hints = [], children }) {
   );
 }
 
-export function ErrorState({ onRetry, title = M.list.errorTitle, hint = M.list.errorHint }) {
-  return (
-    <div
-      role="alert"
-      className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-6 py-10 text-center"
-    >
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger">
-        <IconAlert size={26} />
-      </span>
-      <h2 className="text-lg font-semibold text-navy">{title}</h2>
-      <p className="text-[15px] text-ink-2">{hint}</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-1 h-11 rounded-md bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover"
-        >
-          {M.list.retry}
-        </button>
-      )}
-    </div>
-  );
-}
+export { default as ErrorState } from './ErrorState';
 
+// Khung chờ cùng dáng danh sách thật (khung trắng, các dòng) → khi dữ liệu về, trang không nhảy bố cục.
 export function ListSkeleton({ rows = 6 }) {
   return (
-    <div aria-busy="true" aria-live="polite" className="flex flex-col gap-4">
+    <div aria-busy="true" aria-live="polite">
+      <ul aria-hidden="true" className="panel">
+        {Array.from({ length: rows }).map((_, i) => (
+          <li
+            key={i}
+            className="flex flex-col gap-2 border-b border-line-soft px-4 py-4 last:border-b-0 md:px-5"
+          >
+            <span className="skeleton h-4 w-3/5 rounded-sm" />
+            <span className="skeleton h-3 w-4/5 rounded-sm" />
+            <span className="skeleton h-3 w-2/5 rounded-sm" />
+          </li>
+        ))}
+      </ul>
       <span className="sr-only">{M.common.loading}</span>
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="rounded-xl border border-line bg-white p-4">
-          <div className="skeleton h-5 w-3/4 rounded" />
-          <div className="skeleton mt-3 h-4 w-1/2 rounded" />
-          <div className="skeleton mt-2 h-4 w-2/3 rounded" />
-          <div className="skeleton mt-4 h-6 w-32 rounded-full" />
-        </div>
-      ))}
     </div>
-  );
-}
-
-export function BackHomeLink() {
-  return (
-    <Link href="/" className="font-semibold">
-      {M.notFound.home}
-    </Link>
   );
 }

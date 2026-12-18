@@ -1,10 +1,10 @@
 // Yêu cầu ẩn/sửa thông tin /yeu-cau-cap-nhat?mst=... (spec mục 3.6, 8.3).
-import Breadcrumb from '@/components/Breadcrumb';
+import PageHero, { PAGE_H1 } from '@/components/PageHero';
 import UpdateRequestForm from '@/components/UpdateRequestForm';
-import { isValidMst, normalizeMst } from '@/lib/mst';
+import { getCompany } from '@/lib/api';
+import { companyPath, isValidMst, normalizeMst } from '@/lib/mst';
 import { firstParam } from '@/lib/url';
 import { M } from '@/lib/messages';
-import { IllusForm } from '@/components/Illustrations';
 
 export const metadata = {
   title: M.updateRequest.metaTitle,
@@ -17,19 +17,24 @@ export default async function UpdateRequestPage({ searchParams }) {
   const sp = await searchParams;
   const raw = firstParam(sp.mst);
   const mst = raw && isValidMst(raw) ? normalizeMst(raw) : '';
+  const company = mst ? await getCompany(mst).catch(() => null) : null;
+  const initialCompany = company
+    ? { mst: company.mst, name: company.name, path: companyPath(company) }
+    : null;
   return (
-    <main className="mx-auto flex w-full max-w-[880px] flex-col gap-5 px-4 pt-4 pb-12 md:px-6 md:pt-6">
-      <Breadcrumb items={[{ name: M.updateRequest.title }]} />
-      <header className="flex items-center justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-2xl leading-8 font-semibold text-navy md:text-[28px] md:leading-9">
-            {M.updateRequest.title}
-          </h1>
-          <p className="max-w-2xl text-[15px] leading-6 text-ink-2">{M.updateRequest.intro}</p>
+    // Dải đầu trang dùng chung (PageHero): breadcrumb, H1, câu giới thiệu. Form bên dưới rộng 852px.
+    <main className="pb-12 md:pb-16">
+      <PageHero breadcrumb={[{ name: M.updateRequest.title }]}>
+        <h1 className={PAGE_H1}>{M.updateRequest.title}</h1>
+        <p className="mt-2 max-w-[760px] text-sm leading-[1.375rem] text-pretty text-ink-2 md:text-body">
+          {M.updateRequest.intro}
+        </p>
+      </PageHero>
+      <div className="site-wrap">
+        <div className="mt-4 max-w-[852px] md:mt-5">
+          <UpdateRequestForm initialMst={mst} initialCompany={initialCompany} />
         </div>
-        <IllusForm className="hidden w-[140px] flex-none sm:block" />
-      </header>
-      <UpdateRequestForm initialMst={mst} />
+      </div>
     </main>
   );
 }

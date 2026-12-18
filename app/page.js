@@ -1,14 +1,22 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
-import CompanyCard from '@/components/CompanyCard';
-import VnDotMap from '@/components/VnDotMap';
+import ArticleList from '@/components/ArticleList';
+import { getArticles } from '@/lib/articles';
+import CompanyList from '@/components/CompanyList';
+import MobileMore from '@/components/MobileMore';
 import JsonLd from '@/components/JsonLd';
 import SearchBox from '@/components/SearchBox';
-import { IconChevronRight } from '@/components/Icons';
-import { getProvinces, listCompanies } from '@/lib/api';
+import { AdvancedSearchLink } from '@/components/HeaderBar';
+import SectionHeader from '@/components/SectionHeader';
+import { USING_MOCK, getProvinces, listCompanies, searchCompanies } from '@/lib/api';
+import { POPULAR_INDUSTRIES } from '@/lib/popular-industries';
+import { sortProvinces } from '@/lib/province-order';
+import { daysAgoVN } from '@/lib/filters';
 import { formatNumber } from '@/lib/format';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
-import { M } from '@/lib/messages';
+import { M, NEW_WINDOW_DAYS } from '@/lib/messages';
+import watermark from '@/components/brand/beepro-watermark.svg';
 
 // ISR, làm mới 10 phút (spec mục 2).
 export const revalidate = 600;
@@ -18,12 +26,25 @@ export const metadata = {
 };
 
 export default async function HomePage() {
+  // Lỗi API thì ném lỗi: Next giữ bản trang chủ cũ đã cache thay vì cache 10 phút một trang trống.
   const [latest, provinces] = await Promise.all([
-    listCompanies({ sort: 'founded_desc', page: 1 }).catch(() => ({ items: [] })),
-    getProvinces().catch(() => []),
+    listCompanies({ sort: 'founded_desc', page: 1 }),
+    getProvinces(),
   ]);
   const newest = (latest.items || []).slice(0, 20);
-  const byCount = [...provinces].sort((a, b) => b.company_count - a.company_count);
+  // Số DN mới (hoạt động trong 30 ngày gần nhất) cho tiêu đề khối; không lấy được thì ẩn con số.
+  const newTotal = await searchCompanies({ foundedFrom: daysAgoVN(NEW_WINDOW_DAYS) })
+    .then((d) => d.total ?? null)
+    .catch(() => null);
+
+  // Hà Nội, TP Hồ Chí Minh đầu tiên; còn lại A–Z (bỏ tiền tố «TP» khi so) — lib/province-order.js.
+  const sorted = sortProvinces(provinces);
+  const totalCompanies = provinces.reduce((sum, p) => sum + (p.company_count || 0), 0);
+  const latestNews = getArticles().slice(0, 3);
+  const topProvinces = [...provinces]
+    .filter((p) => p.company_count)
+    .sort((a, b) => b.company_count - a.company_count)
+    .slice(0, 4);
 
   return (
     <>
@@ -50,118 +71,180 @@ export default async function HomePage() {
           ],
         }}
       />
-      <section className="relative border-b border-line bg-white">
-        {/* Bản đồ Việt Nam dạng chấm (có Hoàng Sa, Trường Sa) — chỉ trang trí, chỉ hiện ở màn hình rộng
-            (≥ 1280px) để không đè ô tìm. Tạo bằng scripts/gen-vn-dots.py. Kích thước cố định → không giật.
-            Chỉ lớp bọc bản đồ có overflow-hidden — đặt lên section sẽ cắt mất danh sách gợi ý của ô tìm. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden overflow-hidden xl:block"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/vn-dots.svg"
-            alt=""
-            width={263}
-            height={312}
-            decoding="async"
-            fetchPriority="low"
-            className="pointer-events-none absolute top-1/2 right-[max(24px,calc(50%-600px))] h-[232px] w-auto -translate-y-1/2 select-none"
-          />
-        </div>
-        <div className="relative mx-auto flex max-w-[808px] flex-col items-center gap-2 px-4 pt-6 pb-6 text-center md:gap-3 md:px-6 md:pt-14 md:pb-[52px]">
-          <h1
-            id="home-title"
-            className="text-[22px] leading-7 font-semibold text-navy md:text-[30px] md:leading-[38px]"
-          >
-            {M.home.title}
-          </h1>
-          <p className="text-sm leading-[22px] text-ink-2 md:text-base">{M.home.lead}</p>
-          <div data-hero-search className="mt-3 w-full">
-            <SearchBox size="lg" autoFocusDesktop />
-          </div>
-        </div>
-      </section>
-
-      {/* Nền phân lớp: hero trắng · khối DN mới nền xám · khối tỉnh/thành dải xanh rất nhạt · footer trắng. */}
+      {/* Thứ tự đúng spec 3.1: ô tìm → DN mới thành lập (mục 4) → ô quảng cáo (mục 6) → tỉnh/thành (mục 5) → ngành
+          nghề. */}
       <main className="flex w-full flex-col">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 pt-8 pb-12 md:gap-12 md:px-6 md:pt-10 md:pb-14">
-          <section aria-labelledby="new-title" className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-0.5">
-                <h2
-                  id="new-title"
-                  className="min-w-0 text-[17px] leading-7 font-semibold text-navy md:text-2xl md:leading-8"
+        {/* Hero: mảng vàng thương hiệu nối liền dải vàng của header (ô tìm của header ẩn cho tới khi ô tìm lớn này
+            cuộn khuất — data-hero-search). Chữ than trên vàng (8,3:1), căn trái cùng mép với logo và nội dung bên dưới.
+            Hình con ong chìm (cắt từ logo gốc) chỉ hiện từ 1024px, nằm bên phải, không đè lên chữ. */}
+        <section aria-labelledby="home-title" className="hero-sun relative z-20 bg-sun">
+          {/* Hình ong nằm trong lớp riêng có overflow-hidden: khung hero KHÔNG được cắt (danh sách gợi ý của ô tìm
+              phải tràn ra dưới mép hero). */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden max-lg:hidden"
+          >
+            <Image
+              src={watermark}
+              alt=""
+              unoptimized
+              className="absolute top-0 right-[max(-30px,calc(50%-640px))] w-[360px] opacity-25 select-none"
+            />
+          </div>
+          <div className="site-wrap relative pt-6 pb-7 md:pt-10 md:pb-11">
+            <h1
+              id="home-title"
+              className="text-[1.5625rem] leading-8 tracking-[-0.02em] text-pretty text-ink md:text-[2.5rem] md:leading-[3rem]"
+            >
+              {M.home.title}
+            </h1>
+            {/* Số DN chỉ hiện khi chạy dữ liệu thật: vài trăm DN giả trông như bản demo. */}
+            {!USING_MOCK && provinces.length > 0 && (
+              <p className="mt-2 text-[0.9375rem] leading-6 text-ink tabular-nums md:text-[1.0625rem] md:leading-[1.625rem]">
+                {formatNumber(totalCompanies)} {M.home.statCompanies} · {provinces.length}{' '}
+                {M.nav.provinces.toLowerCase()}
+              </p>
+            )}
+            <div data-hero-search className="mt-5 max-w-[820px] md:mt-6">
+              <SearchBox size="lg" autoFocusDesktop />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-ink">
+              <span className="font-semibold">{M.home.quick}</span>
+              {/* Tỉnh nhiều doanh nghiệp nhất (trước: 3 tỉnh đầu bảng chữ cái — An Giang trông như chọn ngẫu nhiên). */}
+              {topProvinces.map((p, i) => (
+                <Link
+                  key={p.code}
+                  href={`/tinh/${p.slug}`}
+                  prefetch={false}
+                  className={`hit-44 inline-flex min-h-8 items-center rounded-md bg-white/60 px-3 text-ink no-underline hover:bg-white hover:text-ink ${i >= 3 ? 'max-md:hidden' : ''}`}
                 >
-                  {M.home.newTitle}
-                </h2>
-              </div>
-              <Link
-                href="/doanh-nghiep-moi-thanh-lap"
-                className="group inline-flex min-h-11 flex-none items-center gap-1 text-sm font-semibold whitespace-nowrap no-underline md:text-[15px]"
-              >
-                {/* Màn hình rất hẹp (≤ 380px): rút gọn để tiêu đề khối vẫn nằm một dòng. */}
-                <span className="min-[381px]:hidden">{M.home.viewAllShort}</span>
-                <span className="max-[380px]:hidden">{M.home.viewAll}</span>
-                <IconChevronRight
-                  size={18}
-                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  {p.name}
+                </Link>
+              ))}
+              <AdvancedSearchLink className="ml-1 text-sm text-ink hover:text-chrome-2" />
+            </div>
+          </div>
+        </section>
+
+        {/* Phần dưới hero: cùng khung .site-wrap với header/hero → mép trái mọi khối x=120 ở 1440. Nhịp dọc: đầu trang
+            48 (điện thoại 32), giữa các khối 48 (điện thoại 40). */}
+        <div className="site-wrap flex flex-col gap-9 pt-7 pb-12 md:gap-10 md:pt-9 md:pb-16">
+          {/* Khối DN mới (spec 3.1 mục 4: 20 DN mới nhất, thẻ DN mục 3.3; không phân trang, không link «Xem tất cả»):
+              tiêu đề căn trái, dòng tóm tắt. */}
+          <section aria-labelledby="new-title">
+            <h2 id="new-title" className="block-title mb-1!">
+              {M.home.newTitle}
+            </h2>
+            {/* Dòng tóm tắt dưới tiêu đề. Không có link «Xem tất cả» sang danh sách phân trang (chủ dự án yêu cầu
+                25/11/2026: trang chủ không dẫn vào phân trang; trang DN mới vẫn vào được từ menu header). */}
+            {newest.length > 0 && newTotal != null && (
+              <p className="mb-3 text-sm leading-11 text-ink-2 md:mb-4 md:text-[0.9375rem]">
+                <span className="font-semibold text-title tabular-nums">
+                  {formatNumber(newTotal)}
+                </span>{' '}
+                {M.home.newCount}
+              </p>
+            )}
+            {newest.length === 0 && <HomeEmpty text={M.home.emptyNew} />}
+            {/* Cùng kiểu danh sách với trang DN mới / tỉnh / ngành: máy tính mỗi DN một hàng ngang (bảng), điện thoại
+                mỗi DN một thẻ «Nhãn │ Giá trị». Không chèn quảng cáo (ô quảng cáo trang chủ nằm giữa các khối). */}
+            {newest.length > 0 && (
+              <MobileMore moreLabel={M.home.moreNew(Math.max(0, newest.length - 8))}>
+                <CompanyList
+                  items={newest}
+                  ads={false}
+                  headingLevel={3}
+                  showNew={false}
+                  mobileLimit={8}
                 />
-              </Link>
-            </div>
-            {/* Một khung, các ô ngăn bằng đường kẻ mảnh: mỗi ô có viền phải + dưới, lưới lùi 1px để viền
-              của cột/hàng cuối nấp dưới viền khung. Ô trống ở hàng cuối (nếu có) vẫn là nền trắng. */}
-            {/* .reveal đặt trên cả khung, KHÔNG đặt trên từng ô: ô có transform thành lớp vẽ riêng, ô bắt đầu
-                ở toạ độ lẻ (vd. x = 640,5) mất đường kẻ 1px. */}
-            <div className="reveal overflow-hidden rounded-xl border border-line bg-white">
-              <ul className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                {newest.map((c) => (
-                  <li key={c.mst} className="border-r border-b border-line">
-                    <CompanyCard company={c} variant="cell" showNew={false} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </MobileMore>
+            )}
           </section>
 
+          {/* Ô quảng cáo giữa khối DN mới và khối tỉnh/thành (spec 3.1 mục 6, 5.4). */}
           <AdSlot slotId="home-mid" />
-        </div>
 
-        <section aria-labelledby="prov-title" className="border-t border-line bg-brand-50/70">
-          <div className="reveal mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 py-10 md:px-6 md:py-14">
-            <div className="flex flex-col gap-0.5">
-              <h2
-                id="prov-title"
-                className="min-w-0 text-[17px] leading-7 font-semibold text-navy md:text-2xl md:leading-8"
-              >
-                {M.home.provincesTitle}
-              </h2>
-            </div>
-            {/* Dạng mục lục: tên tỉnh bên trái, số DN bên phải, chia cột theo chiều dọc. */}
-            {/* Bản đồ (≥ 1024px): rê chuột / focus tên tỉnh → chấm tỉnh đó sáng lên (CSS .prov-map-scope, không JS). */}
-            <div className="prov-map-scope grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center">
-              <VnDotMap showAll className="hidden w-[240px] lg:block" />
-              <ul className="columns-2 gap-x-6 rounded-xl border border-line bg-white p-2 md:columns-3 md:p-3">
-                {byCount.map((p) => (
-                  <li key={p.code} className="break-inside-avoid">
-                    <Link
-                      href={`/tinh/${p.slug}`}
-                      data-prov={p.code}
-                      className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-md px-2.5 text-ink no-underline hover:bg-page hover:text-brand md:px-3"
-                    >
-                      <span className="truncate text-[15px]">{p.name}</span>
-                      <span className="flex-none text-sm text-muted tabular-nums">
-                        {formatNumber(p.company_count)}
-                        <span className="sr-only"> doanh nghiệp</span>
-                      </span>
+          {/* Tỉnh/thành, ngành nghề nằm cuối trang (chủ dự án yêu cầu 24/11/2026): trên nền trang, tiêu đề và chữ
+              trong ô căn giữa. */}
+          <section aria-labelledby="prov-title">
+            <h2 id="prov-title" className="block-title">
+              {M.home.provincesTitle}
+            </h2>
+            {sorted.length === 0 && <HomeEmpty text={M.home.emptyProvinces} />}
+            {sorted.length > 0 && (
+              <MobileMore moreLabel={M.home.moreProvinces(sorted.length)}>
+                <ul className="browse-grid is-dense">
+                  {sorted.map((p, i) => (
+                    // Tỉnh nào cũng là link (tỉnh chưa có DN mở trang báo «chưa có doanh nghiệp»), không có ô xám.
+                    <li key={p.code} className={`min-w-0 ${i >= 12 ? 'mobile-extra' : ''}`}>
+                      <Link
+                        href={`/tinh/${p.slug}`}
+                        prefetch={false}
+                        className={`browse-tile is-row ${p.company_count ? '' : 'is-zero'}`}
+                      >
+                        <span className="browse-name">{p.name}</span>
+                        <span className="browse-count">
+                          {formatNumber(p.company_count || 0)}
+                          <span className="sr-only">{M.home.companiesSr}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </MobileMore>
+            )}
+          </section>
+
+          {/* Ngành nghề: tên gọn (tên VSIC đầy đủ ở tooltip và trên trang ngành) để mọi ô hiện đủ chữ. */}
+          <section aria-labelledby="ind-title">
+            <h2 id="ind-title" className="block-title">
+              {M.home.industriesTitle}
+            </h2>
+            <MobileMore moreLabel={M.home.moreIndustries}>
+              <ul className="browse-grid">
+                {POPULAR_INDUSTRIES.map((n, i) => (
+                  <li key={n.code} className={`min-w-0 ${i >= 8 ? 'mobile-extra' : ''}`}>
+                    <Link href={n.href} prefetch={false} className="browse-tile" title={n.name}>
+                      <span className="browse-name">{n.short || n.name}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
-        </section>
+            </MobileMore>
+          </section>
+
+          {/* Tin tức doanh nghiệp: 3 bài mới nhất (sau các khối của spec 3.1). */}
+          {latestNews.length > 0 && (
+            <section aria-labelledby="news-title">
+              <div className="mb-4 flex items-center justify-between gap-4 md:mb-5">
+                <h2 id="news-title" className="block-title mb-0!">
+                  {M.news.homeTitle}
+                </h2>
+                <Link
+                  href="/tin-tuc"
+                  prefetch={false}
+                  className="lnk-hover hit-44 inline-flex items-center text-sm font-semibold whitespace-nowrap text-ink no-underline"
+                >
+                  {M.news.viewAll} ›
+                </Link>
+              </div>
+              <ArticleList articles={latestNews} headingLevel={3} />
+            </section>
+          )}
+        </div>
       </main>
     </>
+  );
+}
+
+// Khối trống khi API lỗi: câu thông báo + link tải lại (trang chủ là ISR — lần sau tải sẽ lấy bản mới).
+function HomeEmpty({ text }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 px-4 py-4 text-body text-ink-2 md:px-[22px]">
+      {text}
+      <a href="" className="inline-flex min-h-11 items-center font-semibold">
+        {M.home.retry}
+      </a>
+    </p>
   );
 }

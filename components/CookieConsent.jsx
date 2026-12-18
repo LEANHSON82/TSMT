@@ -27,9 +27,9 @@ function saveConsent(consent) {
 
 function Switch({ id, checked, onChange, disabled, label, desc }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-t border-line-soft py-4 first:border-t-0">
+    <div className="flex items-start justify-between gap-4 border-t border-line py-4 first:border-t-0">
       <div>
-        <p id={`${id}-label`} className="text-[15px] font-semibold text-ink">
+        <p id={`${id}-label`} className="text-body font-semibold text-ink">
           {label}
         </p>
         <p id={`${id}-desc`} className="mt-0.5 text-sm text-muted">
@@ -95,24 +95,33 @@ export default function CookieConsent() {
         <section
           data-cookie-banner
           aria-label={M.cookie.region}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white shadow-[0_-8px_24px_rgba(10,42,94,0.12)]"
+          // z-20: dưới header (z-30, chứa menu điện thoại) — banner không đè menu; hộp thoại (z-60) chờ banner xong mới mở.
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-white shadow-[0_-4px_16px_rgba(22,27,38,0.08)]"
         >
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:gap-8 md:px-6">
-            <p className="flex-1 text-sm leading-5 text-ink-2">
-              {M.cookie.banner} <Link href="/chinh-sach-bao-mat#cookie">{M.footer.privacy}</Link>.
+          <div className="site-wrap flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:gap-8 md:py-4">
+            <p className="flex-1 text-[0.8125rem] leading-[1.125rem] text-ink-2 md:text-sm md:leading-5">
+              {M.cookie.banner}{' '}
+              <Link
+                href="/chinh-sach-bao-mat#cookie"
+                prefetch={false}
+                className="whitespace-nowrap"
+              >
+                {M.footer.privacy}
+              </Link>
+              .
             </p>
             <div className="grid grid-cols-2 gap-2 md:flex md:flex-none">
               <button
                 type="button"
                 onClick={() => setShowPrefs(true)}
-                className="h-11 rounded-md border-[1.5px] border-brand bg-white px-5 text-[15px] font-semibold text-brand md:min-w-36"
+                className="min-h-10 rounded border border-brand bg-white px-4 py-1.5 text-[0.9375rem] leading-5 font-semibold text-brand md:min-h-11 md:min-w-36 md:text-body"
               >
                 {M.cookie.customize}
               </button>
               <button
                 type="button"
                 onClick={acceptAll}
-                className="h-11 rounded-md border-[1.5px] border-brand bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-hover md:min-w-36"
+                className="min-h-10 rounded border border-brand bg-chrome px-4 py-1.5 text-[0.9375rem] leading-5 font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2 md:min-h-11 md:min-w-36 md:text-body"
               >
                 {M.cookie.accept}
               </button>
@@ -130,14 +139,14 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={savePrefs}
-              className="h-11 rounded-md border-[1.5px] border-brand bg-white px-4 text-[15px] font-semibold text-brand"
+              className="h-11 rounded border border-brand bg-white px-4 text-body font-semibold text-brand"
             >
               {M.cookie.save}
             </button>
             <button
               type="button"
               onClick={acceptAll}
-              className="h-11 rounded-md bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover"
+              className="h-11 rounded-lg bg-chrome px-4 text-body font-semibold text-white hover:bg-chrome-2 active:bg-chrome-2"
             >
               {M.cookie.acceptAll}
             </button>

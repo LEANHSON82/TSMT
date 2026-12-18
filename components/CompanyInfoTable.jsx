@@ -1,15 +1,14 @@
 import Link from 'next/link';
-import { formatDate, formatMoney, formatMoneyWords } from '@/lib/format';
+import { formatDate, formatMoney, formatMoneyWords, isPostMergerAddress } from '@/lib/format';
 import { M } from '@/lib/messages';
 import CopyButton from './CopyButton';
 import PhoneReveal from './PhoneReveal';
-import StatusBadge from './StatusBadge';
+import { companyPath } from '@/lib/mst';
 import {
   IconBanknote,
   IconBuilding,
   IconCalendar,
-  IconCheckCircle,
-  IconDoc,
+  IconChevronRight,
   IconLandmark,
   IconLayers,
   IconMail,
@@ -19,26 +18,44 @@ import {
   IconUser,
 } from './Icons';
 
-// Bảng thông tin DN (spec mục 3.4): mỗi dòng icon + nhãn + giá trị; trường trống thì ẩn dòng.
-// compact: giá trị ngắn — điện thoại cũng để nhãn bên trái, giá trị bên phải (không xếp chồng).
-function Row({ icon: Icon, label, children, action, compact = false }) {
+const IconArrow = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    className="flex-none transition-transform duration-150 group-hover:translate-x-0.5"
+  >
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+// Hành động của một ô (Sao chép, Xem bản đồ, Đại diện của N DN): chữ xanh đậm 14px + icon, ở chân ô. Vùng bấm 44px
+// bằng py-3 + margin âm -my-3 → không làm ô cao thêm.
+const ACT =
+  'lnk-hover group inline-flex items-center gap-1.5 py-3 -my-3 text-sm leading-5 font-semibold text-brand no-underline';
+const COPY_FIX = '-my-3! py-3 leading-5';
+
+// Thông tin DN (spec mục 3.4 — đúng thứ tự trường, mỗi trường có icon; trường trống thì ẩn): MỘT bảng nhãn trái (icon +
+// nhãn) – giá trị phải, kẻ ngang mảnh, đọc thẳng một cột như bảng của masothue (trước là 8 ô rời, mắt phải nhảy chéo).
+// Hành động (Sao chép, Xem bản đồ…) nằm ngay dưới giá trị, căn cùng mép với giá trị. Điện thoại: nhãn trên, giá trị
+// dưới (thụt bằng icon). MST và tình trạng nằm ở đầu khung, ngay dưới tên DN (app/[mstSlug]/page.js).
+function Row({ icon: Icon, label, children, action }) {
   return (
-    <div
-      className={`border-t border-line-soft px-4 py-3 first:border-t-0 md:grid md:grid-cols-[202px_minmax(0,1fr)] md:items-center md:gap-0 md:px-5 ${
-        compact
-          ? 'grid grid-cols-[140px_minmax(0,1fr)] items-center gap-x-2'
-          : 'flex flex-col gap-1'
-      }`}
-    >
-      <dt className="flex items-center gap-3 text-sm text-muted md:text-[15px]">
-        <Icon size={20} className="flex-none text-field" />
+    <div className="border-t border-line-soft px-4 py-3 first:border-t-0 md:grid md:grid-cols-[224px_minmax(0,1fr)] md:gap-x-3 md:px-6">
+      <dt className="flex items-center gap-2.5 self-start text-sm leading-6 text-ink-2">
+        {Icon && <Icon size={18} className="flex-none text-[#a08a4e]" />}
         {label}
       </dt>
-      <dd className={`flex min-w-0 items-center gap-1 md:pl-0 ${compact ? '' : 'pl-8'}`}>
-        <div className="min-w-0 flex-1 text-[15px] leading-[22px] break-words text-ink">
-          {children}
-        </div>
-        {action && <div className="-my-2.5 flex flex-none items-center">{action}</div>}
+      <dd className="mt-0.5 min-w-0 pl-7 text-[0.9375rem] leading-6 break-words text-ink md:mt-0 md:pl-0">
+        {children}
+        {action && <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">{action}</div>}
       </dd>
     </div>
   );
@@ -46,27 +63,21 @@ function Row({ icon: Icon, label, children, action, compact = false }) {
 
 export default function CompanyInfoTable({ company: c, parent }) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || '')}`;
+  const repHref = `/tim-kiem?q=${encodeURIComponent(c.representative || '')}`;
   return (
-    <dl className="overflow-hidden rounded-xl border border-line bg-white">
-      <Row
-        compact
-        icon={IconDoc}
-        label={M.company.mst}
-        action={<CopyButton text={c.mst} label={M.company.copyMst} />}
-      >
-        <span className="text-[17px] font-semibold tracking-[0.02em] tabular-nums">{c.mst}</span>
-      </Row>
-
+    <dl>
       {c.parent_mst && (
         <Row icon={IconBuilding} label={M.company.parent}>
           <Link
-            href={parent ? `/${parent.mst}-${parent.slug}` : `/${c.parent_mst}`}
-            className="font-semibold"
+            href={parent ? companyPath(parent) : `/${c.parent_mst}`}
+            className="inline-flex items-center gap-1 font-semibold no-underline"
           >
-            {parent?.name || c.parent_mst}
+            <span className="lnk">{parent?.name || c.parent_mst}</span>
+            <IconChevronRight size={16} strokeWidth={2.2} className="flex-none text-muted" />
           </Link>
-          <span className="ml-1 text-sm text-muted">
-            · MST <span className="tabular-nums">{c.parent_mst}</span>
+          {/* Dòng riêng: «· MST …» bị đẩy xuống dòng thì dấu «·» đứng đầu dòng. */}
+          <span className="block text-sm text-muted">
+            MST <span className="tabular-nums">{c.parent_mst}</span>
           </span>
         </Row>
       )}
@@ -76,29 +87,58 @@ export default function CompanyInfoTable({ company: c, parent }) {
           icon={IconMapPin}
           label={M.company.address}
           action={
-            <a
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 min-w-11 flex-none items-center justify-center gap-1.5 rounded-md px-2 text-sm font-semibold no-underline hover:bg-brand-50"
-            >
-              <IconMap size={18} />
-              <span className="hidden sm:inline">{M.company.viewMap}</span>
-              <span className="sr-only sm:hidden">{M.company.viewMap}</span>
-            </a>
+            // Sao chép nhanh địa chỉ (dán vào hoá đơn, hợp đồng) + mở bản đồ.
+            <>
+              <CopyButton
+                text={c.address}
+                label={M.company.copyAddress}
+                variant="text"
+                className={COPY_FIX}
+              />
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={ACT}>
+                <IconMap size={18} className="flex-none" />
+                {M.company.viewMap}
+              </a>
+            </>
           }
         >
           {c.address}
+          {/* Địa chỉ đã theo phường/xã, tỉnh mới (01/07/2025) → ghi rõ, người đọc khỏi đối chiếu địa chỉ cũ. */}
+          {isPostMergerAddress(c.address, c.province?.name) && (
+            <span className="text-sm whitespace-nowrap text-muted"> ({M.company.afterMerger})</span>
+          )}
         </Row>
       )}
 
       {c.representative && (
-        <Row compact icon={IconUser} label={M.company.representative}>
+        <Row
+          icon={IconUser}
+          label={M.company.representative}
+          action={
+            // Người này (cùng họ tên) đại diện thêm DN khác: link xem tất cả (API trả representative_company_count).
+            c.representative_company_count > 1 ? (
+              <Link
+                href={`${repHref}&theo=dai-dien`}
+                prefetch={false}
+                rel="nofollow"
+                className={ACT}
+              >
+                {M.company.repCompanies(c.representative_company_count)}
+                <IconArrow />
+              </Link>
+            ) : null
+          }
+        >
+          {/* Vùng bấm 44px (spec 7.3) bằng padding + margin âm — dòng không cao thêm. */}
           <Link
-            href={`/tim-kiem?q=${encodeURIComponent(c.representative)}`}
-            className="text-ink no-underline hover:text-brand"
+            href={repHref}
+            prefetch={false}
+            rel="nofollow"
+            className="-my-2.5 inline-flex items-center gap-1 py-2.5 font-semibold text-brand no-underline"
           >
-            {c.representative}
+            <span className="lnk">{c.representative}</span>
+            {/* Dấu «›»: cho biết đây là link (không gạch chân; điện thoại không có rê chuột). */}
+            <IconChevronRight size={16} strokeWidth={2.2} className="flex-none text-muted" />
           </Link>
         </Row>
       )}
@@ -117,36 +157,37 @@ export default function CompanyInfoTable({ company: c, parent }) {
         <Row
           icon={IconMail}
           label={M.company.email}
-          action={<CopyButton text={c.email} label={M.company.copyEmail} />}
+          action={
+            <CopyButton
+              text={c.email}
+              label={M.company.copyEmail}
+              variant="text"
+              className={COPY_FIX}
+            />
+          }
         >
-          <a href={`mailto:${c.email}`} className="break-all">
-            {c.email}
+          <a href={`mailto:${c.email}`} className="-my-3 inline-block py-3 break-all no-underline">
+            <span className="lnk">{c.email}</span>
           </a>
         </Row>
       )}
-
       {c.founded_date && (
-        <Row compact icon={IconCalendar} label={M.company.foundedDate}>
-          {formatDate(c.founded_date)}
+        <Row icon={IconCalendar} label={M.company.foundedDate}>
+          <span className="tabular-nums">{formatDate(c.founded_date)}</span>
         </Row>
       )}
       {c.tax_office && (
-        <Row compact icon={IconLandmark} label={M.company.taxOffice}>
+        <Row icon={IconLandmark} label={M.company.taxOffice}>
           {c.tax_office}
         </Row>
       )}
       {c.business_type && (
-        <Row compact icon={IconLayers} label={M.company.businessType}>
+        <Row icon={IconLayers} label={M.company.businessType}>
           {c.business_type}
         </Row>
       )}
-      {c.status && (
-        <Row compact icon={IconCheckCircle} label={M.company.status}>
-          <StatusBadge status={c.status} />
-        </Row>
-      )}
       {c.capital ? (
-        <Row compact icon={IconBanknote} label={M.company.capital}>
+        <Row icon={IconBanknote} label={M.company.capital}>
           <span className="tabular-nums">{formatMoney(c.capital)}</span>{' '}
           <span className="text-sm text-muted">({formatMoneyWords(c.capital)})</span>
         </Row>

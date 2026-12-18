@@ -8,6 +8,13 @@ import { useEffect, useRef } from 'react';
 
 export const NAV_START = 'app:navigate-start';
 const SAFETY_MS = 15000; // không bao giờ treo thanh tiến độ nếu điều hướng bị huỷ
+// Router của Next 15.5 thỉnh thoảng bỏ qua chuyển trang giữa hai URL cùng đường dẫn, chỉ khác tham số
+// (vd. /tim-kiem?q=a → /tim-kiem?q=a&theo=dai-dien): đã nhận đủ dữ liệu trang mới (200) nhưng không áp dụng,
+// không báo lỗi. Gặp nhiều hơn khi API phản hồi chậm. Chưa tìm ra nguyên nhân gốc → quá FALLBACK_MS mà URL
+// vẫn chưa đổi thì tải trang thường (cùng cách với ListFilters). Trường hợp URL ĐÃ đổi (cả Back/Forward) mà
+// nội dung vẫn của URL cũ: QuerySync (trang /tim-kiem) so tham số server đã render với URL rồi tải lại.
+const FALLBACK_MS = 2500;
+const urlKey = (u) => `${u.pathname}?${[...u.searchParams].sort().join('&')}`;
 
 function setNavigating(on) {
   const el = document.documentElement;
@@ -15,8 +22,34 @@ function setNavigating(on) {
   else el.removeAttribute('data-navigating');
 }
 
+// Một bộ hẹn giờ dự phòng dùng chung cho cả trang (link, bộ lọc): đặt cái mới thì huỷ cái cũ; có điều hướng
+// mới (startNavigation), bấm Back/Forward thì huỷ; chỉ tự tải lại khi người dùng vẫn ở đúng đường dẫn đó.
+let fallbackTimer;
+
+export function cancelNavFallback() {
+  clearTimeout(fallbackTimer);
+}
+
+/** Gọi sau router.push(href) khi href cùng đường dẫn với trang hiện tại (chỉ khác tham số). */
+export function armNavFallback(href) {
+  clearTimeout(fallbackTimer);
+  const url = new URL(href, window.location.href);
+  if (url.pathname !== window.location.pathname) return;
+  fallbackTimer = setTimeout(() => {
+    const now = new URL(window.location.href);
+    if (now.pathname === url.pathname && urlKey(now) !== urlKey(url))
+      window.location.assign(url.href);
+  }, FALLBACK_MS);
+}
+
 export function startNavigation() {
+  cancelNavFallback();
   window.dispatchEvent(new Event(NAV_START));
+}
+
+/** Tắt thanh tiến độ khi pathname/query không đổi nhưng nội dung đã cập nhật (QuerySync sau router.refresh). */
+export function endNavigation() {
+  setNavigating(false);
 }
 
 export default function NavigationProgress() {
@@ -43,6 +76,7 @@ export default function NavigationProgress() {
   useEffect(() => {
     let timer;
     const start = () => {
+      cancelNavFallback();
       setNavigating(true);
       clearTimeout(timer);
       timer = setTimeout(() => setNavigating(false), SAFETY_MS);
@@ -59,12 +93,17 @@ export default function NavigationProgress() {
       if (url.pathname === window.location.pathname && url.search === window.location.search)
         return;
       start();
+      armNavFallback(url.href); // tự bỏ qua nếu khác đường dẫn
     };
     document.addEventListener('click', onClick, true);
+    // Back/Forward trong lúc chờ: người dùng đã đổi ý, không tự chuyển nữa.
+    window.addEventListener('popstate', cancelNavFallback);
     window.addEventListener(NAV_START, start);
     return () => {
       clearTimeout(timer);
+      cancelNavFallback();
       document.removeEventListener('click', onClick, true);
+      window.removeEventListener('popstate', cancelNavFallback);
       window.removeEventListener(NAV_START, start);
     };
   }, []);

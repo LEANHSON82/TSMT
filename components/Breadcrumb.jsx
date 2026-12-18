@@ -19,11 +19,16 @@ export default function Breadcrumb({ items }) {
   return (
     <>
       <nav aria-label={M.nav.breadcrumb} className="min-w-0">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        {/* Luôn một dòng: mục cuối (tên DN dài) cắt bằng «…» — tên đầy đủ đã có ở H1 ngay dưới.
+            Không tự có khoảng cách trên/dưới: trang đặt (hệ A: trên 20px, dưới tới H1 16px; điện thoại 12/12). */}
+        <ol className="flex items-center gap-x-2 text-sm whitespace-nowrap text-muted">
           {all.map((it, i) => {
             const last = i === all.length - 1;
             return (
-              <li key={i} className={`flex min-w-0 items-center gap-2 ${last ? 'max-w-full' : ''}`}>
+              <li
+                key={i}
+                className={`flex min-w-0 items-center gap-2 ${last ? 'flex-1' : 'max-w-[45%] flex-none'}`}
+              >
                 {i > 0 && <span aria-hidden="true">›</span>}
                 {last || !it.href ? (
                   <span aria-current={last ? 'page' : undefined} className="truncate text-ink-2">
@@ -32,9 +37,10 @@ export default function Breadcrumb({ items }) {
                 ) : (
                   <Link
                     href={it.href}
-                    className="-my-1.5 inline-flex min-h-11 items-center no-underline"
+                    prefetch={false}
+                    className="hit-44 inline-flex min-w-0 items-center no-underline"
                   >
-                    {it.name}
+                    <span className="lnk truncate">{it.name}</span>
                   </Link>
                 )}
               </li>

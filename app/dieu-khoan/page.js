@@ -1,14 +1,12 @@
 import StaticPage from '@/components/StaticPage';
 import { SITE_NAME } from '@/lib/site';
 import { M } from '@/lib/messages';
-import { IllusLegal } from '@/components/Illustrations';
 
 export const metadata = { ...M.staticPage.meta.terms, alternates: { canonical: '/dieu-khoan' } };
 
 export default function TermsPage() {
   return (
     <StaticPage
-      illustration={<IllusLegal className="w-[130px]" />}
       title="Điều khoản sử dụng"
       sections={[
         {
@@ -44,7 +42,13 @@ export default function TermsPage() {
         {
           id: 'trach-nhiem',
           title: 'Giới hạn trách nhiệm',
-          body: <p>[Nội dung do luật sư soạn]</p>,
+          body: (
+            <p>
+              {SITE_NAME} không bảo đảm dữ liệu luôn đầy đủ, chính xác và cập nhật, và không chịu
+              trách nhiệm về thiệt hại phát sinh từ việc sử dụng thông tin trên trang. Thông tin
+              chính thức về doanh nghiệp do cơ quan đăng ký kinh doanh và cơ quan thuế cung cấp.
+            </p>
+          ),
         },
       ]}
     />

@@ -17,7 +17,7 @@ test('thành công: xem video giả lập → hiện SĐT + Gọi/Sao chép/Zalo
   page,
 }) => {
   await page.goto(DETAIL);
-  await expect(page.getByText('0916 *** ***')).toBeVisible();
+  await expect(page.getByText('0916 *** ***', { exact: true })).toBeVisible();
   await expect(page.getByText(FULL_PHONE)).toHaveCount(0);
   await startUnlock(page);
   await expect(page.getByTestId('mock-video')).toBeVisible();
@@ -66,7 +66,7 @@ test('không có quảng cáo (?ad=no_fill) → quảng cáo dự phòng đếm 
 }) => {
   await page.goto(`${DETAIL}?ad=no_fill`);
   await startUnlock(page);
-  await expect(page.getByTestId('fallback-countdown')).toContainText('Số điện thoại sẽ hiện sau');
+  await expect(page.getByTestId('fallback-countdown')).toContainText('Quảng cáo kết thúc sau');
   await expect(page.getByTestId('phone-revealed')).toContainText(FULL_PHONE, { timeout: 15_000 });
   const success = await trackEvents(page, 'phone_unlock_success');
   expect(success[0].params.ad_type).toBe('fallback');
@@ -98,7 +98,10 @@ test('unlock_id hết hạn (410) → tự tạo phiên mới, không bắt xem 
   await startUnlock(page);
   await expect(page.getByTestId('phone-revealed')).toContainText(FULL_PHONE, { timeout: 15_000 });
   expect(await trackEvents(page, 'phone_unlock_ad_shown')).toHaveLength(1);
-  expect(await trackEvents(page, 'phone_unlock_error')).toHaveLength(0);
+  // Spec 8.1: phone_unlock_error ghi cả 410 (dù FE tự tạo phiên mới, người dùng không phải xem lại video).
+  const errors = await trackEvents(page, 'phone_unlock_error');
+  expect(errors).toHaveLength(1);
+  expect(JSON.stringify(errors[0])).toContain('410');
 });
 
 test('lỗi server (500) sau khi xem xong → Thử lại lấy được số, không phải xem lại video', async ({

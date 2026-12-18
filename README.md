@@ -49,6 +49,23 @@ Thêm tham số vào URL để ép từng nhánh ở spec mục 4.2:
 | `?mock=410`       | phiên hết hạn → tự tạo phiên mới, không bắt xem lại video                |
 | `?mock=500`       | lỗi server sau khi xem xong → «Thử lại» lấy được số, không xem lại video |
 
+### Chạy quảng cáo Google thật (ad unit thử nghiệm)
+
+Chưa có tài khoản Google Ad Manager vẫn xem được quảng cáo mẫu thật của Google (không có doanh thu).
+Thêm vào `.env.local` rồi chạy lại `npm run dev`:
+
+```bash
+NEXT_PUBLIC_AD_PROVIDER=gpt
+NEXT_PUBLIC_GPT_AD_UNIT_PATH=/22639388115/rewarded_web_example   # video có thưởng
+NEXT_PUBLIC_GPT_BANNER_PATH=/6355419/Travel/Europe               # banner 300×250 / 728×90
+```
+
+- `gpt.js` chỉ nạp khi bấm «Xem số điện thoại» hoặc khi ô banner cách màn hình 200px (`components/AdUnit.jsx`).
+- Video có thưởng chạy trên điện thoại. Google có thể không hiện trên máy tính; khi đó tự chuyển sang quảng cáo dự phòng 5 giây (spec 5.1).
+- Chưa đồng ý cookie quảng cáo thì GPT chạy chế độ `limitedAds`: không cookie, không cá nhân hoá. Đổi lựa chọn sẽ áp ngay cho lần tải quảng cáo sau.
+- Ad unit thử nghiệm không có mẫu 300×600, nên ô cột phải trang DN để trống (giữ khung). Ad unit thật sẽ có.
+- Khi owner có tài khoản: thay 2 đường dẫn trên bằng ad unit thật và đặt `GOOGLE_AD_PUBLISHER_ID=pub-…` để `/ads.txt` có nội dung. Không phải sửa code.
+
 Số đã mở được nhớ trong `sessionStorage` của tab. Muốn xem lại luồng thì mở tab mới.
 
 ## Cấu trúc
@@ -71,7 +88,7 @@ components/                  # CompanyCard, CompanyInfoTable, PhoneReveal, AdSlo
 hooks/usePhoneUnlock.js      # máy trạng thái luồng xem SĐT
 lib/
   api.js                     # chỗ DUY NHẤT gọi API
-  ads/                       # AdProvider: mock | fallback | gpt (gpt đang stub)
+  ads/                       # AdProvider: mock | fallback | gpt (Google Publisher Tag)
   analytics.js               # track(name, params) — lọc bỏ SĐT/email
   messages.js                # toàn bộ chữ hiển thị
   slug.js mst.js format.js   # có unit test
@@ -115,27 +132,136 @@ Yêu cầu với API Go (xem `scripts/mock-api-server.mjs`):
 
 - Bật CORS cho domain web (trình duyệt gọi thẳng `/v1/suggest`, `/v1/phone-unlocks*`, `/v1/update-requests`), cho phép header `Content-Type`, expose `Retry-After`.
 - Bản staging nên hỗ trợ header `X-Mock-Scenario: 429|410|500` để QA ép nhánh lỗi; web gửi header này khi build với `NEXT_PUBLIC_MOCK_SCENARIOS=1`. Production **không** đặt biến này.
+- **Bảo mật phía API** (rà soát 06/12/2026, `.design/review-1206/security.md`; mock trong app chỉ làm được một phần):
+  - `POST /v1/phone-unlocks/{id}/complete`: máy chủ phải tự xác minh quảng cáo đã xem xong (vd. Google Ad Manager
+    server-side verification); hiện chỉ cần token Turnstile + `ad_result` do trình duyệt tự khai là lấy được số.
+  - Kiểm token Turnstile ở máy chủ cho mở SĐT và `POST /v1/update-requests` (kiểm cả `hostname`), kiểm loại và dung lượng
+    tệp đính kèm (PDF/ảnh ≤ 5 MB) theo nội dung tệp, không chỉ theo `Content-Type`.
+  - Giới hạn tần suất `/v1/suggest` theo IP: tìm theo SĐT đủ số cho biết số đó của DN nào (tra ngược).
+  - Giới hạn kích thước body mọi endpoint POST.
+  - Trả `409` khi DN không có / đã ẩn SĐT, `404` khi DN không còn: giao diện hiện «Doanh nghiệp đã yêu cầu ẩn» /
+    «Chưa có thông tin» thay vì nút «Thử lại».
+
+### Đề xuất API tìm kiếm (gửi team Go)
+
+Hợp đồng ở spec mục 6 là bản nháp. Frontend đã làm theo bản mở rộng dưới đây; bộ tìm mẫu ở
+`mocks/search.js` (có unit test `tests/unit/search.test.js`) mô tả đúng hành vi mong muốn. API chưa hỗ trợ
+thì trang vẫn chạy (không có `matched` → mọi gợi ý vào nhóm «Doanh nghiệp»; không có `counts` → tab không
+hiện số).
+
+- `GET /v1/suggest?q=` → mỗi dòng thêm `representative`, `status` ({code, label}: ô gợi ý ghi «Đã đóng MST» / «Ngừng hoạt động») và `matched`
+  (`name` | `representative` | `mst` | `phone`) để ô gợi ý chia nhóm và ghi rõ khớp ở đâu.
+- `GET /v1/search` nhận thêm `field=name|representative|number`, `sort=founded_desc|founded_asc` (bỏ
+  trống = phù hợp nhất), `industry=`; mỗi DN thêm `matched`; thêm `counts: {all, name, representative,
+number}` (tính sau bộ lọc tỉnh/tình trạng/ngành, trước `field`).
+- **Một người đại diện nhiều DN:** `GET /v1/suggest` thêm `people: [{name, company_count, company: {mst, name, slug}}]`
+  (người đại diện khớp từ khoá, gộp theo họ tên, `company_count` = tổng số DN có người đại diện trùng tên);
+  `GET /v1/search` thêm `people: [{name, count}]` (gộp theo họ tên trong kết quả sau bộ lọc);
+  `GET /v1/companies/{mst}` thêm `representative_company_count`. Không có mã định danh cá nhân công khai nên
+  giao diện luôn ghi «gộp theo họ tên — có thể gồm nhiều người trùng tên». Thiếu các trường này thì giao diện
+  quay về cách cũ (mỗi DN một dòng gợi ý, không có khung người đại diện).
+- **Lọc nâng cao** (trang `/tim-kiem`): `province=01,79` và `industry=6201,4330` nhận nhiều mã cách nhau dấu
+  phẩy; `founded_from=YYYY-MM-DD` chỉ lấy DN thành lập từ ngày đó; `q` được để trống (duyệt toàn bộ DN, có hoặc không có bộ lọc)
+  (khi đó sắp `founded_desc`, không có `counts`). Thêm `GET /v1/industries` → `{items: [{code, name, slug}]}`
+  (danh mục VSIC cấp 4) cho ô chọn ngành; chưa có thì giao diện dùng 15 ngành phổ biến.
+- Xếp hạng: khớp nguyên chữ trước khớp phần đầu; gõ có dấu thì đúng dấu xếp trên; mọi từ khoá khớp trong
+  cùng một trường; khớp tên DN xếp trên khớp người đại diện khi điểm bằng nhau; bỏ qua cụm chữ chung
+  («công ty», «TNHH», «cổ phần»…). Gợi ý (đang gõ) cho khớp phần đầu từ cuối; trang kết quả có kết quả
+  khớp nguyên chữ thì bỏ kết quả chỉ khớp phần đầu.
+- **Bắt buộc:** không tìm theo SĐT của DN đã ẩn hoặc không công khai SĐT; chỉ tìm theo SĐT khi gõ đủ số (không khớp
+  một phần, chống dò số); không bao giờ trả SĐT trong kết quả tìm.
+- Từ khoá 10 số có thể là MST hoặc SĐT di động: ô tìm vào thẳng trang DN khi gợi ý có đúng MST đó, còn lại sang
+  `/tim-kiem?q=`; trang này tra `GET /v1/companies/{mst}` trước, có DN thì chuyển sang trang DN, không thì tìm như SĐT.
+- Gợi ý < 150 ms trên ~1 triệu DN, có bỏ dấu tiếng Việt và chịu gõ sai → nên dùng Meilisearch / Typesense,
+  hoặc Postgres `unaccent` + `pg_trgm`.
+
+## Chống crawl trang danh sách
+
+Theo yêu cầu chủ dự án (25/11/2026). Ba lớp, kiểm ở `middleware.js`, cấu hình trong `lib/list-gate.js`:
+
+| Lớp              | Áp cho                                                        | Hành vi                                                                                                            |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Cổng quảng cáo   | `/doanh-nghiep-moi-thanh-lap` từ `?page=2` (trang 1 miễn phí) | Phải xem một quảng cáo + qua Turnstile mới thấy danh sách. Vé 30 phút, 40 trang                                    |
+| Đếm lượt theo IP | Mọi danh sách: DN mới, `/tinh/*`, `/nganh/*`, `/tim-kiem`     | Quá **20** trang / 10 phút → xác minh Turnstile (vé 30 phút, 60 trang). Quá **150** → 429 «Tạm dừng xem danh sách» |
+| Giới hạn độ sâu  | Mọi danh sách                                                 | Chỉ lật tới trang **25**; sâu hơn → màn hình «dùng bộ lọc»                                                         |
+
+- Bị chặn thì `middleware.js` rewrite sang `app/mo-khoa` (URL giữ nguyên, HTML không có dữ liệu DN, `noindex`,
+  `Cache-Control: private, no-store`). Màn hình cổng: `components/ListGate.jsx` → `POST /api/list-pass` cấp vé (cookie
+  HttpOnly ký HMAC). Đã xem xong quảng cáo thì lỗi phía mình không bắt xem lại.
+- Bot tìm kiếm đã xác minh (Googlebot, Bingbot, Cốc Cốc — tra ngược + tra xuôi DNS như Google hướng dẫn, `lib/verified-bot.js`)
+  không bị đếm lượt hay chặn, để trang tỉnh / ngành luôn được lập chỉ mục. User-Agent giả bot từ IP thường vẫn bị đếm.
+- Trang vượt số trang thật (`?page=` lớn hơn tổng) trả 404; màn hình «chỉ xem 25 trang đầu» chỉ cho trang có tồn tại.
+- Mỗi IP xin tối đa 12 vé/giờ. Mọi link tới trang danh sách (phân trang, bảng ngành nghề trang DN, menu, thẻ bộ lọc, gợi ý
+  tìm kiếm) đều không tải trước: mỗi lần tải trước bị tính một lượt, middleware không phân biệt được với lượt xem thật.
+  Link mới tới trang danh sách phải có `prefetch={false}` (`isListPath` trong `lib/url.js`; test e2e trong `list-gate.spec.js`).
+- IP lấy từ `X-Real-IP` (proxy Railway), không có thì phần tử cuối `X-Forwarded-For`. Đưa domain qua Cloudflare thì đặt
+  `TRUST_CF_IP=1` để dùng `CF-Connecting-IP`. Không biết IP thì không đếm (tránh chặn nhầm mọi người).
+- Bộ đếm nằm trong bộ nhớ máy chủ (một instance Railway); chạy nhiều instance thì chuyển sang Redis hoặc để API Go làm.
+- Trang DN mới bỏ khỏi sitemap, `Disallow` trong robots.txt, `noindex`.
+- **Biến môi trường trên Railway:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (thiếu secret thì máy chủ nhận
+  mọi token), `LIST_GATE_SECRET` (`openssl rand -hex 32`). Đổi ngưỡng không cần sửa code: `LIST_THROTTLE_SOFT`,
+  `LIST_THROTTLE_HARD`, `LIST_GATE_PER_IP`.
+- Hạn chế: kết quả quảng cáo không xác minh được ở máy chủ (như luồng SĐT, spec 4.3 — việc của BE); trang chi tiết DN và
+  sitemap vẫn mở cho Google (spec bắt buộc). Lớp mạnh nhất nên thêm: đưa domain qua Cloudflare (Bot Fight Mode, giới hạn
+  tần suất).
+
+## Tin tức doanh nghiệp (/tin-tuc)
+
+Bài viết là file Markdown trong `content/tin-tuc/` (không cần CMS): thêm bài = thêm một file `ten-bai.md` rồi đẩy code,
+Railway tự build. Đầu file:
+
+```
+---
+title: Tiêu đề (≤ 65 ký tự)
+description: Mô tả 1–2 câu cho Google (≤ 155 ký tự)
+date: 2026-12-01
+updated: 2026-12-05   # không bắt buộc
+category: Thuế
+---
+```
+
+Nội dung hỗ trợ `## ` / `### ` tiêu đề mục, đoạn văn, danh sách `- ` / `1. `, `**đậm**`, `[chữ](/duong-dan)`. Tên file
+là đường dẫn bài; file bắt đầu bằng `_` là bản nháp. Trang có JSON-LD Article, canonical, mục lục (≥ 3 mục), có trong
+`/sitemaps/pages.xml`; trang chủ hiện 3 bài mới nhất. Mã: `lib/articles.js`, `components/ArticleBody.jsx`, `app/tin-tuc/`.
+
+**Đăng đều đặn:** viết trước nhiều bài, đặt `date` là ngày muốn đăng (bài ẩn tới đúng ngày, giờ Việt Nam, rồi tự hiện
+trong vòng một giờ; trang chủ, `/tin-tuc`, sitemap tự cập nhật). Nhịp hiện tại: **2 bài/tuần, thứ Hai và thứ Năm**.
+`npm run articles` in lịch: bài đã đăng, bài hẹn giờ, nháp, và cảnh báo khi 7 ngày tới chưa có bài nào. Bài viết về thuế,
+pháp lý nên được kế toán BeePro duyệt trước khi đẩy lên.
+
+## Google Search Console, Bing
+
+Xác minh bằng thẻ HTML: đặt `GOOGLE_SITE_VERIFICATION` (mã trong `content="…"` Google đưa) và/hoặc `BING_SITE_VERIFICATION`
+trên Railway rồi build lại — `app/layout.js` tự thêm thẻ meta. Sau khi xác minh, gửi `https://<domain>/sitemap.xml` trong
+Search Console.
 
 ## Đã làm theo spec
 
-- **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (máy tính trùng khít ô nhập của ô tìm lớn trang chủ; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 1280px; nhỏ hơn dùng nút ☰). Có footer và banner cookie.
-- **Logo «TMST»** là SVG từ nét chữ Be Vietnam Pro (`components/Logo.jsx`); sinh lại bằng `python3 scripts/gen-logo.py <font SemiBold .woff2>`. Tên site mặc định `TMST` (`NEXT_PUBLIC_SITE_NAME`).
-- **Màu sắc, hình ảnh** (spec không quy định bảng màu; mục 7.2 yêu cầu ảnh/icon SVG):
-  - Nhãn mã ngành tô màu theo nhóm ngành VSIC cấp 1 (`lib/vsic.js`, 21 cặp màu đạt tương phản AA).
+- **Trang:** đủ các trang ở mục 2. Header dính đầu trang: logo, ô tìm (gọn hơn ô tìm lớn trang chủ từ khi thu thấp header 01/12/2026; trang chủ chỉ hiện khi cuộn qua ô lớn), menu Tỉnh/thành · Ngành nghề · DN mới (≥ 768px; nhỏ hơn dùng nút ☰). Hàng 2 header: ô tìm + «Lọc nâng cao» (điện thoại: nút biểu tượng cạnh nút Tìm). Có footer và banner cookie.
+- **Thương hiệu BeePro** (chủ dự án chốt 29/11/2026: trang là một sản phẩm của BeePro). Logo là ảnh cắt từ file gốc của bộ
+  nhận diện (`components/brand/`, `components/Logo.jsx`) — không vẽ lại, chỉ đặt trên nền trắng/kem. Thông tin pháp nhân,
+  hotline: `BEEPRO` trong `lib/site.js`. Tên site mặc định `BeePro` (`NEXT_PUBLIC_SITE_NAME`). Favicon `app/icon.svg`.
+- **Giao diện «BeePro»** (spec không quy định bảng màu; theo BrandGuidelines.pdf của BeePro): vàng `#FEBA0F` cho mảng lớn
+  (dải ô tìm của header, hero trang chủ, dải mời tư vấn, nút «Xem số điện thoại»), cam `#FC7612` chỉ làm điểm nhấn, chữ than
+  `#2B2B2B`, nền kem ấm, một font Inter với 2 độ đậm 400/600 (đổi từ Montserrat 03/12/2026, spec 7.2) (token trong `app/globals.css`). Quy tắc: chữ trên vàng luôn
+  là than (trắng trên vàng chỉ 1,7:1); link chữ than, không gạch chân, rê chuột nền vàng nhạt (`.lnk`; chủ dự án 29/11/2026 — không còn xanh dương), vàng không bao giờ là màu chữ; bảng và danh sách luôn trên nền trắng.
+  - Header: hàng trắng (logo + menu) → dải vàng chứa ô tìm (phần dính khi cuộn); bỏ thanh than trên cùng 01/12/2026. Trang chủ:
+    dải vàng trống nối liền hero vàng, ô tìm của header hiện khi ô tìm lớn cuộn khuất.
+  - Trang DN: một khung trắng — tên DN, MST, tình trạng ở đầu khung; bảng thông tin nhãn trái (có icon) – giá trị phải.
+  - Chưa có nguồn quảng cáo ngoài (`BANNERS_ON` sai) thì ô banner hiện băng giới thiệu dịch vụ BeePro
+    (`components/BeeProPromo.jsx`) thay cho khung xám. Cột phải trang DN chỉ có ô quảng cáo 300×600 (bỏ khối «Dịch vụ BeePro» 01/12/2026).
+  - Chân trang: dải vàng mời tư vấn → logo + pháp nhân, trụ sở, văn phòng, hotline → dải than ©.
   - Thẻ DN ghi địa chỉ rút gọn: phường/xã, tỉnh/thành (trang theo tỉnh chỉ ghi phường/xã) — `areaAddress` trong `lib/format.js`.
   - Nhãn «Mới» cho DN thành lập trong 7 ngày (tắt ở khối/trang DN mới thành lập).
-  - Trang chủ: bản đồ Việt Nam dạng chấm ở hero (≥ 1280px; có Hoàng Sa, Trường Sa), dải nền xanh nhạt cho khối tỉnh/thành. Sinh lại bản đồ: `python3 scripts/gen-vn-dots.py countries-50m.json` (dữ liệu Natural Earth, xem đầu script).
-  - Hình minh hoạ SVG cho không có kết quả, trang 404, gửi yêu cầu thành công (`components/Illustrations.jsx`).
-  - Bản đồ chấm đánh dấu tỉnh (`components/VnDotMap.jsx`, toạ độ trung tâm hành chính 34 tỉnh/thành trong `lib/vn-map-points.js`, sinh cùng script bản đồ): trang tỉnh đánh dấu tỉnh đang xem; khối tỉnh/thành trang chủ (≥ 1024px) rê chuột tên tỉnh thì chấm tỉnh sáng lên (CSS `:has`, không JS).
-  - Minh hoạ đầu trang: DN mới, ngành nghề (tô theo màu nhóm ngành), giới thiệu, liên hệ, điều khoản, chính sách, form yêu cầu. Ẩn trên điện thoại.
+  - Trang chủ: ô tìm → khối DN mới (20 DN, không phân trang) → ô quảng cáo → khối tỉnh/thành (34 tỉnh A–Z) → khối ngành nghề, đúng thứ tự spec 3.1.
 - **Chuyển động** (CSS thuần, không thư viện; chỉ transform/opacity nên CLS 0; tắt hết khi máy bật «giảm chuyển động»):
   - Khối/thẻ nằm dưới màn hình đầu trượt lên khi cuộn tới (`.reveal`, CSS scroll-driven animation — trình duyệt chưa hỗ trợ thì hiện bình thường). Không làm mờ để chữ luôn đủ tương phản.
   - Thẻ DN trong danh sách nhấc nhẹ khi rê chuột; mũi tên «Xem tất cả» trượt; gợi ý tìm kiếm hiện lần lượt.
-  - Bản đồ hero: vòng sóng lan ra ở Hà Nội, Đà Nẵng, TP HCM (CSS trong SVG).
   - Số điện thoại «chạy số» rồi dừng ở số thật sau khi xem quảng cáo (`components/RollingNumber.jsx`); khôi phục từ sessionStorage thì không chạy.
   - Chuyển trang: nội dung trang mới hiện mờ dần + trượt lên 6px (0,22 s; không chạy ở lần tải đầu). Trang DN chưa có trong bộ đệm hiện khung chờ (`app/[mstSlug]/loading.js`); gợi ý tìm kiếm đang chọn được tải trước.
   - Header có bóng đổ khi cuộn khỏi đầu trang (scroll-driven); viền focus khép vào nút; ô form báo lỗi rung nhẹ khi bấm gửi.
-- **Tìm kiếm:** gợi ý khi gõ có trạng thái đang tải / không có gợi ý; kết quả và gợi ý tô sáng từ khoá (không phân biệt hoa/thường, dấu — `lib/highlight.js`).
+- **SEO bổ sung:** URL viết hoa → 301 chữ thường; `/{mst}-{slug}.html` → 301; đường dẫn có dấu chấm khác → 404 thật; «DN mới» lọc tỉnh canonical về `/tinh/{slug}`; ngành × tỉnh không có DN → noindex; trang 2+ có «– Trang N» trong H1; Open Graph cho mọi trang, ảnh `app/opengraph-image.png` (1200×630 — **đổi tên site thì chụp lại ảnh này**).
+- **Tìm kiếm:** gợi ý chia nhóm Doanh nghiệp / Người đại diện / Tỉnh/thành (ghi rõ khớp ở đâu, khớp SĐT không hiện số) + dòng «Xem tất cả kết quả»; trạng thái đang tải / không có gợi ý. Trang kết quả có tab «Tìm theo» kèm số đếm; lọc nâng cao chọn nhiều tỉnh/thành và nhiều ngành (ô tích có tìm nhanh, bấm «Áp dụng»), «Thành lập trong» 7 ngày → 3 năm, tình trạng, sắp xếp; lọc được cả khi không có từ khoá. Trang tỉnh / ngành / DN mới giữ một giá trị như spec, có link «Lọc nâng cao» sang `/tim-kiem`; thẻ bộ lọc bỏ được từng cái, gợi ý «Lọc tại [tỉnh]» khi từ khoá có tên tỉnh. Tô sáng từng từ khoá ở đầu chữ (không phân biệt hoa/thường, dấu — `lib/highlight.js`).
 - **Chi tiết DN:**
   - Bảng thông tin ẩn dòng trống, ngành nghề thu gọn khi quá 10 ngành, khối DN cùng ngành.
   - Banner dưới bảng thông tin và cột phải dính khi cuộn.
@@ -152,7 +278,10 @@ Yêu cầu với API Go (xem `scripts/mock-api-server.mjs`):
   - JSON-LD Organization (không có telephone) và BreadcrumbList.
   - Sitemap index (50.000 URL mỗi file), robots.txt.
 - **Bảo mật:** CSP, `nosniff`, `Referrer-Policy`. `dangerouslySetInnerHTML` chỉ dùng cho JSON-LD và một đoạn script hằng số trong `app/layout.js` (đọc lựa chọn cookie để ẩn banner trước lần vẽ đầu), không bao giờ với dữ liệu từ API.
-- **Analytics:** GA4 chỉ nạp khi có `NEXT_PUBLIC_GA_ID` **và** người dùng đồng ý cookie thống kê, tải sau khi trang hiển thị; rút lại đồng ý thì tắt gửi. Đủ 11 sự kiện mục 8.1, có test e2e kiểm tham số và không chứa SĐT/email.
+- **Analytics:** GA4 chỉ nạp khi có `NEXT_PUBLIC_GA_ID` **và** người dùng đồng ý cookie thống kê, tải sau khi trang hiển thị; rút lại đồng ý thì tắt gửi.
+  `page_view` gửi tay mỗi lần đổi trang (`components/Analytics.jsx`) với URL đã che tham số giống SĐT/email (`?q=redacted`).
+  Trong GA4 nên tắt «Đo lường nâng cao → Lượt xem trang → Thay đổi trang dựa trên sự kiện lịch sử trình duyệt» để không
+  đếm trùng và không có `page_view` mang URL chưa che. Đủ 11 sự kiện mục 8.1, có test e2e kiểm tham số và không chứa SĐT/email.
 - **Trợ năng:**
   - Ô tìm kiếm theo mẫu combobox; modal giữ focus, đóng bằng Esc, có `aria-modal`.
   - Vùng bấm ≥ 44px, viền focus rõ. Không có thanh cuộn ngang ở 360px.
@@ -160,21 +289,25 @@ Yêu cầu với API Go (xem `scripts/mock-api-server.mjs`):
 ## Để sau (cần dịch vụ thật hoặc owner chốt)
 
 - [ ] Nối API Go thật
-- [ ] Google Ad Manager: `lib/ads/gpt.js` đang stub (ghi sẵn các bước) và luôn trả `no_fill`, nên rơi xuống quảng cáo dự phòng. Banner thật đổ vào `data-ad-slot`.
-- [ ] Cloudflare Turnstile: `lib/turnstile.js` đang trả token giả
-- [ ] GA4: code xong (nạp sau khi đồng ý cookie). Cần owner tạo property GA4, đưa `NEXT_PUBLIC_GA_ID`, rồi kiểm bằng GA4 DebugView.
+- [ ] Google Ad Manager: code xong và đã chạy thử với ad unit thử nghiệm (video có thưởng, banner, `/ads.txt`, CSP). Cần owner mở tài khoản, tạo ad unit, đưa `NEXT_PUBLIC_GPT_AD_UNIT_PATH`, `NEXT_PUBLIC_GPT_BANNER_PATH`, `GOOGLE_AD_PUBLISHER_ID`.
+- [x] Cloudflare Turnstile: chạy thật trên Railway (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`), máy chủ kiểm
+      token ở `lib/turnstile-verify.js`. Không đặt cả hai (dev) → token giả; có site key mà thiếu secret → từ chối mọi token.
+- [x] GA4: đang chạy (03/12/2026) — thuộc tính «BeePro tra cứu doanh nghiệp», luồng «Website BeePro», `NEXT_PUBLIC_GA_ID=G-BSE1T0GSX3` trên Railway; chỉ gửi sau khi người dùng đồng ý cookie thống kê.
+- [ ] Google Search Console: tệp xác minh `public/googlee1c78c3042645cf0.html` đã lên web (03/12/2026). Còn: bấm «Xác minh» trong Search Console, rồi gửi `sitemap.xml`.
 - [ ] Nội dung chính thức của các trang tĩnh (owner gửi, luật sư duyệt)
 - [ ] Đo lại Lighthouse/PageSpeed Insights trên môi trường thật (đã đo trên máy local, xem bên dưới)
 - [ ] Kiểm tra sitemap bằng Google Search Console khi có domain thật
 
 ## Lighthouse (đo trên máy local, mobile, throttling mô phỏng)
 
-| Trang        | Performance | Accessibility | Best practices | SEO    | LCP       | CLS |
-| ------------ | ----------- | ------------- | -------------- | ------ | --------- | --- |
-| Chi tiết DN  | 92–97       | 100           | 100            | 100    | 2,2–2,8 s | 0   |
-| Trang chủ    | 95–97       | 100           | 100            | 100    | 2,2–2,6 s | 0   |
-| DN theo tỉnh | 93–97       | 100           | 100            | 100    | 2,2–2,3 s | 0   |
-| Kết quả tìm  | 90–97       | 100           | 100            | 54–66¹ | 2,1–2,2 s | 0   |
+| Trang        | Performance | Accessibility | Best practices | SEO | LCP   | CLS |
+| ------------ | ----------- | ------------- | -------------- | --- | ----- | --- |
+| Chi tiết DN  | 96          | 100           | 100            | 100 | 1,1 s | 0   |
+| Trang chủ    | 92          | 97            | 100            | 100 | 1,1 s | 0   |
+| DN theo tỉnh | 95          | 100           | 100            | 100 | 1,1 s | 0   |
+| Kết quả tìm  | 86          | 100           | 100            | 69¹ | 1,2 s | 0   |
+
+Đo 30/11/2026 (Lighthouse 13, bản build production trên máy, giao diện BeePro).
 
 ¹ `/tim-kiem` cố ý để `noindex` theo spec mục 2 nên Lighthouse trừ điểm SEO.
 
@@ -192,11 +325,19 @@ Các lệch trước đây (308 thay 301, trang danh sách không ISR, `?page=99
    sẽ được thay bằng bản owner gửi/luật sư duyệt, không phải chữ giao diện. Mọi chữ giao diện khác đã ở
    `lib/messages.js`.
 3. **Header dính đầu trang** (ô tìm luôn trong màn hình) là thêm ngoài spec, không trái spec.
-4. **Quy trình:** spec yêu cầu pull request < 400 dòng kèm ảnh chụp; mockup này đang là các commit trên `main`.
+4. **Trang chủ không có link «Xem tất cả»** ở khối DN mới (spec 3.1 mục 4 có): chủ dự án yêu cầu trang chủ không dẫn vào
+   danh sách phân trang. Trang DN mới vẫn vào được từ menu header.
+5. **Trang DN mới thành lập từ trang 2 sau cổng quảng cáo** (trang 1 xem miễn phí, ISR, từ 29/11/2026; spec mục 2: ISR, được lập chỉ mục; 5.3: không chặn cả trang): theo yêu
+   cầu chủ dự án để chống crawl. Trang bị `noindex`, bỏ khỏi sitemap, chặn trong robots.txt; không còn ISR dùng chung
+   cho mọi người (mỗi lượt xem đi qua kiểm vé).
+6. **Giới hạn 25 trang mỗi danh sách, đếm lượt xem theo IP** (spec chỉ nói phân trang số): chống crawl theo yêu cầu chủ dự án.
+7. **Quy trình:** spec yêu cầu pull request < 400 dòng kèm ảnh chụp; mockup này đang là các commit trên nhánh làm việc,
+   đẩy thẳng lên repo deploy.
+8. **Khối «DN cùng ngành» hiện 5 dòng** (spec 3.4: 10) kèm link xem thêm sang trang ngành × tỉnh: theo chủ dự án.
 
 ## Câu hỏi mở cho owner (spec mục 9.4, cộng thêm)
 
-- Tên site và domain? Hiện tạm `TMST` (đổi bằng `NEXT_PUBLIC_SITE_NAME`).
+- Tên site và domain? Hiện dùng tên `BeePro` (đổi bằng `NEXT_PUBLIC_SITE_NAME`); domain vẫn tạm.
 - Menu «Ngành nghề»: chỉ cần dropdown ngành phổ biến (`lib/popular-industries.js`, đang tạm), hay làm trang `/nganh` đầy đủ, khi đó BE cần thêm `GET /v1/industries`?
 - Đã mở SĐT thì giữ bao lâu? Hiện: trong tab (sessionStorage).
 - Email có phải xem quảng cáo như SĐT không? Hiện: hiện thẳng.

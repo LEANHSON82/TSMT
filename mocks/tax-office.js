@@ -9,12 +9,12 @@ export function mockTaxOffice(mst, index) {
   const of = (value) => (exists ? value : null);
   return {
     mst: of(mst),
-    tennnt: of(`CÔNG TY GIẢ LẬP SỐ ${index + 1}`),
-    dctsdchi: of(`Số ${index + 1} Đường Giả Lập`),
-    dctsxaten: of('Phường Thử Nghiệm'),
+    tennnt: of(`MOCK COMPANY ${index + 1}`),
+    dctsdchi: of(`No. ${index + 1} Test Street`),
+    dctsxaten: of('Test Ward'),
     dctshuyenten: null,
-    dctstinhten: of('Thành phố Hà Nội'),
-    tencqt: of('Thuế cơ sở giả lập'),
+    dctstinhten: of('Hanoi'),
+    tencqt: of('Mock Tax Office'),
     tthai: of(kind === 'HKD' ? '00' : kind),
     loainnt: of(kind === 'HKD' ? 'HKD_CN' : 'KHAC'),
   };

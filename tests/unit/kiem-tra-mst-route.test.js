@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('body gửi kiểu chunked, không có Content-Length, quá 16 KB → 413, không đọc hết', async () => {
+it('chunked body without Content-Length over 16 KB -> 413, stops reading', async () => {
   const { POST } = await route();
   let sent = 0;
   const stream = new ReadableStream({
@@ -44,7 +44,7 @@ it('body gửi kiểu chunked, không có Content-Length, quá 16 KB → 413, kh
   expect(sent).toBeLessThan(20);
 });
 
-it('production chưa có nguồn dữ liệu → 503, không trừ lượt', async () => {
+it('production without source -> 503 and does not consume quota', async () => {
   const { POST } = await route({
     TAX_SOURCE: '',
     NODE_ENV: 'production',
@@ -57,7 +57,7 @@ it('production chưa có nguồn dữ liệu → 503, không trừ lượt', asy
   }
 });
 
-it('gửi IP gốc cho Turnstile, không gửi dải IPv6 /64', async () => {
+it('sends raw IP to Turnstile, not IPv6 /64 subnet', async () => {
   const fetch = vi.fn(async () => Response.json({ success: true }));
   vi.stubGlobal('fetch', fetch);
   const { POST } = await route({ TURNSTILE_SECRET_KEY: 'secret' });

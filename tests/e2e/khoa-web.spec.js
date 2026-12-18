@@ -12,13 +12,13 @@ const PATHS = [
   '/khong-ton-tai',
 ];
 
-test('không có / sai mật khẩu → 401 + noindex, không lộ nội dung', async ({
+test('missing or wrong password -> 401 + noindex, no content leaked', async ({
   playwright,
   baseURL,
 }) => {
   for (const httpCredentials of [
     undefined,
-    { username: 'beepro', password: 'sai', send: 'always' },
+    { username: 'beepro', password: 'wrong', send: 'always' },
   ]) {
     const anon = await playwright.request.newContext({ baseURL, httpCredentials });
     for (const path of PATHS) {
@@ -37,10 +37,7 @@ test('không có / sai mật khẩu → 401 + noindex, không lộ nội dung', 
   }
 });
 
-test('tệp xác minh Google Search Console đọc được không cần mật khẩu', async ({
-  playwright,
-  baseURL,
-}) => {
+test('Google Search Console verification file is public', async ({ playwright, baseURL }) => {
   const anon = await playwright.request.newContext({ baseURL });
   const res = await anon.get('/googlee1c78c3042645cf0.html');
   expect(res.status()).toBe(200);
@@ -48,7 +45,7 @@ test('tệp xác minh Google Search Console đọc được không cần mật k
   await anon.dispose();
 });
 
-test('đúng mật khẩu → xem được, mọi phản hồi vẫn noindex và không cache ở proxy', async ({
+test('correct password -> accessible; all responses still noindex and no-store', async ({
   request,
 }) => {
   for (const path of ['/', '/khong-ton-tai']) {
@@ -59,9 +56,7 @@ test('đúng mật khẩu → xem được, mọi phản hồi vẫn noindex và
   }
 });
 
-test('đã gỡ: sitemap, ads.txt, /mo-khoa, cấp vé, mở SĐT, trang tra cứu cũ (18/12/2026)', async ({
-  request,
-}) => {
+test('removed legacy routes: sitemap, ads.txt, /mo-khoa, old lookup pages', async ({ request }) => {
   for (const path of [
     '/sitemap.xml',
     '/sitemaps/pages.xml',
@@ -88,9 +83,7 @@ test('đã gỡ: sitemap, ads.txt, /mo-khoa, cấp vé, mở SĐT, trang tra c�
   expect(await (await request.get('/robots.txt')).text()).not.toContain('Sitemap');
 });
 
-test('giao diện chạy bình thường sau khi đăng nhập: không lỗi tải tệp, không còn quảng cáo / nút xem số', async ({
-  page,
-}) => {
+test('UI works after login: no failed assets, no ads or phone buttons', async ({ page }) => {
   const failed = [];
   page.on('response', (r) => {
     if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
@@ -98,7 +91,7 @@ test('giao diện chạy bình thường sau khi đăng nhập: không lỗi t�
   for (const path of ['/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.locator('[data-ad-slot]')).toHaveCount(0);
-    await expect(page.locator('body')).not.toContainText(/Xem số điện thoại|video quảng cáo/);
+    await expect(page.locator('body')).not.toContainText(/View phone number|ad video/);
   }
   expect(failed).toEqual([]);
 });

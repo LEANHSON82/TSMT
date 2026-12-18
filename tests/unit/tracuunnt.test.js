@@ -26,7 +26,7 @@ afterEach(() => vi.restoreAllMocks());
 
 group('captcha', () => {
   const image = (name) => readFileSync(`tests/fixtures/tracuunnt/${name}.png`);
-  it('đọc đúng, không chắc thì null', () => {
+  it('reads correctly and returns null when unsure', () => {
     expect(['100', '102', '113', '105'].map((n) => readCaptcha(image(n)))).toEqual([
       'wwecg',
       'mmc8g',
@@ -34,7 +34,7 @@ group('captcha', () => {
       null,
     ]);
   });
-  it('không phải PNG, sai cỡ, hình trống → null', () => {
+  it('non-PNG, wrong size or blank image -> null', () => {
     const blank = new PNG({ width: 130, height: 50 });
     blank.data.fill(255);
     expect(readCaptcha(PNG.sync.write(blank))).toBeNull();
@@ -43,8 +43,8 @@ group('captcha', () => {
   });
 });
 
-group('trang kết quả', () => {
-  it('lấy đúng dòng của mã đã hỏi, không lấy chi nhánh', () => {
+group('result page', () => {
+  it('picks exact requested code, not branch row', () => {
     expect(parsePage(found(MST), MST)).toEqual({
       kind: 'found',
       row: {
@@ -58,7 +58,7 @@ group('trang kết quả', () => {
     });
     expect(parsePage(found('0101248141'), MST).kind).toBe('other');
   });
-  it('hộ kinh doanh, cá nhân: không mang theo tên và địa chỉ', () => {
+  it('household business/individual: strips name and address', () => {
     for (const name of [
       'TRƯƠNG VĂN A',
       'NGUYỄN THỊ CÚC',
@@ -74,7 +74,7 @@ group('trang kết quả', () => {
     }
     expect(parsePage(found(MST, 'TRƯỜNG MẦM NON A'), MST).row.name).toBe('TRƯỜNG MẦM NON A');
   });
-  it('mã cũ của cá nhân, cổng trả số căn cước: chỉ lấy tình trạng, không lộ tên và số căn cước', () => {
+  it('old personal code returning citizen ID: status only, no name/ID leaked', () => {
     const citizen = ['001099000001', 'CÔNG TY NGUYỄN VĂN A', 'Số 1, Hà Nội', 'Thuế cơ sở 1'];
     const html = page([[...citizen, 'NNT đang hoạt động']]);
     expect(parsePage(html, MST)).toEqual({
@@ -85,14 +85,14 @@ group('trang kết quả', () => {
     expect(two('NNT đang hoạt động', 'NNT đang hoạt động')).toBe('00');
     expect(two('NNT đã chấm dứt hiệu lực MST', 'NNT đang hoạt động')).toBe('');
   });
-  it('sai captcha, trống, trang lạ', () => {
-    expect([WRONG, EMPTY, '<html>bảo trì</html>'].map((h) => parsePage(h, MST).kind)).toEqual([
+  it('wrong captcha, empty and unexpected pages', () => {
+    expect([WRONG, EMPTY, '<html>maintenance</html>'].map((h) => parsePage(h, MST).kind)).toEqual([
       'captcha',
       'empty',
       'other',
     ]);
   });
-  it('chữ tình trạng → mã', () => {
+  it('status text -> code', () => {
     expect(
       [
         'NNT đang hoạt động',
@@ -101,7 +101,7 @@ group('trang kết quả', () => {
         'NNT tạm nghỉ kinh doanh có thời hạn',
         'NNT ngừng hoạt động và đã hoàn thành thủ tục chấm dứt hiệu lực MST',
         'NNT không đang hoạt động',
-        'Chữ mới',
+        'New text',
       ].map(statusCode),
     ).toEqual(['00', '03', '06', '05', '01', '', '']);
   });
@@ -131,8 +131,8 @@ function portal(posts, { image = () => new Response('img') } = {}) {
   return { client, fetch, calls, clock };
 }
 
-group('gọi cổng', () => {
-  it('sai captcha thì gửi lại đúng phiên, rồi lấy hình khác; chỉ lần gửi form cách nhau 2 giây', async () => {
+group('portal requests', () => {
+  it('wrong captcha resubmits same session then fetches new image; form posts 2s apart', async () => {
     const { client, calls } = portal([WRONG, WRONG, found(MST)]);
     expect((await client.check(MST)).name).toBe('CÔNG TY A & B');
     const posts = calls.filter((c) => c.post);
@@ -143,14 +143,14 @@ group('gọi cổng', () => {
     expect(calls.every((c) => !c.post || c.t >= first)).toBe(true);
     expect(calls[1].t - calls[0].t).toBeLessThan(100);
   });
-  it('trống một lần rồi có dữ liệu → có dữ liệu; trống ba lần → không tồn tại', async () => {
+  it('one empty response then data -> found; three empties -> not_found', async () => {
     expect((await portal([EMPTY, EMPTY, found(MST)]).client.check(MST)).result).toBe('found');
     expect((await portal([EMPTY]).client.check(MST)).result).toBe('not_found');
   });
-  it('captcha sai mãi → chưa kiểm tra được', async () => {
+  it('captcha always wrong -> unchecked', async () => {
     expect((await portal([WRONG]).client.check(MST)).result).toBe('unchecked');
   });
-  it('ảnh captcha lấy qua node khác node giữ phiên thì bỏ, lấy ảnh khác không gửi form', async () => {
+  it('captcha from different session node is discarded without posting', async () => {
     const clock = { t: 0 };
     let caps = 0;
     const posts = [];
@@ -180,7 +180,7 @@ group('gọi cổng', () => {
     expect(posts).toHaveLength(1);
     expect(posts[0]).toContain('JSESSIONID=new2:nodeB');
   });
-  it('429 một lần → nghỉ 20 giây rồi tra lại từ phiên mới, xong việc', async () => {
+  it('single 429 waits 20s then retries in fresh session', async () => {
     let n = 0;
     const { client, calls, clock } = portal([found(MST)], {
       image: () => (n++ === 0 ? new Response('', { status: 429 }) : new Response('img')),
@@ -190,7 +190,7 @@ group('gọi cổng', () => {
     expect((await client.check(MST)).name).toBe('CÔNG TY A & B');
     expect(calls.filter((c) => !c.post)).toHaveLength(4);
   });
-  it('429 → dừng ngay, nghỉ ngắn rồi tăng dần, lần sau lâu hơn', async () => {
+  it('429 stops immediately and backoff increases', async () => {
     const { client, fetch } = portal([found(MST)], {
       image: () => new Response('', { status: 429 }),
     });
@@ -201,7 +201,7 @@ group('gọi cổng', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     expect((await wait()).waitMs).toBe(40_000);
   });
-  it('429 lẻ cách nhau hơn 2 phút thì không cộng dồn lâu hơn', async () => {
+  it('isolated 429s >2 min apart do not stack backoff', async () => {
     const { client, clock } = portal([found(MST)], {
       image: () => new Response('', { status: 429 }),
     });
@@ -209,12 +209,14 @@ group('gọi cổng', () => {
     clock.t += 3 * 60_000;
     expect((await client.check(MST).catch((e) => e)).waitMs).toBe(20_000);
   });
-  it('cổng bảo trì → tạm dừng, không báo «không tồn tại»', async () => {
-    await expect(portal(['<html>bảo trì</html>']).client.check(MST)).rejects.toThrow(PortalPaused);
+  it('maintenance page pauses without reporting not_found', async () => {
+    await expect(portal(['<html>maintenance</html>']).client.check(MST)).rejects.toThrow(
+      PortalPaused,
+    );
   });
 });
 
-group('hàng đợi', () => {
+group('job queue', () => {
   function setup(check, options) {
     const clock = { t: 0 };
     const jobs = createJobs({
@@ -231,7 +233,7 @@ group('hàng đợi', () => {
   }
   const ok = async (mst) => ({ mst, result: 'found', status: '00', checkedAt: 'x' });
 
-  it('trả ngay các dòng chờ, rồi đủ kết quả theo thứ tự nhập; lần sau lấy từ cache', async () => {
+  it('returns pending rows first then all results in input order; later hits cache', async () => {
     const check = vi.fn(ok);
     const { jobs, done } = setup(check);
     const first = jobs.add(['a', 'b', 'c']);
@@ -242,7 +244,7 @@ group('hàng đợi', () => {
     expect(jobs.add(['b', 'a']).pending).toBe(0);
     expect(check).toHaveBeenCalledTimes(3);
   });
-  it('một mã mỗi lúc, hai danh sách thay phiên', async () => {
+  it('one code at a time, two lists alternate', async () => {
     const order = [];
     let running = 0;
     const { jobs, done } = setup(async (mst) => {
@@ -259,7 +261,7 @@ group('hàng đợi', () => {
     expect(order.indexOf('b1')).toBeLessThan(3);
     expect(order).toHaveLength(5);
   });
-  it('cổng chặn: giữ mã đó, báo giờ tra lại, tự tra tiếp', async () => {
+  it('blocked portal keeps code pending, reports resumeAt and resumes', async () => {
     let blocked = true;
     let release;
     const clockStop = new Promise((r) => (release = r));
@@ -278,9 +280,9 @@ group('hàng đợi', () => {
     release();
     await vi.waitFor(() => expect(jobs.view(job).pending).toBe(0));
   });
-  it('một mã làm cổng lỗi mãi: các mã khác vẫn xong, mã đó thành «chưa kiểm tra được»', async () => {
+  it('one persistent failure still lets other codes finish; failed code becomes unchecked', async () => {
     const check = vi.fn(async (mst) => {
-      if (mst === 'hong') throw new PortalPaused('lỗi liên tiếp', 300_000);
+      if (mst === 'hong') throw new PortalPaused('repeated errors', 300_000);
       return ok(mst);
     });
     const { jobs, done } = setup(check);
@@ -289,13 +291,13 @@ group('hàng đợi', () => {
     expect(jobs.view(job).rows.map((r) => r.result)).toEqual(['unchecked', 'found', 'found']);
     expect(check.mock.calls.filter(([m]) => m === 'hong')).toHaveLength(3);
   });
-  it('hàng đợi đầy → null; mã lạ của danh sách khác không xem được', () => {
+  it('full queue returns null; unknown job id not visible', () => {
     const { jobs } = setup(() => new Promise(() => {}), { maxWaiting: 2 });
     expect(jobs.add(['a', 'b'])).not.toBeNull();
     expect(jobs.add(['c', 'd'])).toBeNull();
     expect(jobs.view('khong-co')).toBeNull();
   });
-  it('đóng trang quá 10 phút: bỏ các mã còn chờ', () => {
+  it('abandoned job after 10 min drops pending codes', () => {
     const { jobs, clock } = setup(() => new Promise(() => {}), { maxWaiting: 3 });
     const { job } = jobs.add(['a', 'b', 'c']);
     clock.t = 11 * 60_000;

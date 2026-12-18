@@ -18,8 +18,8 @@ const codes = async (file) => parseMstList((await readMstFile(file)).cells).code
 const xlsx = (...args) => writeXlsx(...args).toBlob();
 const bytes = (...b) => new Blob([new Uint8Array(b)]);
 
-describe('chọn cột MST', () => {
-  it('dòng tên bảng có chữ «mã số thuế»: vẫn tìm tới hàng tên cột', () => {
+describe('pick MST column', () => {
+  it('title row containing a tax-code phrase: still finds header row', () => {
     const r = pickMstCells([
       ['DANH SÁCH MÃ SỐ THUẾ'],
       ['Điện thoại', 'MST'],
@@ -28,7 +28,7 @@ describe('chọn cột MST', () => {
     ]);
     expect(r).toEqual({ cells: [A, B], column: 'MST' });
   });
-  it('theo tên cột, bỏ số điện thoại ở cột khác', () => {
+  it('finds by column header and ignores phone column', () => {
     const r = pickMstCells([
       ['BẢNG KÊ NHÀ CUNG CẤP'],
       ['STT', 'Tên', 'Điện thoại', 'Mã số thuế'],
@@ -37,14 +37,14 @@ describe('chọn cột MST', () => {
     ]);
     expect(r).toEqual({ cells: [A, B], column: 'Mã số thuế' });
   });
-  it('bảng kê có cả bên mua và bên bán: lấy bên bán', () => {
+  it('table with buyer and seller columns: picks seller', () => {
     const r = pickMstCells([
       ['MST người mua', 'MST người bán'],
       [A, B],
     ]);
     expect(r).toEqual({ cells: [B], column: 'MST người bán' });
   });
-  it('không có tên cột: lấy cột nhiều mã hợp lệ nhất', () => {
+  it('no headers: picks column with most valid codes', () => {
     expect(
       pickMstCells([
         ['Cty A', '0901234567', A],
@@ -52,7 +52,7 @@ describe('chọn cột MST', () => {
       ]).cells,
     ).toEqual([A, B]);
   });
-  it('cột tên «MST» mà mọi mã đều sai: vẫn lấy cột đó để báo lỗi, không nhảy sang cột điện thoại', () => {
+  it('MST column with invalid codes: keeps it instead of switching to phone column', () => {
     const r = pickMstCells([
       ['Tên', 'MST', 'Điện thoại'],
       ['A', '316118784', '0912345604'],
@@ -60,7 +60,7 @@ describe('chọn cột MST', () => {
     ]);
     expect(r).toEqual({ cells: ['316118784', '101248141'], column: 'MST' });
   });
-  it('không có tên cột, hai cột cùng số mã đúng: chọn cột ít mã sai hơn', () => {
+  it('no headers, equal valid codes: picks column with fewer errors', () => {
     const r = pickMstCells([
       ['0912345604', A],
       ['0912345611', B],
@@ -68,34 +68,34 @@ describe('chọn cột MST', () => {
     ]);
     expect(r.cells).toEqual([A, B]);
   });
-  it('dòng «MST: …» của công ty mình ở đầu file không bị hiểu là tên cột', () => {
+  it('company MST line at file top is not treated as column header', () => {
     const r = pickMstCells([['MST: 0110866338'], ['Tên', 'MST'], ['A', A], ['B', B]]);
     expect(r.cells).toEqual([A, B]);
   });
 });
 
 describe('CSV', () => {
-  it('dấu nháy, dấu phẩy và xuống dòng trong ô', () => {
+  it('quotes, commas and newlines inside cells', () => {
     expect(parseCsv('a,"b, ""c""\nd",e\r\n1,2,3')).toEqual([
       ['a', 'b, "c"\nd', 'e'],
       ['1', '2', '3'],
     ]);
   });
-  it('phân cách «;», UTF-8 có BOM', async () => {
+  it('semicolon separator and UTF-8 BOM', async () => {
     expect(await codes(new Blob([`﻿Tên;MST\nCty A;${A}\nCty B;${B}`]))).toEqual([A, B]);
   });
-  it('UTF-16 (Excel «Unicode Text»)', async () => {
+  it('UTF-16 (Excel Unicode Text)', async () => {
     const buf = Buffer.from(`﻿Tên\tMST\r\nCty A\t${A}\r\n`, 'utf16le');
     expect(await codes(new Blob([buf]))).toEqual([A]);
   });
-  it('mã bị Excel đổi thành 3.16E+08 thì báo, không bỏ qua', async () => {
+  it('Excel scientific notation 3.16E+08 reports an error', async () => {
     const { cells } = await readMstFile(new Blob([`Tên,MST\nA,${A}\nB,3.16E+08`]));
     expect(parseMstList(cells).errors).toEqual([{ input: '3.16E+08', reason: 'scientific' }]);
   });
 });
 
 describe('Excel', () => {
-  it('ô chữ giữ số 0 đầu; ô số mất số 0 đầu thì gợi ý', async () => {
+  it('text cells keep leading zero; numeric cells get suggestion', async () => {
     const file = await xlsx([
       ['Tên', 'MST'],
       ['A', B],
@@ -107,7 +107,7 @@ describe('Excel', () => {
     expect(r.codes).toEqual([B]);
     expect(r.errors).toEqual([{ input: '316118784', reason: 'missing_zero', suggestion: A }]);
   });
-  it('nhiều sheet: lấy sheet có nhiều mã nhất', async () => {
+  it('multiple sheets: picks sheet with most codes', async () => {
     const file = await xlsx([
       { sheet: 'Bìa', data: [['Ghi chú', 'không có mã']] },
       { sheet: 'NCC', data: [['MST'], [A], [B]] },
@@ -116,7 +116,7 @@ describe('Excel', () => {
   });
 });
 
-it('file không đọc được: báo đúng lý do', async () => {
+it('unreadable file: reports the right reason', async () => {
   const code = (file) => readMstFile(file).then(null, (e) => e.code);
   expect(await code(bytes(0xd0, 0xcf, 0x11, 0xe0, 1))).toBe('old_excel');
   expect(await code(bytes(0x50, 0x4b, 3, 4, 9, 9))).toBe('broken');
@@ -127,15 +127,15 @@ it('file không đọc được: báo đúng lý do', async () => {
   expect(await code({ size: MAX_FILE_BYTES + 1 })).toBe('too_big');
 });
 
-describe('giới hạn kích thước', () => {
-  it('đọc được dung lượng sau giải nén của file xlsx', async () => {
+describe('size limits', () => {
+  it('reads unzipped size of xlsx', async () => {
     const file = await xlsx([[{ value: 'MST' }], [{ value: A }]], { sheet: 'Sheet1' });
     const size = unzippedSize(new Uint8Array(await file.arrayBuffer()));
     expect(size).toBeGreaterThan(1000);
     expect(size).toBeLessThan(100_000);
     expect(unzippedSize(new Uint8Array([0x50, 0x4b, 1, 2]))).toBe(-1);
   });
-  it('file xlsx giải nén ra quá lớn → báo file quá lớn, không mở', async () => {
+  it('oversized unzipped xlsx -> too_big without opening', async () => {
     const zip = new Uint8Array(46 + 22);
     const v = new DataView(zip.buffer);
     zip.set([0x50, 0x4b]);
@@ -146,7 +146,7 @@ describe('giới hạn kích thước', () => {
     v.setUint32(46 + 16, 0, true);
     await expect(readMstFile(new Blob([zip]))).rejects.toMatchObject({ code: 'too_big' });
   });
-  it('quá số dòng → báo, không treo', async () => {
+  it('too many rows -> reports without hanging', async () => {
     const csv = `MST\n${`${A}\n`.repeat(MAX_ROWS + 1)}`;
     await expect(readMstFile(new Blob([csv]))).rejects.toMatchObject({ code: 'too_many_rows' });
   });

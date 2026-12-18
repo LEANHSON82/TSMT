@@ -1,113 +1,82 @@
-# BeePro – kiểm tra mã số thuế
+# BeePro - Tax Code Checker
 
-Công cụ kiểm tra mã số thuế nhà cung cấp hàng loạt, dùng nội bộ BeePro (Next.js). Từ 14/12/2026 dự án **dừng hướng web
-tra cứu kiếm tiền bằng quảng cáo**; từ 18/12/2026 web **chỉ còn một trang**: công cụ ở trang chủ `/` (đường dẫn cũ
-`/kiem-tra-mst` chuyển 308 về `/`). Các trang tra cứu cũ (công ty, tỉnh, ngành, tìm kiếm, DN mới, tin tức, trang tĩnh)
-và API giả của chúng đã xoá; code cũ xem ở commit `fc71d1a`.
+Internal BeePro tool for bulk-checking Vietnamese supplier tax codes (Next.js). Since 18/12/2026 the site has a single page: the tool at `/` (`/kiem-tra-mst` redirects 308 to `/`). Legacy lookup pages and their mock API were removed; old code lives in commit `fc71d1a`.
 
-> Hiện tại: web **khoá bằng mật khẩu**, `noindex`, không có sitemap, không có dữ liệu công ty. Quảng cáo, video mở số
-> điện thoại, trang `/mo-khoa` và lớp chống crawl đã gỡ (code cũ xem ở commit `5351b8c`).
+> Current state: site is password-locked, `noindex`, no sitemap, and no company data.
 
-## Chạy thử
+## Run locally
 
-Yêu cầu Node 20 trở lên.
+Requires Node 20+.
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000, không khoá
+npm run dev            # http://localhost:3000, no lock
 ```
 
-Chạy production trên máy phải đặt mật khẩu: `SITE_PASSWORD=thu npm run preview`.
-Cấu hình khác: sao chép `.env.example` thành `.env.local`.
+For production locally set a password: `SITE_PASSWORD=thu npm run preview`. Other settings: copy `.env.example` to `.env.local`.
 
-| Lệnh                              | Việc                                                                             |
-| --------------------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`                     | chạy dev (Turbopack; `npm run dev:webpack` nếu cần trình biên dịch cũ)           |
-| `npm run preview`                 | build và chạy production                                                         |
-| `npm run lint` / `npm run format` | ESLint / Prettier                                                                |
-| `npm test`                        | unit test (Vitest)                                                               |
-| `npm run test:e2e`                | Playwright (tự build, cổng 3200); lần đầu chạy `npx playwright install chromium` |
+| Command                           | Purpose                                           |
+| --------------------------------- | ------------------------------------------------- |
+| `npm run dev`                     | dev server (Turbopack; `dev:webpack` for webpack) |
+| `npm run preview`                 | build and run production                          |
+| `npm run lint` / `npm run format` | ESLint / Prettier                                 |
+| `npm test`                        | unit tests (Vitest)                               |
+| `npm run test:e2e`                | Playwright (builds, port 3200)                    |
+| `npm run token`                   | fetch and store a GDT portal token                |
 
-## Khoá web
+## Site lock
 
-`lib/site-lock.js`, kiểm ở `middleware.js` cho mọi đường dẫn (trang, ảnh, JS, API). Trình duyệt hỏi tên đăng nhập và mật
-khẩu.
+`lib/site-lock.js` is checked in `middleware.js` for every path (pages, assets, API). Browsers use Basic Auth.
 
-| Biến            | Ý nghĩa                                                                    |
-| --------------- | -------------------------------------------------------------------------- |
-| `SITE_PASSWORD` | Mật khẩu. Production để trống thì web trả **503**, không tự mở công khai   |
-| `SITE_USER`     | Tên đăng nhập. Để trống thì gõ gì cũng được                                |
-| `SITE_LOCK=off` | Mở web công khai, bỏ luôn `noindex`. Chỉ đặt khi công cụ được phép công bố |
+| Variable        | Meaning                                                |
+| --------------- | ------------------------------------------------------ |
+| `SITE_PASSWORD` | Password. Empty in production -> **503**, never public |
+| `SITE_USER`     | Username. Empty -> any username is accepted            |
+| `SITE_LOCK=off` | Open the site publicly and drop `noindex`              |
 
-- Mọi phản hồi khi khoá có `X-Robots-Tag: noindex, nofollow` và không cho proxy cache.
-- Tệp `public/googlee1c78c3042645cf0.html` nằm ngoài khoá, để giữ quyền trong Google Search Console và yêu cầu gỡ trang.
-- `robots.txt` không `Disallow`: chặn crawl thì Google không thấy `noindex`, trang đã lập chỉ mục sẽ nằm lại lâu hơn.
-- **Khi deploy: đặt `SITE_PASSWORD` trên Railway trước khi đẩy code.**
+- Locked responses include `X-Robots-Tag: noindex, nofollow` and disable proxy caching.
+- `public/googlee1c78c3042645cf0.html` stays outside the lock for Search Console verification.
+- `robots.txt` does not `Disallow` so Google can see `noindex`.
+- **Set `SITE_PASSWORD` on Railway before deploying.**
 
-## Kiểm tra MST hàng loạt (trang chủ)
+## Bulk tax code checker (`/`)
 
-Dán danh sách hoặc tải file `.xlsx`, `.csv`, `.txt` (đọc ngay trên trình duyệt, file không gửi lên máy chủ) → kiểm số thứ
-10, bỏ trùng → `POST /api/kiem-tra-mst` → bảng kết quả, dòng có vấn đề lên đầu → xuất Excel.
+Paste a list or upload `.xlsx`, `.csv`, `.txt` (read in the browser; file never leaves the device) -> validate the 10th digit, deduplicate -> `POST /api/kiem-tra-mst` -> sortable results table, detail page, Excel export.
 
-- **Nguồn dữ liệu** (`TAX_SOURCE`), API công khai trong bản giao việc đã trả 404 từ 13/12/2026:
-  - `tracuunnt`: cổng tra cứu của Cục Thuế, dữ liệu thật, tự đọc captcha. Chạy nền, kết quả hiện dần.
-    Bản 14/12: 10 mã 141 giây (~14 giây/mã). Bản tối ưu 16/12 (giãn cách lần gửi form 2 giây, chờ 1,5 giây sau
-    khi lấy hình captcha, nghỉ ngắn khi 429, gửi lại đúng phiên captcha): 6 mã có thật + 1 mã không tồn tại
-    89,8 giây (~12,8 giây/mã; mã có thật nhanh nhất 1,8–2,4 giây, mã không tồn tại 10–18 giây). Cổng giới hạn
-    theo IP, một lần gửi form
-    cách nhau ít nhất ~2 giây, không cho nhiều phiên song song; chạy liên tiếp còn hay trả «sai mã» với captcha
-    đọc đúng hoặc 429. Dù captcha đúng 100%, 200 mã mỗi mã một lần gửi cũng mất tối thiểu ~7 phút → **không đạt
-    mốc 200 mã trong 15 giây, cũng không phải cách nhanh hơn cổng hoá đơn điện tử**. Một luồng, không proxy.
-    Chạy thử: `TAX_SOURCE=tracuunnt npm run dev`. **Chưa được duyệt để mở cho khách.**
-  - `gdt`: API cần đăng nhập của cổng hoá đơn điện tử (`GDT_TOKEN`). Cổng chỉ cho khoảng 20 lệnh mỗi 10 giây, hơn là
-    429, nên tra theo lô 100 mã một lệnh. Token sống 24 giờ; đặt `GDT_USERNAME` + `GDT_PASSWORD` (chỉ ở máy chủ,
-    không commit) rồi chạy `node scripts/luu-token.mjs` để tự đăng nhập, đọc captcha SVG và lưu token vào
-    `.data/gdt-token` + `.env.local`. Máy chủ đọc lại tệp token mỗi lần gọi nên cron chạy hằng ngày là đủ, không cần
-    khởi động lại web; gặp 401 thì tự đăng nhập lại nếu có tài khoản. Không tự lấy được token thì mã chưa có trong
-    cache báo «Chưa kiểm tra được».
-  - `mock`: dữ liệu giả lập, dev tự bật. Production để trống thì mọi mã báo «Chưa kiểm tra được».
-- Cache 24 giờ và hàng đợi nằm trong bộ nhớ, khởi động lại là mất. Cổng lỗi không bao giờ thành «không tồn tại».
-- Token mới được đọc động từ `.data/gdt-token`, không cần khởi động lại như trước; cache vẫn mất khi khởi động lại.
-- Loại hình cổng trả về không phải tổ chức (mã `0100`, `0110`), kể cả loại lạ, thì chỉ hiện tình trạng, không hiện tên.
-- Dán bảng chép từ Excel (từ 2 dòng, cùng số cột) hoặc tải file: chỉ lấy cột MST (cột tên «MST», «Mã số thuế»…, không có
-  tên thì cột nhiều mã đúng nhất), để số điện thoại qua được số kiểm tra không bị nhận nhầm. File tối đa 5 MB,
-  20.000 dòng, xlsx giải nén tối đa 80 MB.
-- API đọc body tối đa 16 KB (kể cả gửi kiểu chunked). Production chưa có nguồn dữ liệu thì trả 503, không trừ lượt.
-- Giới hạn 5 lần/giờ mỗi IP (đổi bằng `MST_CHECKS_PER_HOUR`), đếm trong bộ nhớ: khởi động lại hoặc chạy nhiều máy chủ
-  thì đếm riêng. Chưa có trần chung cho cả web.
-- **Production phải có `TURNSTILE_SECRET_KEY`**, thiếu thì mọi lượt kiểm tra bị từ chối. Chạy thử không có Turnstile:
-  `TURNSTILE_OFF=1`, không đặt khi mở cho khách.
-- **Kết quả nghiệm thu tuần 1 (17/12/2026):** file 200 MST thật trả đủ 200 dòng `found` trong **0,87 giây**
-  khi chưa có cache; đối chiếu 30 MST đủ các tình trạng với `tracuunnt` khớp **30/30**; **168 test pass**.
+- **Tax source** (`TAX_SOURCE`); the public API from the handover returned 404 on 13/12/2026:
+  - `tracuunnt`: Vietnam Tax Department lookup portal, auto-solves captcha, runs in the background and streams results. Slow (~13s/code) and rate-limited per IP; not approved for customers yet.
+  - `gdt`: e-invoice portal API (`GDT_TOKEN`), batch 100 codes per request, 24h token. Set `GDT_USERNAME` + `GDT_PASSWORD` server-side and run `node scripts/luu-token.mjs` to auto-login, solve the SVG captcha, and store the token in `.data/gdt-token` and `.env.local`. The server reloads the token file on each call and auto-refreshes on 401 when credentials exist.
+  - `mock`: fake data for development/tests. Empty in production -> every code shows "Could not check".
+- Cache and queues are in memory (lost on restart). Portal failures never become "not found".
+- Non-organization types (`0100`, `0110`) and unknown types show status only, no name/address.
+- Pasted Excel tables or uploaded files: the tax code column is detected automatically; phone numbers are not mistaken for tax codes. Files: max 5 MB, 20,000 rows, unzipped xlsx max 80 MB.
+- API body limit: 16 KB (including chunked). Missing source in production -> 503 without consuming quota.
+- Rate limit: 5 checks/hour/IP (`MST_CHECKS_PER_HOUR`), in memory; no global cap yet.
+- Production requires `TURNSTILE_SECRET_KEY`; otherwise every check is rejected. For local preview without Turnstile set `TURNSTILE_OFF=1` (never in public).
+- Week 1 acceptance (17/12/2026): 200 real tax codes returned 200 `found` rows in **0.87s** cold; manual comparison of 30 codes across all statuses with `tracuunnt` matched **30/30**.
 
-| Tệp                       | Việc                                                                         |
+| File                      | Purpose                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------- |
-| `lib/mst-file.js`         | đọc file, chọn cột MST (bảng kê có bên mua và bên bán thì lấy bên bán)       |
-| `lib/mst-list.js`         | tách mã, kiểm mã, gợi ý sửa                                                  |
-| `lib/tax-status.js`       | mã tình trạng → chữ, mức rủi ro, thứ tự; bỏ tên và địa chỉ của hộ kinh doanh |
-| `lib/tracuunnt-client.js` | gọi tracuunnt, đọc bảng kết quả (`tracuunnt-captcha.js` đọc captcha)         |
-| `lib/mst-jobs.js`         | hàng đợi chạy nền, cache                                                     |
-| `lib/gdt-client.js`       | gọi cổng hoá đơn điện tử                                                     |
-| `lib/mst-export.js`       | xuất `.xlsx`, mọi ô là chữ                                                   |
+| `lib/mst-file.js`         | Read files and detect the tax code column                                    |
+| `lib/mst-list.js`         | Parse, validate and fix tax code lists                                       |
+| `lib/tax-status.js`       | Status mapping, levels, sorting; strips names/addresses for personal         |
+| `lib/tracuunnt-client.js` | Vietnam Tax Department portal client (`tracuunnt-captcha.js` solves captcha) |
+| `lib/mst-jobs.js`         | Background job queue and cache                                               |
+| `lib/gdt-client.js`       | GDT e-invoice portal client                                                  |
+| `lib/mst-export.js`       | Export `.xlsx` with every cell as text                                       |
 
-## Cấu trúc
+## Structure
 
 ```
-middleware.js       # khoá web bằng mật khẩu + noindex
-app/                # trang chủ (công cụ), 404, trang lỗi, POST/GET /api/kiem-tra-mst
-components/         # MstChecker (ô nhập, tóm tắt, bộ lọc), MstResults (bảng nhóm theo tình trạng), header, footer, cookie
-lib/
-  site-lock.js      # khoá mật khẩu
-  client-ip.js      # IP người dùng sau proxy (giới hạn theo IP)
-  turnstile*.js     # Cloudflare Turnstile: phía trình duyệt và kiểm ở máy chủ
-  tax-source.js     # chọn nguồn dữ liệu thuế (gdt, tracuunnt, mock)
-  mst-*.js          # tách mã, đọc file, hàng đợi, xuất Excel
-  messages.js       # chữ hiển thị
-mocks/tax-office.js # dữ liệu giả lập cho TAX_SOURCE=mock (e2e)
+middleware.js       # site lock and noindex headers
+app/                # Next.js App Router: home page (tool), detail page, 404, API route
+components/         # MstChecker, MstResults, MstDetail, header, footer, cookie consent
+lib/                # site lock, IP, Turnstile, tax source, parsers, export, UI copy
+mocks/              # mock tax-office responses (TAX_SOURCE=mock)
+scripts/            # GDT token helper
 tests/unit/  tests/e2e/
 ```
 
 ## Google Search Console
 
-Đã xác minh bằng tệp HTML nói trên. Có thể dùng thêm thẻ meta: đặt `GOOGLE_SITE_VERIFICATION` và/hoặc
-`BING_SITE_VERIFICATION` rồi build lại.
+Verified with the HTML file above. Optional meta verification: set `GOOGLE_SITE_VERIFICATION` and/or `BING_SITE_VERIFICATION` and rebuild.

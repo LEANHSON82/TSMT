@@ -29,8 +29,9 @@ function lockedResponse(lock) {
     'Cache-Control': 'no-store',
     'X-Robots-Tag': ROBOTS_LOCKED,
   };
-  if (lock === 'unset') return new NextResponse('Web đang tạm đóng.', { status: 503, headers });
-  return new NextResponse('Web đang khoá. Cần mật khẩu để xem.', {
+  if (lock === 'unset')
+    return new NextResponse('The site is temporarily closed.', { status: 503, headers });
+  return new NextResponse('This site is locked. Password required.', {
     status: 401,
     headers: { ...headers, 'WWW-Authenticate': 'Basic realm="BeePro", charset="UTF-8"' },
   });

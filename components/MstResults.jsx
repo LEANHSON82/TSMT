@@ -343,7 +343,7 @@ function MstResults({ ref, rows, mock, progress, outdated, level = 'all', onLeve
                     <button
                       type="button"
                       onClick={() => toggleSort(c.key)}
-                      title={`Sắp xếp theo ${c.label}`}
+                      title={`Sort by ${c.label}`}
                       className="inline-flex items-center gap-1 text-meta font-semibold text-ink-2 hover:text-ink"
                     >
                       {c.label}

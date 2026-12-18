@@ -27,15 +27,13 @@ if (username && password) {
   try {
     const result = await loginHoadondientu({ username, password });
     token = result.token;
-    console.log(`Đã tự đăng nhập lấy token mới (${result.attempts} lần thử).`);
+    console.log(`Logged in and got a new token (${result.attempts} attempts).`);
   } catch (error) {
     console.error(error.message);
     process.exit(1);
   }
 } else {
-  process.stdout.write(
-    'Không có GDT_USERNAME/GDT_PASSWORD — dán token rồi Enter (không hiện ra): ',
-  );
+  process.stdout.write('No GDT_USERNAME/GDT_PASSWORD; paste token and press Enter (hidden): ');
   const rl = createInterface({
     input: process.stdin,
     output: new Writable({ write: (_c, _e, done) => done() }),
@@ -48,11 +46,11 @@ if (username && password) {
 }
 
 if (!JWT_RE.test(token)) {
-  console.error('Không giống token. Thử lại.');
+  console.error('Invalid token. Try again.');
   process.exit(1);
 }
 if (!writeStoredToken(token)) {
-  console.error(`Không ghi được tệp token (${tokenFile()}).`);
+  console.error(`Could not write token file (${tokenFile()}).`);
   process.exit(1);
 }
 const keep = content
@@ -64,4 +62,4 @@ writeFileSync(FILE, `${keep}${keep ? '\n' : ''}TAX_SOURCE=gdt\nGDT_TOKEN=${token
   mode: 0o600,
 });
 chmodSync(FILE, 0o600);
-console.log(`Đã lưu token vào ${tokenFile()} và .env.local`);
+console.log(`Saved token to ${tokenFile()} and .env.local`);

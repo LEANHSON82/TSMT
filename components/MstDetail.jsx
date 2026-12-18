@@ -108,7 +108,7 @@ export default function MstDetail({ mst }) {
         </section>
         <div className="site-wrap relative z-[2] -mt-6 max-w-[960px] md:-mt-7">
           <p role="status" className="tool-card px-4 py-5 text-body text-muted md:px-6">
-            Đang tải thông tin…
+            Loading…
           </p>
         </div>
       </main>
@@ -141,9 +141,9 @@ export default function MstDetail({ mst }) {
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row.address)}`
     : '';
   const invoice = [
-    name && `Tên đơn vị: ${name}`,
-    `Mã số thuế: ${mst}`,
-    row.address && `Địa chỉ: ${row.address}`,
+    name && `Company: ${name}`,
+    `Tax code: ${mst}`,
+    row.address && `Address: ${row.address}`,
   ]
     .filter(Boolean)
     .join('\n');

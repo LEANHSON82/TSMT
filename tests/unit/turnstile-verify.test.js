@@ -16,7 +16,7 @@ const env = (values) => {
   vi.stubEnv('NODE_ENV', values.NODE_ENV ?? 'production');
 };
 
-it('production thiếu khoá: từ chối, trừ khi đặt TURNSTILE_OFF=1', async () => {
+it('production without secret: rejects unless TURNSTILE_OFF=1', async () => {
   env({});
   expect(await turnstileOk('x', '1.1.1.1')).toBe(false);
   env({ TURNSTILE_OFF: '1' });
@@ -26,7 +26,7 @@ it('production thiếu khoá: từ chối, trừ khi đặt TURNSTILE_OFF=1', as
   expect(await turnstileOk('x', '1.1.1.1')).toBe(false);
 });
 
-it('Cloudflare treo hoặc lỗi: từ chối, có hạn chờ', async () => {
+it('Cloudflare timeout or error: rejects with timeout signal', async () => {
   env({ TURNSTILE_SECRET_KEY: 's' });
   const fetch = vi.fn(async () => Promise.reject(new Error('timeout')));
   vi.stubGlobal('fetch', fetch);

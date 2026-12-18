@@ -7,11 +7,11 @@ import { taxSource } from '@/lib/tax-source';
 const SAMPLE = '0101248141';
 const data = (mst, extra) => ({
   mst,
-  tenhddt: 'CÔNG TY A',
-  dctsdchi: 'Số 1',
-  dctsxaten: 'Phường B',
-  dctstinhten: 'Hà Nội',
-  cqtqlyten: 'Thuế cơ sở 1',
+  tenhddt: 'COMPANY A',
+  dctsdchi: 'No. 1',
+  dctsxaten: 'Ward B',
+  dctstinhten: 'Hanoi',
+  cqtqlyten: 'Tax Office 1',
   ttmst: '00',
   lnnt: '0100',
   ...extra,
@@ -37,7 +37,7 @@ function setup(answer = (list) => reply(list.map((m) => data(m))), options) {
 beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => {}));
 afterEach(() => vi.restoreAllMocks());
 
-it('200 mã đi trong 2 lệnh, mỗi lệnh kèm mã mẫu, token và request-id riêng; giữ thứ tự nhập', async () => {
+it('200 codes in 2 requests, each with sample code, token and request-id; keeps input order', async () => {
   const { client, fetch } = setup((list) =>
     reply([...list].reverse().map((m) => data(m, { ttmst: '06' }))),
   );
@@ -47,9 +47,9 @@ it('200 mã đi trong 2 lệnh, mỗi lệnh kèm mã mẫu, token và request-i
   expect(rows[0]).toMatchObject({
     result: 'found',
     status: '06',
-    name: 'CÔNG TY A',
-    address: 'Số 1, Phường B, Hà Nội',
-    taxOffice: 'Thuế cơ sở 1',
+    name: 'COMPANY A',
+    address: 'No. 1, Ward B, Hanoi',
+    taxOffice: 'Tax Office 1',
   });
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(fetch.mock.calls.every(([url]) => asked(url)[0] === SAMPLE)).toBe(true);
@@ -58,17 +58,17 @@ it('200 mã đi trong 2 lệnh, mỗi lệnh kèm mã mẫu, token và request-i
   expect(new Set(headers.map((h) => h['request-id'])).size).toBe(2);
 });
 
-it('hộ kinh doanh, cá nhân: bỏ tên và địa chỉ', async () => {
+it('household business/individual: strips name and address', async () => {
   expect(toOldShape(data('1', { lnnt: '0310' })).loainnt).toBe('HKD_CN');
   const { client } = setup((list) =>
-    reply(list.map((m) => data(m, { lnnt: '0900', tenhddt: 'NGUYỄN VĂN A' }))),
+    reply(list.map((m) => data(m, { lnnt: '0900', tenhddt: 'NGUYEN VAN A' }))),
   );
   const [row] = await client.checkAll(['0316118784']);
   expect(row.personal).toBe(true);
-  expect(JSON.stringify(row)).not.toMatch(/NGUYỄN|Số 1/);
+  expect(JSON.stringify(row)).not.toMatch(/NGUYEN|No\. 1/);
 });
 
-it('có mã mẫu mà thiếu mã đã hỏi → không tồn tại; hỏi chính mã mẫu vẫn ra', async () => {
+it('missing requested code while sample present -> not_found; asking sample itself works', async () => {
   const { client } = setup((list) =>
     reply(list.filter((m) => m !== '1000000001').map((m) => data(m))),
   );
@@ -81,18 +81,18 @@ it('có mã mẫu mà thiếu mã đã hỏi → không tồn tại; hỏi chín
 });
 
 it.each([
-  ['danh sách rỗng', () => reply([])],
-  ['thiếu mã mẫu', (list) => reply(list.filter((m) => m !== SAMPLE).map((m) => data(m)))],
-  ['đổi định dạng', () => Response.json({ khac: 1 })],
-  ['bị cắt trang', () => reply([SAMPLE, ...codes(99, 500)].map((m) => data(m)))],
-  ['API bị gỡ (404)', () => reply([], 404)],
-])('%s → chưa kiểm tra được, không báo «không tồn tại»', async (_name, answer) => {
+  ['empty list', () => reply([])],
+  ['missing sample code', (list) => reply(list.filter((m) => m !== SAMPLE).map((m) => data(m)))],
+  ['unexpected format', () => Response.json({ khac: 1 })],
+  ['truncated page', () => reply([SAMPLE, ...codes(99, 500)].map((m) => data(m)))],
+  ['API removed (404)', () => reply([], 404)],
+])('%s -> unchecked, never reported as not found', async (_name, answer) => {
   const { client } = setup(answer);
   expect(results(await client.checkAll(codes(2)))).toEqual(['unchecked', 'unchecked']);
 });
 
 it.each([401, 403, 429])(
-  'HTTP %i → ngừng gọi, các mã là chưa kiểm tra được, hết giờ nghỉ thì tra lại',
+  'HTTP %i -> stops calling, codes unchecked, retries after cooldown',
   async (status) => {
     let bad = true;
     const { client, fetch, clock } = setup((list) =>
@@ -110,7 +110,7 @@ it.each([401, 403, 429])(
   },
 );
 
-it('tôn trọng Retry-After dài hơn mức tự chờ', async () => {
+it('respects Retry-After longer than own backoff', async () => {
   let first = true;
   const { client, clock } = setup((list) => {
     if (!first) return reply(list.map((m) => data(m)));
@@ -124,7 +124,7 @@ it('tôn trọng Retry-After dài hơn mức tự chờ', async () => {
   expect(results(await client.checkAll(codes(1)))).toEqual(['found']);
 });
 
-it('cổng treo một lần: tự thử lại; treo mãi: chưa kiểm tra được và không cache', async () => {
+it('portal timeout once: retries; repeated timeout: unchecked and not cached', async () => {
   let fails = 1;
   const { client, fetch } = setup((list) => {
     if (fails-- > 0) throw new Error('timeout');
@@ -137,7 +137,7 @@ it('cổng treo một lần: tự thử lại; treo mãi: chưa kiểm tra đư�
   expect(results(await client.checkAll(codes(1, 10)))).toEqual(['found']);
 });
 
-it('cache 24 giờ, giữ nguyên thời điểm kiểm tra; chỉ hỏi mã chưa có', async () => {
+it('24h cache keeps checkedAt; only queries uncached codes', async () => {
   const { client, fetch, clock } = setup();
   const [first] = await client.checkAll(codes(1));
   clock.t = 23 * 3_600_000;
@@ -149,7 +149,7 @@ it('cache 24 giờ, giữ nguyên thời điểm kiểm tra; chỉ hỏi mã ch�
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
-it('tối đa 5 lệnh cùng lúc, kể cả khi hai danh sách chạy song song', async () => {
+it('max 5 concurrent requests even with two lists in parallel', async () => {
   let now = 0;
   let peak = 0;
   const { client } = setup(async (list) => {
@@ -162,7 +162,7 @@ it('tối đa 5 lệnh cùng lúc, kể cả khi hai danh sách chạy song song
   expect(peak).toBe(5);
 });
 
-it('giữ nhịp: không quá 20 lệnh mỗi 10 giây; phải chờ quá thời hạn thì chưa kiểm tra được', async () => {
+it('rate pacing: max 20 requests per 10s; waiting past deadline -> unchecked', async () => {
   const at = [];
   const answer = (list) => reply(list.map((m) => data(m)));
   const slow = setup((list) => (at.push(slow.clock.t), answer(list)), { deadlineMs: Infinity });
@@ -175,8 +175,8 @@ it('giữ nhịp: không quá 20 lệnh mỗi 10 giây; phải chờ quá thời
   expect(got.at(-1)).toBe('unchecked');
 });
 
-it('token hết hạn: thay token mới thì gọi lại ngay, cache vẫn còn', async () => {
-  let token = 'moi';
+it('expired token: new token retries immediately and keeps cache', async () => {
+  let token = 'new';
   const { client, fetch } = setup(
     (list, init) =>
       init.headers.Authorization === 'Bearer cu' ? reply([], 401) : reply(list.map((m) => data(m))),
@@ -191,7 +191,7 @@ it('token hết hạn: thay token mới thì gọi lại ngay, cache vẫn còn'
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
-it('401 mà tự lấy được token mới thì gọi lại ngay, không báo chưa kiểm tra được', async () => {
+it('401 with successful token refresh retries immediately without unchecked', async () => {
   let token = 'cu';
   let refreshed = 0;
   const { client, fetch } = setup(
@@ -211,7 +211,7 @@ it('401 mà tự lấy được token mới thì gọi lại ngay, không báo c
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-it('gọi lại sau khi lấy token mới vẫn theo nhịp cổng: không vượt số lệnh mỗi cửa sổ', async () => {
+it('retry after token refresh still respects portal pacing', async () => {
   let token = 'cu';
   const at = [];
   const { client, clock } = setup(
@@ -232,18 +232,18 @@ it('gọi lại sau khi lấy token mới vẫn theo nhịp cổng: không vư�
   expect(at).toEqual([0, 1000]);
 });
 
-it('TAX_SOURCE=gdt mà thiếu token: không có nguồn', () => {
+it('TAX_SOURCE=gdt without token: no source', () => {
   expect(taxSource({ TAX_SOURCE: 'gdt' })).toBe('');
   expect(taxSource({ TAX_SOURCE: 'gdt', GDT_TOKEN: 'x' })).toBe('gdt');
 });
 
-it('loại hình thiếu hoặc lạ: coi là cá nhân, không đưa tên ra', async () => {
+it('missing/unknown organization type treated as personal, hides name', async () => {
   for (const lnnt of [undefined, null, '', '0999', 100])
     expect(toOldShape(data('1', { lnnt })).loainnt, String(lnnt)).toBe('HKD_CN');
   expect(toOldShape(data('1', { lnnt: '0110' })).loainnt).toBe('KHAC');
 });
 
-it('mã không có dòng nào: hỏi lại một lần; lần sau có thì lấy', async () => {
+it('missing row: retries once; uses row if returned second time', async () => {
   const [a, b] = codes(2);
   let first = true;
   const { client, fetch } = setup((list) => {
@@ -255,7 +255,7 @@ it('mã không có dòng nào: hỏi lại một lần; lần sau có thì lấy
   expect(asked(fetch.mock.calls[1][0])).toEqual([SAMPLE, b]);
 });
 
-it('hỏi lại mà cổng lỗi: mã thiếu là chưa kiểm tra được, không phải không tồn tại', async () => {
+it('retry fails: missing code is unchecked, not not_found', async () => {
   const [a, b] = codes(2);
   let calls = 0;
   const { client } = setup((list) =>
@@ -264,22 +264,22 @@ it('hỏi lại mà cổng lỗi: mã thiếu là chưa kiểm tra được, kh�
   expect(results(await client.checkAll([a, b]))).toEqual(['found', 'unchecked']);
 });
 
-it('cổng trả mã khác mã đã hỏi: không kết luận gì', async () => {
+it('portal returns a different code: no conclusion', async () => {
   const { client } = setup((list) =>
     reply([...list.slice(0, 1), '0999999999'].map((m) => data(m))),
   );
   expect(results(await client.checkAll(codes(1)))).toEqual(['unchecked']);
 });
 
-it('Retry-After dạng ngày giờ; trong lúc nghỉ đổi token cũng không gọi', async () => {
-  let token = 'cũ';
+it('HTTP-date Retry-After; changing token during pause does not bypass it', async () => {
+  let token = 'old';
   const until = new Date(20 * 60_000).toUTCString();
   const { client, fetch, clock } = setup(() => reply([], 429, { 'retry-after': until }), {
     token: () => token,
   });
   await client.checkAll(codes(1));
   const before = fetch.mock.calls.length;
-  token = 'mới';
+  token = 'new';
   clock.t = 19 * 60_000;
   await client.checkAll(codes(1));
   expect(fetch).toHaveBeenCalledTimes(before);

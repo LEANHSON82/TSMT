@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { cleanLocation, sanitizeParams } from '@/lib/analytics';
 
 describe('sanitizeParams', () => {
-  it('bỏ giá trị giống SĐT hoặc email', () => {
+  it('drops values that look like phone numbers or emails', () => {
     expect(sanitizeParams({ q: '0916 123 456', e: 'a@b.vn', ok: 'xay dung', count: 3 })).toEqual({
       ok: 'xay dung',
       count: 3,
     });
   });
-  it('giữ MST ở khoá mst', () => {
+  it('keeps tax code in mst key', () => {
     expect(sanitizeParams({ mst: '0319786701', ad_type: 'mock' })).toEqual({
       mst: '0319786701',
       ad_type: 'mock',
@@ -19,7 +19,7 @@ describe('sanitizeParams', () => {
 });
 
 describe('cleanLocation', () => {
-  it('che SĐT/email trong tham số, giữ đường dẫn MST', () => {
+  it('redacts phone/email in query params, keeps tax code path', () => {
     expect(cleanLocation('https://x.vn/tim-kiem?q=0912+345+678&tinh=ha-noi#a')).toBe(
       'https://x.vn/tim-kiem?q=redacted&tinh=ha-noi',
     );

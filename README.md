@@ -69,6 +69,10 @@ Dán danh sách hoặc tải file `.xlsx`, `.csv`, `.txt` (đọc ngay trên tr�
 - Cache 24 giờ và hàng đợi nằm trong bộ nhớ, khởi động lại là mất. Cổng lỗi không bao giờ thành «không tồn tại».
 - Token mới được đọc động từ `.data/gdt-token`, không cần khởi động lại như trước; cache vẫn mất khi khởi động lại.
 - Loại hình cổng trả về không phải tổ chức (mã `0100`, `0110`), kể cả loại lạ, thì chỉ hiện tình trạng, không hiện tên.
+- Dán bảng chép từ Excel (từ 2 dòng, cùng số cột) hoặc tải file: chỉ lấy cột MST (cột tên «MST», «Mã số thuế»…, không có
+  tên thì cột nhiều mã đúng nhất), để số điện thoại qua được số kiểm tra không bị nhận nhầm. File tối đa 5 MB,
+  20.000 dòng, xlsx giải nén tối đa 80 MB.
+- API đọc body tối đa 16 KB (kể cả gửi kiểu chunked). Production chưa có nguồn dữ liệu thì trả 503, không trừ lượt.
 - Giới hạn 5 lần/giờ mỗi IP (đổi bằng `MST_CHECKS_PER_HOUR`), đếm trong bộ nhớ: khởi động lại hoặc chạy nhiều máy chủ
   thì đếm riêng. Chưa có trần chung cho cả web.
 - **Production phải có `TURNSTILE_SECRET_KEY`**, thiếu thì mọi lượt kiểm tra bị từ chối. Chạy thử không có Turnstile:

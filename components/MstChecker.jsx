@@ -84,6 +84,10 @@ function trackDone(rows) {
   });
 }
 
+/** Mất lần tra đang chạy: mã còn chờ không bao giờ được tra nữa → «Chưa kiểm tra được», không để «Đang chờ» mãi. */
+const unfinished = (rows) =>
+  rows.map((row) => (row.result === 'pending' ? { ...row, result: 'unchecked' } : row));
+
 function progressText({ rows, job, pending, etaSeconds, resumeAt, lost }) {
   if (lost) return T.lost;
   if (!pending) return job ? T.done(rows.length) : '';
@@ -158,7 +162,11 @@ export default function MstChecker() {
       const lost = res?.status === 404 || misses >= 15;
       if (data || lost)
         setResult((r) =>
-          r?.job !== job ? r : data ? { ...r, ...data } : { ...r, pending: 0, lost },
+          r?.job !== job
+            ? r
+            : data
+              ? { ...r, ...data }
+              : { ...r, pending: 0, lost, rows: unfinished(r.rows) },
         );
       if (data && !data.pending) trackDone(data.rows);
       else if (!lost) timer = setTimeout(poll, POLL_MS);
@@ -235,7 +243,8 @@ export default function MstChecker() {
       if (res.status === 429)
         setError(T.errors.rate(Math.ceil((data?.retry_after || 3600) / 60), data?.limit || 5));
       else if (res.status === 403) setError(T.errors.turnstile);
-      else if (res.status === 503) setError(T.errors.busy);
+      else if (res.status === 503)
+        setError(data?.error?.code === 'unavailable' ? T.errors.unavailable : T.errors.busy);
       else if (!res.ok || !Array.isArray(data?.rows)) setError(T.errors.server);
       else {
         setResult({ ...data, id: Date.now(), submitted: true });
@@ -255,6 +264,8 @@ export default function MstChecker() {
     list.duplicates > 0 && T.duplicates(list.duplicates),
   ].filter(Boolean);
   const problem = list.tooMany ? T.tooMany(list.codes.length, MAX_MST) : error;
+  // Chỉ lỗi của chính ô nhập mới tô đỏ ô; lỗi mạng, máy chủ, hết lượt vẫn báo nhưng ô nhập không sai.
+  const inputProblem = list.tooMany || error === T.errors.empty;
 
   return (
     <>
@@ -281,10 +292,10 @@ export default function MstChecker() {
             }}
             spellCheck={false}
             autoComplete="off"
-            aria-invalid={Boolean(problem) || undefined}
-            aria-describedby={`mst-list-hint mst-list-summary${problem ? ' mst-list-problem' : ''}`}
+            aria-invalid={inputProblem || undefined}
+            aria-describedby={`mst-list-hint mst-list-summary${inputProblem ? ' mst-list-problem' : ''}`}
             className={`w-full rounded-lg border bg-white px-3 py-2.5 text-base leading-6 text-ink tabular-nums ${
-              problem ? 'border-danger' : 'border-field hover:border-ink-2'
+              inputProblem ? 'border-danger' : 'border-field hover:border-ink-2'
             }`}
           />
           <p id="mst-list-summary" role="status" className="min-h-[1.375rem] text-sm text-ink-2">

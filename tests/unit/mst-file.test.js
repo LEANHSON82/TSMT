@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import writeXlsx from 'write-excel-file/universal-single-thread';
-import { MAX_FILE_BYTES, parseCsv, pickMstCells, readMstFile } from '@/lib/mst-file';
+import {
+  MAX_FILE_BYTES,
+  MAX_ROWS,
+  parseCsv,
+  pickMstCells,
+  readMstFile,
+  unzippedSize,
+} from '@/lib/mst-file';
 import { parseMstList } from '@/lib/mst-list';
 
 const A = '0316118784';
@@ -42,6 +49,22 @@ describe('chọn cột MST', () => {
         ['Cty B', '', B],
       ]).cells,
     ).toEqual([A, B]);
+  });
+  it('cột tên «MST» mà mọi mã đều sai: vẫn lấy cột đó để báo lỗi, không nhảy sang cột điện thoại', () => {
+    const r = pickMstCells([
+      ['Tên', 'MST', 'Điện thoại'],
+      ['A', '316118784', '0912345604'], // Excel làm mất số 0 đầu; 0912345604 qua được số kiểm tra
+      ['B', '101248141', '0912345611'],
+    ]);
+    expect(r).toEqual({ cells: ['316118784', '101248141'], column: 'MST' });
+  });
+  it('không có tên cột, hai cột cùng số mã đúng: chọn cột ít mã sai hơn', () => {
+    const r = pickMstCells([
+      ['0912345604', A],
+      ['0912345611', B],
+      ['0912345678', ''],
+    ]);
+    expect(r.cells).toEqual([A, B]);
   });
   it('dòng «MST: …» của công ty mình ở đầu file không bị hiểu là tên cột', () => {
     const r = pickMstCells([['MST: 0110866338'], ['Tên', 'MST'], ['A', A], ['B', B]]);
@@ -100,4 +123,30 @@ it('file không đọc được: báo đúng lý do', async () => {
   expect(await code(new Blob(['']))).toBe('empty');
   expect(await code(new Blob(['Tên,Ghi chú\nA,B']))).toBe('empty');
   expect(await code({ size: MAX_FILE_BYTES + 1 })).toBe('too_big');
+});
+
+describe('giới hạn kích thước', () => {
+  it('đọc được dung lượng sau giải nén của file xlsx', async () => {
+    const file = await xlsx([[{ value: 'MST' }], [{ value: A }]], { sheet: 'Sheet1' });
+    const size = unzippedSize(new Uint8Array(await file.arrayBuffer()));
+    expect(size).toBeGreaterThan(1000);
+    expect(size).toBeLessThan(100_000);
+    expect(unzippedSize(new Uint8Array([0x50, 0x4b, 1, 2]))).toBe(-1);
+  });
+  it('file xlsx giải nén ra quá lớn → báo file quá lớn, không mở', async () => {
+    // Mục lục zip giả: một tệp 100 MB sau giải nén.
+    const zip = new Uint8Array(46 + 22);
+    const v = new DataView(zip.buffer);
+    zip.set([0x50, 0x4b]);
+    v.setUint32(0, 0x02014b50, true);
+    v.setUint32(24, 100 * 1024 * 1024, true);
+    v.setUint32(46, 0x06054b50, true);
+    v.setUint16(46 + 10, 1, true);
+    v.setUint32(46 + 16, 0, true);
+    await expect(readMstFile(new Blob([zip]))).rejects.toMatchObject({ code: 'too_big' });
+  });
+  it('quá số dòng → báo, không treo', async () => {
+    const csv = `MST\n${`${A}\n`.repeat(MAX_ROWS + 1)}`;
+    await expect(readMstFile(new Blob([csv]))).rejects.toMatchObject({ code: 'too_many_rows' });
+  });
 });

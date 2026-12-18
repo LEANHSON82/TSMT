@@ -68,7 +68,8 @@
   --color-line: #e7e2d8;
   --color-line-strong: #d5cec0;
   --color-line-soft: #f1ede4;
-  --color-field: #a69f91;
+  /* Viền ô nhập: 3,45:1 trên nền trang, 3,66:1 trên trắng (WCAG 1.4.11 cần 3:1). */
+  --color-field: #8c8577;
   /* Chữ gợi ý trong ô nhập (placeholder): 5,3:1 trên trắng. */
   --color-placeholder: #6f695f;
   --color-focus: #2b2b2b;

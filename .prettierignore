@@ -8,3 +8,6 @@ public/google*.html
 # Ghi chép, ảnh đối chiếu (không commit).
 .design
 test-results
+# Dữ liệu sinh tự động (mẫu chữ captcha, captcha mẫu): giữ nguyên một dòng.
+lib/*-glyphs.json
+tests/fixtures/hoadondientu

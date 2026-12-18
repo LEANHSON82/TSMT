@@ -210,6 +210,27 @@ it('401 mà tự lấy được token mới thì gọi lại ngay, không báo c
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
+it('gọi lại sau khi lấy token mới vẫn theo nhịp cổng: không vượt số lệnh mỗi cửa sổ', async () => {
+  let token = 'cu';
+  const at = [];
+  const { client, clock } = setup(
+    (list, init) => {
+      at.push(clock.t);
+      return init.headers.Authorization === 'Bearer cu'
+        ? reply([], 401)
+        : reply(list.map((m) => data(m)));
+    },
+    {
+      token: () => token,
+      refreshToken: async () => (token = 'moi'),
+      perWindow: 1,
+      windowMs: 1000,
+    },
+  );
+  expect(results(await client.checkAll(codes(2)))).toEqual(['found', 'found']);
+  expect(at).toEqual([0, 1000]); // lệnh gọi lại phải chờ tới cửa sổ sau
+});
+
 it('TAX_SOURCE=gdt mà thiếu token: không có nguồn', () => {
   expect(taxSource({ TAX_SOURCE: 'gdt' })).toBe('');
   expect(taxSource({ TAX_SOURCE: 'gdt', GDT_TOKEN: 'x' })).toBe('gdt');

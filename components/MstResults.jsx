@@ -57,7 +57,7 @@ function Row({ row }) {
       <td role="cell" className={`${cell} max-lg:order-1 ${TONE[level]}`}>
         {status}
       </td>
-      <td role="cell" className={`${cell} text-ink-2 max-lg:order-5 lg:pr-5`}>
+      <td role="cell" className={`${field(checkedAt)} text-ink-2 max-lg:order-5 lg:pr-5`}>
         {label(5)}
         {checkedAt}
       </td>
@@ -201,7 +201,11 @@ function MstResults({ ref, rows, mock, progress, outdated }) {
         </div>
       )}
       <div className="panel" hidden={!shown.length}>
-        <table role="table" className="block w-full lg:table lg:table-fixed">
+        <table
+          role="table"
+          aria-labelledby="mst-result-title"
+          className="block w-full lg:table lg:table-fixed"
+        >
           <thead role="rowgroup" className="max-lg:sr-only">
             <tr role="row" className="border-b border-line">
               {T.columns.map((c, i) => (

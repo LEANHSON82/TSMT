@@ -1,3 +1,5 @@
+// Tax status/export unit tests.
+
 import { afterEach, describe as group, expect, it, vi } from 'vitest';
 import readXlsx from 'read-excel-file/universal-single-thread';
 import { formatCheckedAt, resultsToXlsx } from '@/lib/mst-export';
@@ -109,7 +111,7 @@ it('xuất Excel: MST là chữ, giữ số 0 đầu, có ghi chú và cảnh b�
   const blob = await resultsToXlsx([row(), row({ loainnt: 'HKD_CN' })], { mock: true });
   const [{ data }] = await readXlsx(blob);
   expect(data[0]).toEqual(M.checker.columns);
-  expect(data[1][0]).toBe(MST); // chuỗi, không phải số
+  expect(data[1][0]).toBe(MST);
   expect(data[1][5]).toBe('08:38 14/12/2026');
   expect(data[2][1]).toBe(M.checker.personal);
   const all = data.flat();

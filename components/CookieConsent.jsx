@@ -1,8 +1,6 @@
 'use client';
 
-// Banner đồng ý cookie (spec mục 8.3): phải có trước khi tải script analytics.
-// Lưu lựa chọn ở localStorage (tiện ích theo từng trình duyệt). Footer có nút «Tuỳ chỉnh cookie».
-import Link from 'next/link';
+// Cookie consent banner and preferences modal.
 import { useEffect, useState } from 'react';
 import { safeLocal } from '@/lib/storage';
 import { M } from '@/lib/messages';
@@ -59,8 +57,6 @@ function Switch({ id, checked, onChange, disabled, label, desc }) {
 }
 
 export default function CookieConsent() {
-  // Banner render sẵn trong HTML (tốt cho LCP). Người đã chọn cookie: CSS ẩn ngay từ đầu
-  // (html[data-consent]), sau khi hydrate thì gỡ hẳn khỏi DOM.
   const [showBanner, setShowBanner] = useState(true);
   const [showPrefs, setShowPrefs] = useState(false);
   const [analytics, setAnalytics] = useState(true);
@@ -93,20 +89,12 @@ export default function CookieConsent() {
         <section
           data-cookie-banner
           aria-label={M.cookie.region}
-          // z-20: dưới header (z-30, chứa menu điện thoại) — banner không đè menu; hộp thoại (z-60) chờ banner xong mới mở.
+
           className="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-white shadow-[0_-4px_16px_rgba(22,27,38,0.08)]"
         >
           <div className="site-wrap flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:gap-8 md:py-4">
             <p className="flex-1 text-[0.8125rem] leading-[1.125rem] text-ink-2 md:text-sm md:leading-5">
-              {M.cookie.banner}{' '}
-              <Link
-                href="/chinh-sach-bao-mat#cookie"
-                prefetch={false}
-                className="whitespace-nowrap"
-              >
-                {M.footer.privacy}
-              </Link>
-              .
+              {M.cookie.banner}
             </p>
             <div className="grid grid-cols-2 gap-2 md:flex md:flex-none">
               <button

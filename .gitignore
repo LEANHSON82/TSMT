@@ -8,7 +8,6 @@ blob-report/
 .env*
 !.env.example
 .data/
-*.ket-qua.csv
 *.log
 .DS_Store
 next-env.d.ts

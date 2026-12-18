@@ -1,8 +1,5 @@
-// Fixture dùng chung cho mọi test e2e: chặn request tới Google Analytics / Tag Manager
-// (bản build test có NEXT_PUBLIC_GA_ID giả) để test không phụ thuộc mạng ngoài.
-// Mọi URL gtag.js bị chặn được ghi vào context.gaScriptRequests.
-// Mỗi test một «IP» riêng (header X-E2E-IP, máy chủ test chỉ tin header này khi E2E_TRUST_TEST_IP=1) để giới hạn số
-// lần gọi theo IP không cộng dồn giữa các test.
+// Playwright fixtures.
+
 import { randomUUID } from 'node:crypto';
 import { expect, test as base } from '@playwright/test';
 

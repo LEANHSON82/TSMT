@@ -1,4 +1,5 @@
-// Công cụ kiểm tra MST hàng loạt (/kiem-tra-mst), dữ liệu giả lập (TAX_SOURCE=mock).
+// Bulk MST checker E2E tests.
+
 import { readFile } from 'node:fs/promises';
 import readXlsx from 'read-excel-file/universal-single-thread';
 import { expect, test } from './fixtures';
@@ -18,10 +19,10 @@ const post = (request, data) => request.post('/api/kiem-tra-mst', { data });
 
 test.beforeEach(async ({ page }) => acceptCookies(page));
 
-test('dán danh sách → sửa mã thiếu số 0 → kết quả, dòng rủi ro lên đầu → xuất Excel', async ({
+test('dán danh sách → sửa mã thiếu số 0 → kết quả giữ thứ tự STT → xuất Excel', async ({
   page,
 }) => {
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   const list = codes(13);
   await page
     .getByLabel('Danh sách mã số thuế')
@@ -39,13 +40,40 @@ test('dán danh sách → sửa mã thiếu số 0 → kết quả, dòng rủi 
   const levels = await page
     .locator('tr[data-level]')
     .evaluateAll((rows) => rows.map((r) => r.dataset.level));
+
   expect(levels).toEqual([
-    ...Array(4).fill('risk'),
+    'normal',
+    'normal',
+    'risk',
+    'normal',
     'attention',
-    'unknown',
+    'normal',
+    'risk',
+    'risk',
+    'normal',
+    'risk',
+    'normal',
     'unchecked',
-    ...Array(6).fill('normal'),
+    'unknown',
   ]);
+
+  await page.getByRole('button', { name: 'Tình trạng' }).click();
+  await expect(page.locator('tr[data-level]').first()).toHaveAttribute('data-level', 'risk');
+
+  await page.getByRole('button', { name: 'STT' }).click();
+  await expect(page.locator('tr[data-level]').first()).toHaveAttribute('data-level', 'normal');
+
+  const found = page.locator('tr[data-level="normal"]').first();
+  const detailLink = found.getByRole('link', { name: /^\d{10}$/ });
+  await expect(detailLink).toHaveAttribute('href', /^\/mst\/\d{10}$/);
+  await expect(page.locator('tr[data-level="unchecked"] a')).toHaveCount(0);
+  await found.getByText(/Số \d+ Đường Giả Lập/).click();
+  await expect(page).toHaveURL(/\/mst\/\d{10}$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('CÔNG TY GIẢ LẬP');
+  await expect(page.getByText(/Số \d+ Đường Giả Lập/)).toBeVisible();
+  await page.getByRole('link', { name: /Quay lại kiểm tra MST/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Kết quả 13 mã số thuế' })).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -61,10 +89,12 @@ test('dán danh sách → sửa mã thiếu số 0 → kết quả, dòng rủi 
   ).toEqual([...list].sort());
 });
 
-test('lọc kết quả, tìm không dấu, chỉ xuất phần đang lọc; không gọi lại máy chủ', async ({
+test('kết quả nhóm theo tình trạng: lọc theo mức, sao chép mã, tìm không dấu, xuất đủ; không gọi lại máy chủ', async ({
   page,
+  context,
 }) => {
-  await page.goto('/kiem-tra-mst');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
   await expect(page.locator('[data-header-search]')).toHaveCount(0);
   let calls = 0;
   page.on('request', (r) => (calls += r.url().includes('/api/kiem-tra-mst') ? 1 : 0));
@@ -72,17 +102,36 @@ test('lọc kết quả, tìm không dấu, chỉ xuất phần đang lọc; kh�
   await page.getByRole('button', { name: 'Kiểm tra 26 mã' }).click();
   const rows = page.locator('tr[data-level]');
   await expect(rows).toHaveCount(26);
+  await expect(page.getByText(/mã cần xem lại$/)).toBeVisible();
+  const filters = page.getByRole('group', { name: 'Lọc theo tình trạng' });
+  await expect(filters.getByRole('button', { name: 'Tất cả 26' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
-  await page.getByLabel('Lọc theo tình trạng').selectOption({ label: 'Rủi ro (8)' });
+  await filters.getByRole('button', { name: 'Rủi ro 8' }).click();
+  await expect(filters.getByRole('button', { name: 'Rủi ro 8' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(rows).toHaveCount(8);
   await expect(page.locator('tr[data-level="risk"]')).toHaveCount(8);
+
+  await page.getByRole('button', { name: 'Sao chép', exact: true }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const risky = await page
+    .locator('tr[data-level="risk"] td:nth-child(2)')
+    .evaluateAll((cells) => cells.map((c) => c.textContent.trim()));
+  expect(copied.split('\n')).toEqual(risky);
+
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Xuất Excel 8 mã' }).click(),
+    page.getByRole('button', { name: 'Xuất Excel 26 mã' }).click(),
   ]);
   const [{ data }] = await readXlsx(new Blob([await readFile(await download.path())]));
-  expect(data.filter((r) => /^\d{10}$/.test(r[0]))).toHaveLength(8);
+  expect(data.filter((r) => /^\d{10}$/.test(r[0]))).toHaveLength(26);
 
+  await filters.getByRole('button', { name: 'Tất cả 26' }).click();
   await page.getByLabel('Tìm trong kết quả').fill('gia lap so 16');
   await expect(rows).toHaveCount(1);
   await page.getByLabel('Tìm trong kết quả').fill('khong co');
@@ -93,7 +142,7 @@ test('lọc kết quả, tìm không dấu, chỉ xuất phần đang lọc; kh�
 });
 
 test('tải file CSV: chép đúng cột MST vào ô nhập', async ({ page }) => {
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   const [a, b] = codes(2);
   await page.getByTestId('mst-file').setInputFiles({
     name: 'ncc.csv',
@@ -105,7 +154,7 @@ test('tải file CSV: chép đúng cột MST vào ô nhập', async ({ page }) =
 });
 
 test('quá 200 mã: báo lỗi, không gửi', async ({ page }) => {
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   let sent = false;
   page.on('request', (r) => (sent ||= r.url().includes('/api/kiem-tra-mst')));
   await page.getByLabel('Danh sách mã số thuế').fill(codes(201).join('\n'));
@@ -114,12 +163,12 @@ test('quá 200 mã: báo lỗi, không gửi', async ({ page }) => {
   expect(sent).toBe(false);
 });
 
-test('không cuộn ngang ở 390, 768, 1024, 1440 px, kể cả khi có kết quả', async ({ page }) => {
-  await page.goto('/kiem-tra-mst');
+test('không cuộn ngang ở 320–1440 px, kể cả khi có kết quả', async ({ page }) => {
+  await page.goto('/');
   await page.getByLabel('Danh sách mã số thuế').fill(codes(13).join('\n'));
   await page.getByRole('button', { name: 'Kiểm tra 13 mã' }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả 13 mã số thuế' })).toBeVisible();
-  for (const width of [390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -164,7 +213,7 @@ test('nguồn chậm: tải lại trang giữa chừng vẫn thấy kết quả 
       },
     }),
   );
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   await page.getByLabel('Danh sách mã số thuế').fill(list.join('\n'));
   await page.getByRole('button', { name: 'Kiểm tra 2 mã' }).click();
   await expect(page.getByText('Đã tra 1/2 mã')).toBeVisible();
@@ -182,21 +231,24 @@ test('nguồn chậm: máy chủ không còn giữ lần tra cũ thì mở trang
 }) => {
   await page.addInitScript(() => sessionStorage.setItem('mst_job', 'khong-con'));
   const asked = page.waitForResponse((r) => r.url().includes('job=khong-con'));
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   expect((await asked).status()).toBe(404);
   await expect(page.getByRole('heading', { name: /^Kết quả/ })).toHaveCount(0);
 });
 
-test('đổi danh sách sau khi có kết quả thì báo bảng đã cũ; xoá danh sách thì bỏ luôn kết quả', async ({
+test('sửa danh sách sau khi có kết quả thì báo bảng đã cũ; xoá danh sách thì bỏ luôn kết quả', async ({
   page,
 }) => {
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   const [a, b] = codes(2);
   const input = page.getByLabel('Danh sách mã số thuế');
   await input.fill(a);
   await page.getByRole('button', { name: 'Kiểm tra 1 mã' }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả 1 mã số thuế' })).toBeInViewport();
   await expect(page.getByText('Danh sách ở trên đã đổi.')).toHaveCount(0);
+  await expect(input).toBeHidden();
+  await page.getByRole('button', { name: 'Sửa danh sách' }).click();
+  await expect(input).toBeFocused();
   await input.fill(`${a}\n${b}`);
   await expect(page.getByText('Danh sách ở trên đã đổi.')).toBeVisible();
   await page.getByRole('button', { name: 'Xoá danh sách' }).click();
@@ -206,22 +258,29 @@ test('đổi danh sách sau khi có kết quả thì báo bảng đã cũ; xoá 
 
 test('máy chủ lỗi thì nói máy chủ lỗi, không đổ cho mạng của khách', async ({ page }) => {
   await page.route('**/api/kiem-tra-mst', (route) => route.fulfill({ status: 500, body: 'x' }));
-  await page.goto('/kiem-tra-mst');
+  await page.goto('/');
   await page.getByLabel('Danh sách mã số thuế').fill(codes(1)[0]);
   await page.getByRole('button', { name: 'Kiểm tra 1 mã' }).click();
   await expect(page.getByText('Máy chủ đang lỗi')).toBeVisible();
 });
 
-test('trang cũ chưa có dữ liệu thì không nói mã không tồn tại, có lối sang công cụ', async ({
+test('đường dẫn cũ /kiem-tra-mst chuyển về trang chủ; đường dẫn lạ trả 404 có lối về công cụ', async ({
   page,
+  request,
 }) => {
-  await page.goto('/0316118784');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('chưa có dữ liệu');
-  await page
-    .getByRole('main')
-    .getByRole('link', { name: /Kiểm tra mã số thuế/ })
-    .click();
-  await expect(page).toHaveURL(/\/kiem-tra-mst$/);
+  const old = await request.get('/kiem-tra-mst', { maxRedirects: 0 });
+  expect(old.status()).toBe(308);
+  expect(old.headers().location).toBe('/');
+  await page.goto('/kiem-tra-mst');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kiểm tra mã số thuế hàng loạt');
+
+  for (const path of ['/tinh/ha-noi', '/tin-tuc', '/gioi-thieu', '/0316118784']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  await page.goto('/tin-tuc');
+  await page.getByRole('link', { name: 'Kiểm tra mã số thuế hàng loạt' }).click();
+  await expect(page.getByLabel('Danh sách mã số thuế')).toBeVisible();
 });
 
 test('đường dẫn kiểu /%5Cweb-la.com không chuyển khách sang web khác', async ({ request }) => {

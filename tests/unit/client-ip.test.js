@@ -1,3 +1,5 @@
+// Client IP unit tests.
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { clientIp } from '@/lib/client-ip';
 

@@ -1,3 +1,5 @@
+// MST file reader unit tests.
+
 import { describe, expect, it } from 'vitest';
 import writeXlsx from 'write-excel-file/universal-single-thread';
 import {
@@ -53,7 +55,7 @@ describe('chọn cột MST', () => {
   it('cột tên «MST» mà mọi mã đều sai: vẫn lấy cột đó để báo lỗi, không nhảy sang cột điện thoại', () => {
     const r = pickMstCells([
       ['Tên', 'MST', 'Điện thoại'],
-      ['A', '316118784', '0912345604'], // Excel làm mất số 0 đầu; 0912345604 qua được số kiểm tra
+      ['A', '316118784', '0912345604'],
       ['B', '101248141', '0912345611'],
     ]);
     expect(r).toEqual({ cells: ['316118784', '101248141'], column: 'MST' });
@@ -134,7 +136,6 @@ describe('giới hạn kích thước', () => {
     expect(unzippedSize(new Uint8Array([0x50, 0x4b, 1, 2]))).toBe(-1);
   });
   it('file xlsx giải nén ra quá lớn → báo file quá lớn, không mở', async () => {
-    // Mục lục zip giả: một tệp 100 MB sau giải nén.
     const zip = new Uint8Array(46 + 22);
     const v = new DataView(zip.buffer);
     zip.set([0x50, 0x4b]);

@@ -1,13 +1,12 @@
 .next
 node_modules
-mocks/data
 package-lock.json
 playwright-report
-# Tệp xác minh Google Search Console: phải giữ nguyên từng ký tự.
+# Keep generated Google verification file unchanged.
 public/google*.html
-# Ghi chép, ảnh đối chiếu (không commit).
+# Design docs and screenshots are local only.
 .design
 test-results
-# Dữ liệu sinh tự động (mẫu chữ captcha, captcha mẫu): giữ nguyên một dòng.
+# Generated captcha data.
 lib/*-glyphs.json
 tests/fixtures/hoadondientu

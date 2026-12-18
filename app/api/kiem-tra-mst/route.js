@@ -1,6 +1,5 @@
-// POST /api/kiem-tra-mst { codes: [...], turnstile_token } → { rows, mock }
-//   Nguồn chậm (tracuunnt) trả thêm { job, pending, etaSeconds, resumeAt }; hỏi tiếp bằng GET ?job=…
-// Kiểm lại toàn bộ ở máy chủ: số mã, dạng mã, số thứ 10, Turnstile, 5 lần/giờ mỗi IP.
+// /api/kiem-tra-mst: validate input, apply rate limit/Turnstile and query the tax source.
+
 import { clientAddress, clientIp } from '@/lib/client-ip';
 import { MAX_MST, checkMst } from '@/lib/mst-list';
 import { createLimiter } from '@/lib/rate-limit';
@@ -9,8 +8,8 @@ import { turnstileOk } from '@/lib/turnstile-verify';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_BODY = 16 * 1024; // 200 mã + token Turnstile (tối đa 2 KB) còn dư
-// Bản giao việc: 5 lần/giờ mỗi IP. Đổi bằng MST_CHECKS_PER_HOUR.
+const MAX_BODY = 16 * 1024;
+
 const PER_HOUR = Math.floor(Number(process.env.MST_CHECKS_PER_HOUR)) || 5;
 const limiter = createLimiter({ max: Math.max(1, PER_HOUR), windowMs: 60 * 60 * 1000 });
 
@@ -19,7 +18,6 @@ const fail = (status, code, extra = {}, headers = {}) =>
 
 const ok = (data) => Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
 
-/** Đọc body tối đa MAX_BODY byte; quá thì dừng đọc ngay (body gửi kiểu chunked không có Content-Length). → chuỗi | null */
 async function readBody(request) {
   if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return null;
   if (!request.body) return '';
@@ -40,7 +38,6 @@ async function readBody(request) {
 }
 
 export async function POST(request) {
-  // Production chưa cấu hình nguồn dữ liệu: báo ngay, không trừ lượt của khách.
   if (!taxSource()) return fail(503, 'unavailable');
   const text = await readBody(request);
   if (text === null) return fail(413, 'too_large');
@@ -59,7 +56,7 @@ export async function POST(request) {
 
   const ip = clientIp(request.headers);
   const key = ip || 'unknown';
-  // Giữ lượt trước khi hỏi Cloudflare: nhiều yêu cầu cùng lúc không vượt được giới hạn.
+
   const wait = limiter.take(key);
   if (wait)
     return fail(

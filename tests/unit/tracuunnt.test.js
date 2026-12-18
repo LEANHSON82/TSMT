@@ -1,3 +1,5 @@
+// tracuunnt client unit tests.
+
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe as group, expect, it, vi } from 'vitest';
 import { PNG } from 'pngjs';
@@ -105,10 +107,9 @@ group('trang kết quả', () => {
   });
 });
 
-/** posts: trang trả cho từng lần gửi form, hết thì lặp trang cuối. */
 function portal(posts, { image = () => new Response('img') } = {}) {
   const clock = { t: 0 };
-  const calls = []; // { t, post }
+  const calls = [];
   const queue = [...posts];
   const fetch = vi.fn(async (url, init) => {
     const post = init.method === 'POST';
@@ -135,9 +136,9 @@ group('gọi cổng', () => {
     const { client, calls } = portal([WRONG, WRONG, found(MST)]);
     expect((await client.check(MST)).name).toBe('CÔNG TY A & B');
     const posts = calls.filter((c) => c.post);
-    expect(posts).toHaveLength(3); // gửi, gửi lại, gửi sau khi lấy hình mới
+    expect(posts).toHaveLength(3);
     posts.slice(1).forEach((c, i) => expect(c.t - posts[i].t).toBeGreaterThanOrEqual(2000));
-    // Hình captcha lấy liền nhau: đọc không chắc thì lấy hình khác ngay, không chờ.
+
     const first = calls[0].t;
     expect(calls.every((c) => !c.post || c.t >= first)).toBe(true);
     expect(calls[1].t - calls[0].t).toBeLessThan(100);
@@ -175,7 +176,7 @@ group('gọi cổng', () => {
       },
     });
     expect((await client.check(MST)).name).toBe('CÔNG TY A & B');
-    expect(caps).toBe(2); // ảnh đầu đổi node A→B bị bỏ; ảnh sau B→B được dùng
+    expect(caps).toBe(2);
     expect(posts).toHaveLength(1);
     expect(posts[0]).toContain('JSESSIONID=new2:nodeB');
   });
@@ -187,7 +188,7 @@ group('gọi cổng', () => {
     await expect(client.check(MST)).rejects.toMatchObject({ waitMs: 20_000, blocked: true });
     clock.t += 20_000;
     expect((await client.check(MST)).name).toBe('CÔNG TY A & B');
-    expect(calls.filter((c) => !c.post)).toHaveLength(4); // trang, hình 429, mở lại, hình mới
+    expect(calls.filter((c) => !c.post)).toHaveLength(4);
   });
   it('429 → dừng ngay, nghỉ ngắn rồi tăng dần, lần sau lâu hơn', async () => {
     const { client, fetch } = portal([found(MST)], {
@@ -197,7 +198,7 @@ group('gọi cổng', () => {
     const first = await wait();
     expect(first).toBeInstanceOf(PortalPaused);
     expect(first.waitMs).toBe(20_000);
-    expect(fetch).toHaveBeenCalledTimes(2); // trang + lấy hình
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect((await wait()).waitMs).toBe(40_000);
   });
   it('429 lẻ cách nhau hơn 2 phút thì không cộng dồn lâu hơn', async () => {
@@ -291,7 +292,7 @@ group('hàng đợi', () => {
   it('hàng đợi đầy → null; mã lạ của danh sách khác không xem được', () => {
     const { jobs } = setup(() => new Promise(() => {}), { maxWaiting: 2 });
     expect(jobs.add(['a', 'b'])).not.toBeNull();
-    expect(jobs.add(['c', 'd'])).toBeNull(); // «a» đang tra, «b» đang chờ
+    expect(jobs.add(['c', 'd'])).toBeNull();
     expect(jobs.view('khong-co')).toBeNull();
   });
   it('đóng trang quá 10 phút: bỏ các mã còn chờ', () => {
@@ -299,7 +300,7 @@ group('hàng đợi', () => {
     const { job } = jobs.add(['a', 'b', 'c']);
     clock.t = 11 * 60_000;
     expect(jobs.add(['d', 'e', 'f'])).not.toBeNull();
-    // Mở lại trang: mã đã bỏ là «chưa kiểm tra được», không treo «Đang chờ» mãi.
+
     expect(jobs.view(job).rows.map((r) => r.result)).toEqual(['pending', 'unchecked', 'unchecked']);
   });
 });

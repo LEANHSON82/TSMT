@@ -1,7 +1,7 @@
-// Cổng thuế giả: cùng dạng dữ liệu với API thật, lần lượt đi qua mọi trường hợp. Tên, địa chỉ đều là giả.
+// Mock tax-office responses for local development and tests.
+
 const CASES = ['00', '00', '06', '00', '05', '00', '03', 'none', '00', '01', 'HKD', 'error', '99'];
 
-/** null = cổng lỗi. */
 export function mockTaxOffice(mst, index) {
   const kind = CASES[index % CASES.length];
   if (kind === 'error') return null;

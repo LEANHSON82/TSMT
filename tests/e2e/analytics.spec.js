@@ -1,8 +1,7 @@
-// GA4 (spec mục 8.1, 8.3): chỉ nạp sau khi đồng ý cookie. Bản build test dùng NEXT_PUBLIC_GA_ID=G-TEST000000;
-// request tới Google bị chặn trong fixtures.js, sự kiện được đọc từ window.dataLayer.
+// Analytics E2E tests.
+
 import { expect, test } from './fixtures';
 
-/** Các lệnh gtag('event', ...) đã vào dataLayer của trang. */
 function gaEvents(page) {
   return page.evaluate(() =>
     (window.dataLayer || [])

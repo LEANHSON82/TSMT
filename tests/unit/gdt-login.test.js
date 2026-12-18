@@ -1,3 +1,5 @@
+// GDT login unit tests.
+
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe as group, expect, it, vi } from 'vitest';
 import { loginHoadondientu } from '@/lib/gdt-login';
@@ -59,6 +61,6 @@ group('tự đăng nhập lấy token', () => {
         sleep: async () => {},
       }),
     ).rejects.toThrow(/thất bại/);
-    expect(fetch).toHaveBeenCalledTimes(2); // 1 lấy captcha + 1 lần gửi
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

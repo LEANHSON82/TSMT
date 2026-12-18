@@ -1,3 +1,5 @@
+// Analytics unit tests.
+
 import { describe, expect, it } from 'vitest';
 import { cleanLocation, sanitizeParams } from '@/lib/analytics';
 

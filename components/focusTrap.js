@@ -1,8 +1,8 @@
-// Giữ phím Tab trong một vùng (hộp thoại, menu toàn màn hình) — spec mục 7.3.
+// Keyboard focus helpers for modals.
+
 export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Gọi trong keydown: Tab ở phần tử cuối quay về đầu, Shift+Tab ở đầu sang cuối. */
 export function trapTab(e, container) {
   if (e.key !== 'Tab' || !container) return;
   const items = [...container.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);

@@ -1,14 +1,14 @@
-// Khoá web bằng mật khẩu + noindex (lib/site-lock.js) và những thứ đã gỡ ngày 14/12/2026.
+// Site lock E2E tests.
+
 import { expect, test } from './fixtures';
 
 const PATHS = [
   '/',
-  '/tinh/ha-noi',
-  '/tin-tuc',
+  '/kiem-tra-mst',
   '/robots.txt',
   '/sitemap.xml',
   '/opengraph-image.png',
-  '/api/mock/v1/provinces',
+  '/api/kiem-tra-mst?job=x',
   '/khong-ton-tai',
 ];
 
@@ -28,10 +28,7 @@ test('không có / sai mật khẩu → 401 + noindex, không lộ nội dung', 
       expect(res.headers()['x-robots-tag'], path).toContain('noindex');
       expect(await res.text(), path).not.toContain('<html');
     }
-    // Giả header nội bộ của middleware không vượt được khoá.
-    const fake = await anon.get('/api/mock/v1/provinces', { headers: { 'x-mock-internal': 'x' } });
-    expect(fake.status()).toBe(401);
-    // Giả header vượt middleware (CVE-2025-29927).
+
     const bypass = await anon.get('/', {
       headers: { 'x-middleware-subrequest': Array(5).fill('middleware').join(':') },
     });
@@ -54,7 +51,7 @@ test('tệp xác minh Google Search Console đọc được không cần mật k
 test('đúng mật khẩu → xem được, mọi phản hồi vẫn noindex và không cache ở proxy', async ({
   request,
 }) => {
-  for (const path of ['/', '/tinh/ha-noi', '/tin-tuc', '/khong-ton-tai']) {
+  for (const path of ['/', '/khong-ton-tai']) {
     const res = await request.get(path);
     expect([200, 404], path).toContain(res.status());
     expect(res.headers()['x-robots-tag'], path).toContain('noindex');
@@ -62,7 +59,7 @@ test('đúng mật khẩu → xem được, mọi phản hồi vẫn noindex và
   }
 });
 
-test('đã gỡ: sitemap, ads.txt, /mo-khoa, cấp vé, mở SĐT, trang công ty mẫu', async ({
+test('đã gỡ: sitemap, ads.txt, /mo-khoa, cấp vé, mở SĐT, trang tra cứu cũ (18/12/2026)', async ({
   request,
 }) => {
   for (const path of [
@@ -72,6 +69,17 @@ test('đã gỡ: sitemap, ads.txt, /mo-khoa, cấp vé, mở SĐT, trang công t
     '/ads.txt',
     '/mo-khoa',
     '/2507041926-cong-ty-co-phan-phan-mem-song-hong',
+    '/tinh/ha-noi',
+    '/nganh/6201',
+    '/tim-kiem',
+    '/doanh-nghiep-moi-thanh-lap',
+    '/tin-tuc',
+    '/gioi-thieu',
+    '/lien-he',
+    '/dieu-khoan',
+    '/chinh-sach-bao-mat',
+    '/yeu-cau-cap-nhat',
+    '/api/mock/v1/provinces',
   ]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
@@ -87,7 +95,7 @@ test('giao diện chạy bình thường sau khi đăng nhập: không lỗi t�
   page.on('response', (r) => {
     if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
   });
-  for (const path of ['/', '/tinh/ha-noi', '/tin-tuc/cach-tra-cuu-thong-tin-doanh-nghiep']) {
+  for (const path of ['/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.locator('[data-ad-slot]')).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText(/Xem số điện thoại|video quảng cáo/);

@@ -1,3 +1,5 @@
+// Site lock unit tests.
+
 import { describe, expect, it } from 'vitest';
 import { lockState } from '@/lib/site-lock';
 

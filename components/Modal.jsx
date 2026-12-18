@@ -1,8 +1,6 @@
 'use client';
 
-// Modal dùng chung (spec mục 7.3): giữ focus trong modal, Esc đóng, aria-modal + tiêu đề.
-// Kiểu A: khung trắng bo nhỏ (4px; điện thoại là tấm trượt từ đáy, bo hai góc trên), bóng mảnh, tiêu đề 18px,
-// chân hộp ngăn bằng đường kẻ mảnh — gọn như bảng thông tin, không bo tròn to.
+// Accessible modal with focus trap and Escape close.
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FOCUSABLE, trapTab } from './focusTrap';
@@ -17,9 +15,9 @@ export default function Modal({
   footer,
   initialFocusRef,
   dismissible = true,
-  variant = 'dialog', // 'dialog' | 'fullscreen'
+  variant = 'dialog',
   labelClose = M.common.close,
-  describedBy, // id phần tử mô tả (trình đọc màn hình đọc kèm tiêu đề khi mở)
+  describedBy,
   className = '',
 }) {
   const titleId = useId();

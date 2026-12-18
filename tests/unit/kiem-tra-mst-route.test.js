@@ -1,3 +1,5 @@
+// API route unit tests.
+
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const A = '0316118784';
@@ -33,7 +35,7 @@ it('body gửi kiểu chunked, không có Content-Length, quá 16 KB → 413, kh
   const stream = new ReadableStream({
     pull(controller) {
       sent += 1;
-      if (sent > 1000) return controller.close(); // 1000 × 4 KB = 4 MB nếu đọc hết
+      if (sent > 1000) return controller.close();
       controller.enqueue(new Uint8Array(4096).fill(32));
     },
   });

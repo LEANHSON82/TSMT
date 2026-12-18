@@ -1,13 +1,25 @@
-import NotFoundContent from '@/components/NotFoundContent';
+// 404 page.
+
+import Link from 'next/link';
 import { M } from '@/lib/messages';
 
-// Không tự khai robots: Next tự thêm <meta name="robots" content="noindex"> cho phản hồi 404 (khai thêm
-// sẽ thành 2 thẻ trùng).
 export const metadata = {
   title: M.notFound.title,
 };
 
-// Trả đúng HTTP 404 (spec mục 2). Có ô tìm kiếm để người dùng tìm lại (spec mục 3.4).
 export default function NotFound() {
-  return <NotFoundContent />;
+  return (
+    <main className="site-wrap flex flex-1 flex-col items-start py-16 md:py-24">
+      <p className="text-sm font-semibold text-muted">{M.notFound.code}</p>
+      <h1 className="font-head mt-2 text-[1.5rem] font-[700] text-title md:text-[2rem]">
+        {M.notFound.title}
+      </h1>
+      <Link
+        href="/"
+        className="font-head mt-6 inline-flex h-11 items-center rounded-lg bg-sun px-5 font-[700] text-ink no-underline hover:bg-cta-hover"
+      >
+        {M.checker.title}
+      </Link>
+    </main>
+  );
 }

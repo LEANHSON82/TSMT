@@ -1,7 +1,5 @@
-// Lấy token cổng hoá đơn điện tử, lưu vào .data/gdt-token và .env.local (không commit):
-//   node scripts/luu-token.mjs
-// Có GDT_USERNAME + GDT_PASSWORD trong .env.local / biến môi trường → tự đăng nhập (đọc captcha SVG).
-// Không có tài khoản → hỏi dán token như cũ. Không in mật khẩu hay token ra màn hình.
+// Fetch and store a GDT portal token in .data/gdt-token and .env.local.
+
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';

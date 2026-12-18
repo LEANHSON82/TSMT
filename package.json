@@ -17,9 +17,6 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:api": "E2E_API=1 playwright test",
-    "mock:api": "node scripts/mock-api-server.mjs",
-    "articles": "node scripts/articles-status.mjs",
     "token": "node scripts/luu-token.mjs"
   },
   "dependencies": {
@@ -54,12 +51,6 @@
     },
     "readdir-glob": {
       "minimatch": "^11.0.8"
-    }
-  },
-  "imports": {
-    "#mock-fetch": {
-      "react-server": "./mocks/server-fetch.js",
-      "default": "./mocks/client-fetch.js"
     }
   }
 }

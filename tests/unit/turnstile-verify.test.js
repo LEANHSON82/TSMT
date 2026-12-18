@@ -1,3 +1,5 @@
+// Turnstile verification unit tests.
+
 import { afterEach, expect, it, vi } from 'vitest';
 import { turnstileOk } from '@/lib/turnstile-verify';
 

@@ -1,3 +1,5 @@
+// GDT client unit tests.
+
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createGdtClient, toOldShape } from '@/lib/gdt-client';
 import { taxSource } from '@/lib/tax-source';
@@ -19,7 +21,6 @@ const codes = (n, from = 0) => Array.from({ length: n }, (_, i) => String(100000
 const asked = (url) => /\((.*)\)/.exec(new URL(url).searchParams.get('search'))[1].split(',');
 const results = (rows) => rows.map((r) => r.result);
 
-/** answer(các mã trong lô, init) → Response hoặc ném lỗi; mặc định mã nào cũng có. */
 function setup(answer = (list) => reply(list.map((m) => data(m))), options) {
   const clock = { t: 0 };
   const fetch = vi.fn(async (url, init) => answer(asked(url), init));
@@ -165,7 +166,7 @@ it('giữ nhịp: không quá 20 lệnh mỗi 10 giây; phải chờ quá thời
   const at = [];
   const answer = (list) => reply(list.map((m) => data(m)));
   const slow = setup((list) => (at.push(slow.clock.t), answer(list)), { deadlineMs: Infinity });
-  await slow.client.checkAll(codes(4500)); // 45 lô
+  await slow.client.checkAll(codes(4500));
   expect(at).toHaveLength(45);
   for (let i = 20; i < at.length; i += 1) expect(at[i] - at[i - 20]).toBeGreaterThan(10_000);
   const short = setup(answer, { deadlineMs: 5000 });
@@ -228,7 +229,7 @@ it('gọi lại sau khi lấy token mới vẫn theo nhịp cổng: không vư�
     },
   );
   expect(results(await client.checkAll(codes(2)))).toEqual(['found', 'found']);
-  expect(at).toEqual([0, 1000]); // lệnh gọi lại phải chờ tới cửa sổ sau
+  expect(at).toEqual([0, 1000]);
 });
 
 it('TAX_SOURCE=gdt mà thiếu token: không có nguồn', () => {

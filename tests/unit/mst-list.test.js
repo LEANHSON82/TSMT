@@ -1,7 +1,8 @@
+// MST list parser unit tests.
+
 import { describe, expect, it } from 'vitest';
 import { MAX_MST, checkMst, fixText, hasValidCheckDigit, parseMstList } from '@/lib/mst-list';
 
-// Mã tự tạo từ 9 số bất kỳ + số kiểm tra tính theo công thức (trừ ví dụ 0316118784 trong bản giao việc).
 const WEIGHTS = [31, 29, 23, 19, 17, 13, 7, 5, 3];
 function make(n) {
   const nine = String(n).padStart(9, '0');
@@ -82,16 +83,15 @@ describe('parseMstList', () => {
         `Cty B\tMST: ${a}\tQuận 1`,
     );
     expect(r.codes).toEqual(['0316118784', a]);
-    expect(r.errors).toEqual([]); // cột STT không thành lỗi
+    expect(r.errors).toEqual([]);
   });
   it('dán bảng Excel có cột điện thoại: không nhận số điện thoại thành MST, giữ thứ tự', () => {
-    // 0912345604 là số điện thoại nhưng qua được số kiểm tra
     const r = parseMstList(
       `Tên\tMST\tĐiện thoại\nCông ty A\t0316118784\t0912345604\nCông ty B\t${a}\t0912345678\n${b}`,
     );
     expect(r.codes).toEqual(['0316118784', a, b]);
     expect(r.errors).toEqual([]);
-    // Không có tên cột: lấy cột nhiều mã đúng nhất
+
     const noHeader = parseMstList(`A\t0316118784\t0912345604\nB\t${a}\t0912345678`);
     expect(noHeader.codes).toEqual(['0316118784', a]);
   });
